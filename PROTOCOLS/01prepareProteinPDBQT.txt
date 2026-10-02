@@ -1,3 +1,12 @@
+9/25/2026 Download and install ChimeraX (Tutorial made for 1.9 or something, might work for later versions) and open it
+https://www.cgl.ucsf.edu/chimerax/download.html
+
+Find a protein code (i.e. 3K3K from PYR1) off of the Protein Database to open in ChimeraX for cleaning and download for use with AutoDock VINA
+
+Get obabel for use in terminal
+https://openbabel.org/docs/Installation/install.html
+https://github.com/openbabel/openbabel/releases
+
 6/25/2025
 
 reopen protein (ex: 3K3K) and clean it:
@@ -13,7 +22,7 @@ dockprep
 
 then:
 save as pdb
-then folder with the ligand in it in the terminal and run
+then open the folder with the ligand in it in the terminal and run
 obabel PYR1_3K3K_DOCK.pdb -o pdbqt -O PYR1_3K3K_DOCK.pdbqt -p 7.4 -xr
 
 
@@ -46,6 +55,8 @@ close session
 open 3K3K
 sel ligand (or select it somehow, confirm only the ligand you want is selected)
 runscript "D:\Users\iwbmo\Desktop\work\get_bbox.py"
+or more like
+runscript "[file path to main repository folder]/get_bbox.py"
 
 
 note down data in dock/config/config_[protein name]_DOCK.txt
