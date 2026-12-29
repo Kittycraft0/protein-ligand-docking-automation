@@ -5,7 +5,7 @@ has taken organic chemistry, can open a terminal, and has never run a docking
 job. By the end of the series they can run the whole pipeline unaided and,
 more importantly, can tell when it is lying to them.
 
-**Format.** Twelve episodes. Each is screen-recorded at 1920×1080, 30 fps, with
+**Format.** Thirteen episodes. Each is screen-recorded at 1920×1080, 30 fps, with
 the terminal at a 16 pt font and the editor at 14 pt. Target length is in the
 table; nothing should run past 25 minutes. Every episode ends with a
 one-slide recap and a stated "you can now do X" checkpoint.
@@ -43,6 +43,15 @@ the actual content; the happy path is 3 minutes of typing.
 | 10 | Molecular dynamics I: building a complex that an engine will accept | 22 min | prepared MD systems |
 | 11 | Molecular dynamics II: running, MM-GBSA, and reading the trajectory | 24 min | tier-A results table |
 | 12 | Writing it up: figures, reports, and what you are allowed to claim | 16 min | a draft report |
+| 13 | Taking it to the bench: pre-registration and the assay cascade | 18 min | a pre-registration document and an ordering decision |
 
-Episodes 1, 6, 9, 11 and 12 are the ones that matter most. If time is short,
-record those five first; 2–5 are mechanical and can be a written SOP.
+Episodes 1, 6, 9, 11, 12 and 13 are the ones that matter most. If time is short,
+record those six first; 2–5 are mechanical and can be a written SOP.
+
+Episodes 1, 6, 11 and 13 share one argument, and it is the reason the series
+exists: **the pipeline is good at producing confident numbers and bad at
+producing true ones, and the difference is entirely in what you check.** Episode
+6 is where the score turns out not to rank. Episode 11 is where a metric is
+caught agreeing with its author. Episode 13 is where the predictions are made
+falsifiable. A viewer who watches only those four has the point of the whole
+series.

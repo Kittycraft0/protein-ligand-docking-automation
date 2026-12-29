@@ -122,10 +122,36 @@ python md\MD7_analyze.py --tier A
 
 The columns that matter most, and what each one tests:
 
-- **`lys_saltbridge_occupancy`** — fraction of frames with a ligand O/N within
-  4 Å of the pocket lysine NZ. "This is the mechanism, measured. A compound
-  with a carboxylate that nevertheless shows 0.2 occupancy has the hardware
-  and is not using it, which is more interesting than either extreme."
+- **`lys_saltbridge_occupancy`** — fraction of frames with a **formally anionic**
+  ligand atom within 4 Å of the pocket lysine NZ. "This is the mechanism,
+  measured. A compound with a carboxylate that nevertheless shows 0.2 occupancy
+  has the hardware and is not using it, which is more interesting than either
+  extreme."
+- **`lys_polar_contact_occupancy`** — the same distance test over *any* ligand
+  oxygen or nitrogen. **Stop the video here and explain why there are two
+  columns**, because this is the most instructive mistake in the whole project.
+
+  The first version of this script had only the second column and called it a
+  salt bridge. It reported 0.90 and 0.99 occupancy for compounds with no
+  ionisable group at all — numbers that looked exactly like confirmation of the
+  central hypothesis while measuring something else entirely. An amide NH 3.8 Å
+  from a lysine is a contact. It is not a salt bridge, and it does not do the
+  work that ABA's carboxylate does.
+
+  "A metric that cannot fail is not a measurement. If your hypothesis is that a
+  *charge* matters, your metric has to know about charge — and if it does not,
+  it will agree with you no matter what the molecules do."
+
+  The fix reads formal charges from the posed `ligand.sdf` and matches each
+  anionic atom onto the **docked reference coordinates**, not a production
+  frame. Worth saying why: the first attempt at the fix matched against frame 0
+  of the trajectory and returned zeros for everything, because by the first
+  saved frame the ligand has already moved further than the matching tolerance.
+  Two bugs, one after the other, in a dozen lines.
+- **`n_ligand_anionic_atoms`** — how many anionic atoms there were to find. Zero
+  here means the salt-bridge column is zero by construction, not by failure.
+  Neutral sulfonamides — the class both validated agonists belong to — land here,
+  so reading the salt-bridge column alone would reject quinabactin.
 - **`gate_hbond_occupancy`** — H-bond to the gate hydroxyl.
 - **`gate_latch_dist_mean_A`** — distance between the gate (`SGLPA`) and latch
   (`HRL`) loop centroids. Closed is the signalling state.
@@ -163,4 +189,9 @@ Show the resume working — stop it, restart it, watch it pick up.
 - [ ] ABA simulated as the internal reference
 - [ ] energies sane (tens, not billions)
 - [ ] `pose_retained` and `lys_saltbridge_occupancy` read together with ΔG
+- [ ] the salt-bridge column checked against `n_ligand_anionic_atoms` before it
+      is believed
+- [ ] the metric tested against something it could have failed — in this project
+      that was the triage's own prediction, and the answer was 16 of 24 anchored
+      compounds forming the bridge against 0 of 13 unanchored ones
 - [ ] every caveat written into the methods section, not just known

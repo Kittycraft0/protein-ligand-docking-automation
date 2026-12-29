@@ -1046,7 +1046,7 @@ Everything is in `https://github.com/Kittycraft0/protein-ligand-docking-automati
 | **Pre-registered validation protocol** | `reports/validation_protocol.md` |
 | Submission package | `reports/submission/` |
 | Protocols (receptor prep, boxes, ligand prep, docking) | `PROTOCOLS/` |
-| Twelve-episode video guide scripts | `docs/video_guide/` |
+| Thirteen-episode video guide scripts | `docs/video_guide/` |
 
 Raw docking logs (~165,000 files) are not in the repository for size reasons;
 the extracted score tables are, and the protocols regenerate the rest.

@@ -31,7 +31,7 @@ publication-ready figures and reports.
 | Auto-generated triage summary | [`reports/trial4/triage_summary.md`](reports/trial4/triage_summary.md) |
 | Full results, 539 compounds × all axes | [`reports/trial4/candidates_full.csv`](reports/trial4/candidates_full.csv) |
 | Gate-passing ranked list (114 compounds) | [`reports/trial4/candidates_ranked.csv`](reports/trial4/candidates_ranked.csv) |
-| Twelve-episode video guide scripts | [`docs/video_guide/`](docs/video_guide/) |
+| Thirteen-episode video guide scripts | [`docs/video_guide/`](docs/video_guide/) |
 
 **The one-paragraph result.** 539 compounds were docked against thirteen PYR/PYL
 structures covering five paralogues (~179,000 docking runs across the whole
