@@ -1,0 +1,27 @@
+{
+  "tag": "DDABMM195__PYR1_3K3K2_DOCK",
+  "ligand": "DDABMM195",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "O=C([O-])c1ccc2c(=O)n(CC3CCCO3)c(=S)[nH]c2c1",
+  "ligand_formal_charge": -1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 16.92,
+  "E_minimised_kcal": -14278.56,
+  "dG_MMGBSA_mean_kcal": -46.683,
+  "dG_MMGBSA_sd_kcal": 5.008,
+  "dG_MMGBSA_sem_kcal": 0.56,
+  "ligand_rmsd_mean_A": 1.98,
+  "ligand_rmsd_max_A": 3.083,
+  "ligand_rmsd_final_A": 1.989,
+  "pose_retained": true,
+  "param_seconds": 2.3,
+  "md_seconds": 520.1,
+  "ns_per_day": 332.2,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 21 matched heavy atoms"
+  ]
+}

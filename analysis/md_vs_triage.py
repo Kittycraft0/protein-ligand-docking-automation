@@ -62,6 +62,70 @@ def key_from_md(name: str) -> str | None:
     return f"{m.group(1)}{int(m.group(2))}" if m else None
 
 
+def spearman_p(rho: float, n: int) -> float:
+    """
+    Two-sided p for a Spearman rho, via the t approximation
+    t = rho * sqrt((n-2) / (1 - rho^2)) on n-2 degrees of freedom.
+
+    The t distribution's tail is evaluated from the regularised incomplete beta
+    function, computed by its continued fraction, because scipy is not in this
+    project's environment. Accurate to well under the precision anyone should
+    read into a correlation of two dozen points.
+    """
+    from math import sqrt, lgamma, exp, inf
+
+    if n < 3 or abs(rho) >= 1.0:
+        return 0.0 if abs(rho) >= 1.0 else 1.0
+    df = n - 2
+    tt = rho * sqrt(df / (1.0 - rho * rho))
+    x = df / (df + tt * tt)
+    a, b = df / 2.0, 0.5
+
+    def betacf(a, b, x, itmax=300, eps=3e-16):
+        qab, qap, qam = a + b, a + 1.0, a - 1.0
+        c, d = 1.0, 1.0 - qab * x / qap
+        if abs(d) < 1e-300:
+            d = 1e-300
+        d = 1.0 / d
+        h = d
+        for m in range(1, itmax + 1):
+            m2 = 2 * m
+            aa = m * (b - m) * x / ((qam + m2) * (a + m2))
+            d = 1.0 + aa * d
+            c = 1.0 + aa / c
+            if abs(d) < 1e-300:
+                d = 1e-300
+            if abs(c) < 1e-300:
+                c = 1e-300
+            d = 1.0 / d
+            h *= d * c
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2))
+            d = 1.0 + aa * d
+            c = 1.0 + aa / c
+            if abs(d) < 1e-300:
+                d = 1e-300
+            if abs(c) < 1e-300:
+                c = 1e-300
+            d = 1.0 / d
+            delta = d * c
+            h *= delta
+            if abs(delta - 1.0) < eps:
+                break
+        return h
+
+    if x <= 0.0:
+        ib = 0.0
+    elif x >= 1.0:
+        ib = 1.0
+    else:
+        lbeta = lgamma(a) + lgamma(b) - lgamma(a + b)
+        front = exp(a * __import__("math").log(x) + b * __import__("math").log(1 - x) - lbeta)
+        ib = (front * betacf(a, b, x) / a if x < (a + 1) / (a + b + 2)
+              else 1.0 - exp(b * __import__("math").log(1 - x) + a * __import__("math").log(x) - lbeta)
+              * betacf(b, a, 1 - x) / b)
+    return float(min(1.0, max(0.0, ib)))
+
+
 def fisher_one_sided(a: int, b: int, c: int, d: int) -> float:
     """
     One-sided Fisher exact p for the 2x2
@@ -106,7 +170,8 @@ def main() -> int:
     tri["key"] = tri["ligand"].map(key_from_triage)
 
     cols = ["key", "pharm_anchor_class", "formal_charge", "promise_score",
-            "delta_mean_primary", "gate_pass", "zinc_id", "smiles_canonical",
+            "delta_mean_primary", "n_beat_aba_primary", "gate_pass", "zinc_id",
+            "smiles_canonical",
             "price_per_gram_gramscale_usd", "vendor_gramscale"]
     cols = [c for c in cols if c in tri.columns]
     m = md.merge(tri[cols].drop_duplicates("key"), on="key", how="left")
@@ -215,6 +280,30 @@ def main() -> int:
     stats["contingency"] = {"anchor_engaged": a, "anchor_not_engaged": b,
                             "none_engaged": c, "none_not_engaged": d}
     stats["fisher_exact_p_one_sided"] = fisher_one_sided(a, b, c, d)
+    # Does the promise score, computed before any simulation, predict the
+    # dynamical outcome? Spearman rather than Pearson: the question is whether
+    # the ranking carries information, not whether the relationship is linear.
+    have_promise = ok["promise_score"].notna()
+    for target, label in (("lys_saltbridge_occupancy", "occupancy"),
+                          ("dG_MMGBSA_mean_kcal", "dG")):
+        if target not in ok.columns:
+            continue
+        sub = ok[have_promise & ok[target].notna()]
+        if len(sub) >= 6:
+            rho = float(sub["promise_score"].corr(sub[target], method="spearman"))
+            stats[f"spearman_promise_vs_{label}"] = rho
+            stats[f"spearman_promise_vs_{label}_p"] = spearman_p(rho, len(sub))
+            stats[f"n_promise_vs_{label}"] = int(len(sub))
+    # Docking's own prediction, for comparison: if the docking delta ranks the
+    # dynamical outcome as well as the promise score does, the triage added
+    # nothing.
+    if "delta_mean_primary" in ok.columns:
+        sub = ok[ok["delta_mean_primary"].notna() & ok[occ].notna()]
+        if len(sub) >= 6:
+            rho_d = float(sub["delta_mean_primary"].corr(sub[occ], method="spearman"))
+            stats["spearman_dockingdelta_vs_occupancy"] = rho_d
+            stats["spearman_dockingdelta_vs_occupancy_p"] = spearman_p(rho_d, len(sub))
+            stats["n_dockingdelta_vs_occupancy"] = int(len(sub))
     (outdir / "md_vs_triage_stats.json").write_text(json.dumps(stats, indent=2))
     print("\n" + json.dumps(stats, indent=2))
 

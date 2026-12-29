@@ -1,0 +1,28 @@
+{
+  "tag": "CFABMN0513__PYR1_3K3K2_DOCK",
+  "ligand": "CFABMN0513",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "C[NH+]1CCCC1c1nccnc1-c1ccc(C(=O)[O-])cc1",
+  "ligand_formal_charge": 0,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 84.49,
+  "E_minimised_kcal": -14244.12,
+  "dG_MMGBSA_mean_kcal": -37.338,
+  "dG_MMGBSA_sd_kcal": 3.368,
+  "dG_MMGBSA_sem_kcal": 0.377,
+  "ligand_rmsd_mean_A": 1.969,
+  "ligand_rmsd_max_A": 3.261,
+  "ligand_rmsd_final_A": 2.374,
+  "pose_retained": true,
+  "param_seconds": 4.2,
+  "md_seconds": 523.4,
+  "ns_per_day": 330.1,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "protonated 1 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 21 matched heavy atoms"
+  ]
+}
