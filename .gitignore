@@ -114,3 +114,9 @@ Molecular_Dynamics/caches/
 # python
 __pycache__/
 *.pyc
+
+# ---- receptor re-dock ----
+# Per-ligand Vina logs and poses regenerate from the receptor, the config and
+# the ligand set; only the collected score table and the order list are tracked.
+reports/redock/*/logs/
+reports/redock/*/poses/
