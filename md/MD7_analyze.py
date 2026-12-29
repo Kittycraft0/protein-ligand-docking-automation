@@ -111,6 +111,50 @@ def pocket_lysines(traj, lig_idx, cutoff_nm=0.80):
     return [i for i, _d in out]
 
 
+def anionic_ligand_atoms(ref_xyz, topology, lig_heavy, sdf_path, tol_nm=0.05):
+    """
+    Trajectory indices of the ligand's formally negative heavy atoms.
+
+    The charges live in the posed ligand SDF, which the system builder wrote at
+    pH 7.4, but the merged complex may order its atoms differently. Rather than
+    trust the ordering, match each anionic SDF atom to the nearest atom of the
+    same element in the *docked* complex — not in a production frame, where the
+    ligand has already moved — since the SDF holds the coordinates the complex
+    was built from and the match is then exact to within file rounding.
+    A match further than `tol_nm` is discarded rather than guessed at.
+    """
+    if sdf_path is None or not Path(sdf_path).is_file() or len(lig_heavy) == 0:
+        return np.array([], dtype=int)
+    try:
+        from rdkit import Chem
+    except ImportError:
+        return np.array([], dtype=int)
+
+    supplier = Chem.SDMolSupplier(str(sdf_path), removeHs=False, sanitize=False)
+    mol = next((m for m in supplier if m is not None), None)
+    if mol is None or mol.GetNumConformers() == 0:
+        return np.array([], dtype=int)
+
+    conf = mol.GetConformer()
+    top = topology
+    xyz0 = ref_xyz
+    out = []
+    for atom in mol.GetAtoms():
+        if atom.GetFormalCharge() >= 0 or atom.GetSymbol() == "H":
+            continue
+        p = conf.GetAtomPosition(atom.GetIdx())
+        target = np.array([p.x, p.y, p.z]) / 10.0  # SDF angstrom -> MDTraj nm
+        same = [i for i in lig_heavy
+                if top.atom(int(i)).element.symbol == atom.GetSymbol()]
+        if not same:
+            continue
+        d = np.linalg.norm(xyz0[same] - target, axis=1)
+        j = int(np.argmin(d))
+        if d[j] <= tol_nm:
+            out.append(int(same[j]))
+    return np.array(sorted(set(out)), dtype=int)
+
+
 def pocket_hydroxyls(traj, lig_idx, cutoff_nm=0.80):
     top = traj.topology
     og = [a.index for a in top.atoms
@@ -130,7 +174,8 @@ def pocket_hydroxyls(traj, lig_idx, cutoff_nm=0.80):
 # ----------------------------------------------------------------------------
 
 
-def analyse_trajectory(traj_path: Path, top_path: Path, docked_pdb: Path, args):
+def analyse_trajectory(traj_path: Path, top_path: Path, docked_pdb: Path, args,
+                       sdf_path: Path | None = None):
     import mdtraj as md
 
     traj = md.load(str(traj_path), top=str(top_path))
@@ -204,22 +249,42 @@ def analyse_trajectory(traj_path: Path, top_path: Path, docked_pdb: Path, args):
         res["heavy_contacts_final"] = int(contacts[-1])
         res["frac_frames_in_pocket"] = float((contacts > 0).mean())
 
-    # --- invariant lysine salt bridge --------------------------------------
+    # --- invariant lysine: polar contact, and the true salt bridge ---------
     lys = pocket_lysines(traj, lig_idx)
     res["n_pocket_lysines"] = len(lys)
     if lys:
-        # ligand anionic / polar oxygens and nitrogens
-        anion = np.array([i for i in lig_heavy
+        polar = np.array([i for i in lig_heavy
                           if top.atom(int(i)).element.symbol in ("O", "N")])
         key = lys[0]
         kres = top.atom(int(key)).residue
         res["pocket_lysine"] = f"{kres.name}{kres.resSeq}"
-        if anion.size:
-            d = np.linalg.norm(traj.xyz[:, anion, :] - traj.xyz[:, key, :][:, None, :],
+        if polar.size:
+            d = np.linalg.norm(traj.xyz[:, polar, :] - traj.xyz[:, key, :][:, None, :],
                                axis=2).min(axis=1) * 10.0
             res["lys_contact_min_dist_mean_A"] = float(d.mean())
-            res["lys_saltbridge_occupancy"] = float((d < 4.0).mean())
+            res["lys_polar_contact_occupancy"] = float((d < 4.0).mean())
             res["lys_hbond_occupancy"] = float((d < 3.5).mean())
+
+        # A salt bridge needs a *charged* partner. Measuring any ligand O or N
+        # against the lysine NZ counts a neutral amine or an ester oxygen as an
+        # ionic contact, which is exactly the distinction this project exists to
+        # make. Restrict to formally anionic ligand atoms, read from the posed
+        # ligand SDF and matched to the trajectory by position so atom ordering
+        # between the SDF and the merged complex never matters.
+        anion = anionic_ligand_atoms(ref.xyz[0], top, lig_heavy, sdf_path)
+        res["n_ligand_anionic_atoms"] = int(anion.size)
+        if anion.size:
+            da = np.linalg.norm(traj.xyz[:, anion, :] - traj.xyz[:, key, :][:, None, :],
+                                axis=2).min(axis=1) * 10.0
+            res["lys_saltbridge_min_dist_mean_A"] = float(da.mean())
+            res["lys_saltbridge_occupancy"] = float((da < 4.0).mean())
+            res["lys_saltbridge_hbond_occupancy"] = float((da < 3.5).mean())
+        else:
+            # No anionic atom: there is no salt bridge to occupy. Zero is the
+            # correct answer, not missing data.
+            res["lys_saltbridge_min_dist_mean_A"] = float("nan")
+            res["lys_saltbridge_occupancy"] = 0.0
+            res["lys_saltbridge_hbond_occupancy"] = 0.0
 
     # --- gate hydroxyl H-bond ---------------------------------------------
     og = pocket_hydroxyls(traj, lig_idx)
@@ -418,7 +483,9 @@ def collect(tier, args):
         print(f"  {tag} ... ", end="", flush=True)
         t0 = time.time()
         try:
-            res, series, traj, idx = analyse_trajectory(traj_path, top_path, docked, args)
+            lig_sdf = ROOT / spec["ligand_sdf"] if spec.get("ligand_sdf") else None
+            res, series, traj, idx = analyse_trajectory(traj_path, top_path, docked,
+                                                        args, lig_sdf)
             res["rmsd_cut"] = args.rmsd_cut
             if args.mmgbsa:
                 try:
@@ -478,8 +545,10 @@ def main():
             "ligand_rmsd_mean_A", "ligand_rmsd_final_A", "ligand_rmsd_max_A",
             "frac_frames_rmsd_under_2A", "pose_retained",
             "backbone_rmsd_mean_A", "ca_rmsf_mean_A",
-            "pocket_lysine", "lys_saltbridge_occupancy", "lys_hbond_occupancy",
-            "lys_contact_min_dist_mean_A",
+            "pocket_lysine", "lys_saltbridge_occupancy",
+            "lys_saltbridge_hbond_occupancy", "lys_saltbridge_min_dist_mean_A",
+            "n_ligand_anionic_atoms", "lys_polar_contact_occupancy",
+            "lys_hbond_occupancy", "lys_contact_min_dist_mean_A",
             "gate_hydroxyl", "gate_hbond_occupancy",
             "gate_latch_dist_mean_A", "gate_motif", "latch_motif",
             "heavy_contacts_mean", "n_contact_residues", "ligand_smiles"]

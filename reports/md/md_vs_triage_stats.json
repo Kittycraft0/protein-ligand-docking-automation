@@ -1,0 +1,15 @@
+{
+  "n_trajectories": 13,
+  "occupancy_cut": 0.25,
+  "with_anchor": 3,
+  "with_anchor_engaged": 1,
+  "without_anchor": 10,
+  "without_anchor_engaged": 0,
+  "mean_occupancy_with_anchor": 0.21333333333333335,
+  "mean_occupancy_without_anchor": 0.0,
+  "charge_column": "simulated_charge",
+  "mean_occupancy_charge_le_0": 0.09142857142857143,
+  "mean_occupancy_charge_gt_0": 0.0,
+  "n_charge_le_0": 7,
+  "n_charge_gt_0": 6
+}

@@ -1,0 +1,27 @@
+{
+  "tag": "BEABMN316__PYR1_3K3K2_DOCK",
+  "ligand": "BEABMN316",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "O=C(OCc1ccccc1)[C@@H]1C[C@@H]2CCC[C@@H]2[NH2+]1",
+  "ligand_formal_charge": 1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 85.36,
+  "E_minimised_kcal": -14206.44,
+  "dG_MMGBSA_mean_kcal": -30.836,
+  "dG_MMGBSA_sd_kcal": 2.376,
+  "dG_MMGBSA_sem_kcal": 0.266,
+  "ligand_rmsd_mean_A": 3.44,
+  "ligand_rmsd_max_A": 4.09,
+  "ligand_rmsd_final_A": 2.806,
+  "pose_retained": false,
+  "param_seconds": 2.5,
+  "md_seconds": 519.9,
+  "ns_per_day": 332.4,
+  "notes": [
+    "protonated 1 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 18 matched heavy atoms"
+  ]
+}

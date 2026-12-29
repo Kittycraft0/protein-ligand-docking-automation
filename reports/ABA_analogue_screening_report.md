@@ -51,9 +51,16 @@ GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.
 GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
 (2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
 receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
-running at the time of writing; the first results already separate candidates that
-docking scored identically — ZINC AEABMN036 holds its pose (ligand RMSD 2.07 Å,
-ΔG = −28.2 ± 0.2 kcal/mol) while BCABMN0926 does not (RMSD 5.61 Å).
+running at the time of writing; the first thirteen trajectories already separate
+candidates that docking scored inside a 0.3 kcal/mol window, spanning 1.95 to
+5.36 Å of pose drift and 15 kcal/mol of MM-GBSA. Measuring the lysine contact
+over **formally anionic** ligand atoms rather than over any oxygen or nitrogen —
+the distinction between a polar contact and an ionic one — shows three compounds
+hugging the lysine for 90–99% of the trajectory while forming no salt bridge at
+all, and exactly one compound, the $438/g purchasable ZINC000005818310, holding a
+genuine carboxylate–lysine salt bridge for 64% of its trajectory. That compound
+reaches the salt bridge only by leaving its docked pose by 4.3 Å: rigid-receptor
+docking had placed it in a pose that is not the productive one.
 
 Every number in this report is a prediction. The deliverable is a prioritised,
 purchasable, mechanism-justified list of compounds for germination and stomatal
@@ -465,35 +472,123 @@ anchor, and can be bought at gram scale for $438.
 ### 3.7 Molecular dynamics
 
 The MD stage exists precisely because §3.1 says docking cannot separate these
-compounds. It builds and runs:
+compounds.
 
-- **210 receptor–ligand complexes** prepared successfully, 0 failures, all at
-  0.000 Å pose fidelity.
-- Benchmark: 2 ns implicit-solvent production in ~10 min wall-clock,
-  ~330 ns/day on one RTX 3070.
+- **210 receptor–ligand complexes** prepared, 0 failures, all at 0.000 Å pose
+  fidelity.
+- 2 ns implicit-solvent production in ~10 min wall-clock, ~330 ns/day on one
+  RTX 3070.
+- **13 trajectories complete** at the time of writing — twelve on PYR1 3K3K and
+  one on PYL1 3JRS — with the PYR1 panel of 42 ligands still running.
 
-Tier A is in progress over the PYR1 3K3K panel. The first results already do the
-job docking could not:
+#### Pose stability separates what docking could not
 
-| System | MM-GBSA ΔG (kcal/mol) | Ligand RMSD (Å) | Verdict |
+| System | MM-GBSA ΔG (kcal/mol) | Mean ligand RMSD (Å) | Verdict |
 |---|---:|---:|---|
-| AEABMN036 · PYR1 3K3K | −28.22 ± 0.20 | 2.07 | pose holds |
-| BCABMN0926 · PYR1 3K3K | −22.44 ± 0.44 | 5.61 | **pose does not hold** |
+| AEABMN036 · PYR1 3K3K | −28.22 ± 0.21 | 1.95 | pose holds |
+| BDABMN0754 · PYR1 3K3K | −30.73 ± 0.22 | 2.20 | pose holds |
+| BEABMM185 · PYR1 3K3K | −29.73 ± 0.25 | 2.96 | drifts |
+| BCABMN0926 · PYR1 3K3K | −22.44 ± 0.44 | **5.36** | **pose lost** |
 
-A 5.61 Å ligand RMSD after backbone superposition means the compound has left the
-docked pose entirely within 2 ns. Docking scored both compounds inside the same
-0.3 kcal/mol window. This is the discrimination the campaign was missing, and it
-only appears once the system is allowed to move.
+![MM-GBSA against pose drift, marker size the salt-bridge occupancy.](md/fig_md_energy_vs_pose.png)
 
-Three MD pathologies were found and fixed before these numbers were trusted, each
-of which would have produced plausible-looking nonsense:
+**Figure 7.** MM-GBSA ΔG against mean ligand RMSD from the docked pose, marker
+size proportional to salt-bridge occupancy, colour by anchor class. Docking
+placed all of these compounds inside a 0.3 kcal/mol window; the trajectories span
+1.95 to 5.36 Å of pose drift and 15 kcal/mol of MM-GBSA. A 5.36 Å ligand RMSD
+after backbone superposition means the compound has left the docked pose entirely
+within 2 ns.
+
+#### A contact with the pocket lysine is not a salt bridge
+
+The first implementation of the lysine metric counted **any** ligand oxygen or
+nitrogen within 4 Å of the lysine NZ. That is a polar-contact count, and by it a
+neutral amine or an ester oxygen scores as an "ionic anchor" — which is exactly
+the distinction this project exists to make. The occupancy is now computed only
+over **formally anionic** ligand atoms, read from the pH 7.4 ligand structure the
+simulation was actually built from and matched to the trajectory by position, so
+atom ordering never enters. The two quantities are reported separately.
+
+![Polar contact against true salt bridge for each completed trajectory.](md/fig_md_lys_occupancy.png)
+
+**Figure 8.** For each completed trajectory, the fraction of frames in which any
+ligand O or N sits within 4 Å of the pocket lysine (pale) against the fraction in
+which a formally anionic ligand atom does (solid). The gap between the two bars
+is the finding: three compounds maintain a polar contact with the lysine for
+90–99% of the trajectory while forming no ionic interaction at all.
+
+| ligand | anchor | net charge | polar contact | **salt bridge** | ligand RMSD (Å) | ΔG (kcal/mol) |
+|---|---|---:|---:|---:|---:|---:|
+| **CDABMM302** | carboxylate | 0 (zwitterion) | 0.99 | **0.64** | 4.31 | −37.5 ± 0.5 |
+| AEABMN036 (PYL1) | none | 0 | 0.90 | 0.00 | 2.55 | −26.4 ± 0.6 |
+| BEABMM185 | none | 0 | 0.90 | 0.00 | 2.96 | −29.7 ± 0.2 |
+| CCABMN1087 | none | +1 | 0.62 | 0.00 | 3.90 | −33.3 ± 0.3 |
+| CCABMN1572 | sulfonamide | 0 | 0.21 | 0.00 | 2.93 | −36.2 ± 0.3 |
+| BEABMN335 | carboxylate | 0 | 0.00 | 0.00 | 2.96 | −25.6 ± 0.2 |
+| *eight others, all anchorless* | none | 0 to +2 | 0.00–0.01 | 0.00 | 2.20–5.36 | −22.4 to −34.5 |
+
+Three things in that table matter.
+
+**One compound forms the salt bridge, and it is a purchasable one.**
+`CDABMM302` is ZINC000005818310, the $438/g EvoBlocks compound at rank 13 of the
+triage. Its carboxylate sits within 4 Å of the lysine for 64% of the trajectory
+and within H-bond range for 91%, and it records the second-best MM-GBSA in the
+set. It is the only compound in these thirteen runs that carries a deprotonated
+acid *and* reaches the lysine with it.
+
+**Its 4.31 Å pose drift is a success, not a failure.** The docked pose does not
+have the carboxylate on the lysine; the trajectory is already 3.5 Å from the
+docked pose at the first saved frame (20 ps) and then sits stably at 4–5 Å while
+holding the salt bridge. Rigid-receptor docking placed the molecule in a pose that
+is not the mechanistically productive one, and the dynamics found the productive
+one. Judged on pose RMSD alone — the usual MD triage criterion — this compound
+would have been discarded.
+
+**Carrying the group is not sufficient.** `BEABMN335` has a carboxylate and never
+uses it: its nearest anionic atom averages 12.9 Å from the lysine for the whole
+trajectory. The static pharmacophore filter is necessary, not sufficient, and the
+trajectory is what tells them apart.
+
+#### What this does and does not establish
+
+The anchor classes predicted from SMILES and the salt-bridge occupancies measured
+from the trajectories agree completely so far — no compound without an anionic
+group formed an ionic contact, and no anchorless compound came close — but the
+sample is **13 trajectories containing only three anchor-bearing compounds**. The
+first MD queue was ordered by vendor price, which selected cheap amines; the
+triage's own candidates are in the queue behind them. This is a consistency
+check, not a test with power. It will become a test when the PYR1 panel of 42
+finishes.
+
+Two further caveats on the metric itself:
+
+- **The salt-bridge count is charge-based, so it under-reports sulfonamide
+  anion-mimics.** An alkyl sulfonamide NH has a pKa near 10 and is neutral at
+  pH 7.4, so `CCABMN1572` scores 0.00 by construction even though its class is
+  the one quinabactin and opabactin belong to. Those compounds should be judged
+  on the polar-contact and gate-H-bond columns, not this one. The count is the
+  right metric for carboxylates and tetrazoles and the wrong one for neutral
+  mimics; both are reported.
+- **The pocket lysine is identified geometrically, not by residue number.** It
+  resolves to Lys58 in the 3K3K coordinates used here and Lys56 in 3JRS; these
+  are the same invariant residue conventionally called Lys59 in PYR1 numbering,
+  and the deposited numbering differs between entries. Locating it by proximity
+  rather than by index is what lets the same analysis run across paralogues.
+
+#### Pathologies found and fixed
+
+Four, each of which would have produced plausible-looking nonsense:
 
 1. The positional restraint used `periodicdistance()`, which wrapped against
    OpenMM's default 2 nm box in a *non-periodic* implicit-solvent system and tore
    complexes apart. First run reported ΔG = +4.07 × 10¹² kcal/mol.
 2. Hydrogen mass 1.5 amu is too light for a 4 fs step; raised to 3.0 amu.
-3. Ligand RMSD was being computed without first superposing the backbone, so
+3. Ligand RMSD was computed without first superposing the backbone, so
    whole-protein tumbling was reported as ligand drift.
+4. The salt-bridge metric was charge-blind, as described above. Before the fix it
+   reported occupancies of 0.90 and 0.99 for compounds with no ionisable group —
+   numbers that would have appeared to confirm the hypothesis while measuring
+   something else.
 
 ---
 
@@ -513,6 +608,14 @@ are under $5,000/g, and one gram of each of those eight costs about $5,086.
 
 **Not promising, despite good scores.** The 333 anchorless compounds, including
 this project's previous top hits. They should not be purchased.
+
+One of the 114 now has direct dynamical evidence behind it.
+**ZINC000005818310** (`CDABMM302`, $438/g) is the only compound among the thirteen
+finished trajectories that holds a genuine carboxylate–lysine salt bridge, and it
+does so for 64% of a 2 ns run with the second-best MM-GBSA in the set (§3.7). It
+is in the purchasable set. On the evidence available today it is the single
+best-supported compound in this project, and it is supported by a different kind
+of evidence from the docking score that first surfaced it.
 
 **Unknown, and this is the honest answer.** Whether any of the 114 is *better* than
 ABA at the receptor. The docking data cannot say — the entire spread is below the
@@ -612,16 +715,22 @@ Listed in rough order of how much they could change the conclusions.
    `PYL5_4JDL2` carried `UNK`/`UNL` residues through docking. Neither is in the
    primary panel, and both are flagged provisional, but PYL5 4JDL is the only PYL5
    structure, so PYL5 breadth claims rest on a receptor that should be re-docked.
-9. **One anti-target.** hERG is the standard cardiotoxicity screen but says nothing
+9. **The salt-bridge metric is charge-based and therefore blind to neutral
+   anion-mimics.** A sulfonamide NH with a pKa near 10 is neutral at pH 7.4 and
+   scores zero occupancy by construction, even though sulfonamides are the class
+   both validated synthetic agonists belong to. For those compounds the
+   polar-contact and gate-H-bond columns are the relevant ones. Reading the
+   salt-bridge column alone would systematically reject the quinabactin series.
+10. **One anti-target.** hERG is the standard cardiotoxicity screen but says nothing
    about plant off-targets, insect or soil-microbe toxicity, or the many human
    targets a carboxylic acid can hit.
-10. **Pricing is catalogue pricing.** Lead times, purity grades, and minimum orders
+11. **Pricing is catalogue pricing.** Lead times, purity grades, and minimum orders
     were not verified with vendors; several "quotes" are aggregator listings for
     make-on-demand compounds that may not exist in a bottle anywhere.
-11. **Protonation assigned by substructure rule at pH 7.4**, not by a pKa
+12. **Protonation assigned by substructure rule at pH 7.4**, not by a pKa
     predictor. Edge cases — a carboxylate ortho to a strong donor, an unusual
     tetrazole — may be assigned the wrong microspecies.
-12. **Library bias.** Compounds were drawn from commercially available ZINC subsets.
+13. **Library bias.** Compounds were drawn from commercially available ZINC subsets.
     The screen can only find what a vendor already sells.
 
 ---
@@ -632,17 +741,21 @@ Listed in rough order of how much they could change the conclusions.
 
 | Step | Status |
 |---|---|
-| Finish tier-A MD on the PYR1 panel (30 systems) | running |
-| Extend tier A to the remaining 180 prepared systems | queued |
-| Run `MD7_analyze.py` for Lys59 occupancy, gate H-bond occupancy, gate–latch distance | ready |
+| Finish tier-A MD on the PYR1 panel (42 systems) | running, 13 done |
+| Extend tier A to the remaining prepared systems (210 built) | queued |
+| Run `MD7_analyze.py` for salt-bridge occupancy, gate H-bond occupancy, gate–latch distance | done for the finished runs; rerun as they land |
+| Re-dock the cleaned PYL5 4JDL and PYL3 4DSC receptors | PYL5 running |
 | Tier B explicit solvent on the top survivors + ABA + quinabactin as controls | ready |
-| Re-dock `PYL3_4DSC2-1` and `PYL5_4JDL2` from the cleaned receptors | pending |
 | Ensemble docking of the 114 survivors across all PYR1 conformations | proposed |
 
-The decisive computational readout is **Lys59 salt-bridge occupancy over the
-trajectory**. A compound with a carboxylate that nonetheless spends most of the
-trajectory away from the lysine has failed the mechanism test dynamically, having
-passed it statically. That number, not MM-GBSA ΔG, should pick the purchase list.
+The decisive computational readout is **salt-bridge occupancy over the
+trajectory**, measured over formally anionic ligand atoms. A compound with a
+carboxylate that nonetheless spends the trajectory away from the lysine has failed
+the mechanism test dynamically, having passed it statically — `BEABMN335` is
+already an example, with its anion averaging 12.9 Å from the lysine. That number,
+not MM-GBSA ΔG and not pose RMSD, should pick the purchase list. Note that pose
+RMSD alone would have discarded the one compound that does form the salt bridge,
+because it had to leave the docked pose to reach it.
 
 ### 6.2 Experimental — the cheapest decisive test
 

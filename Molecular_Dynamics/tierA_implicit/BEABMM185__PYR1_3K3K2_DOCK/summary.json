@@ -1,0 +1,26 @@
+{
+  "tag": "BEABMM185__PYR1_3K3K2_DOCK",
+  "ligand": "BEABMM185",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "O=c1cc(O)cc(CCc2ccccc2)o1",
+  "ligand_formal_charge": 0,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 49.09,
+  "E_minimised_kcal": -14201.81,
+  "dG_MMGBSA_mean_kcal": -29.73,
+  "dG_MMGBSA_sd_kcal": 2.199,
+  "dG_MMGBSA_sem_kcal": 0.246,
+  "ligand_rmsd_mean_A": 3.084,
+  "ligand_rmsd_max_A": 3.856,
+  "ligand_rmsd_final_A": 3.563,
+  "pose_retained": false,
+  "param_seconds": 2.5,
+  "md_seconds": 520.0,
+  "ns_per_day": 332.3,
+  "notes": [
+    "pose fidelity RMSD 0.000 A over 16 matched heavy atoms"
+  ]
+}
