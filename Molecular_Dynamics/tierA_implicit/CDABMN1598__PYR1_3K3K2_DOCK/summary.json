@@ -1,0 +1,28 @@
+{
+  "tag": "CDABMN1598__PYR1_3K3K2_DOCK",
+  "ligand": "CDABMN1598",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "O=C([O-])C1CCCC[NH+]1Cc1cnc2ccccn12",
+  "ligand_formal_charge": 0,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 296.21,
+  "E_minimised_kcal": -14287.47,
+  "dG_MMGBSA_mean_kcal": -27.179,
+  "dG_MMGBSA_sd_kcal": 3.189,
+  "dG_MMGBSA_sem_kcal": 0.357,
+  "ligand_rmsd_mean_A": 3.138,
+  "ligand_rmsd_max_A": 4.801,
+  "ligand_rmsd_final_A": 3.926,
+  "pose_retained": false,
+  "param_seconds": 16.6,
+  "md_seconds": 541.1,
+  "ns_per_day": 319.3,
+  "notes": [
+    "protonated-amine valency auto-repaired (+1 formal charge)",
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 19 matched heavy atoms"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "tag": "CDABMN1326__PYL2_3KDI2_DOCK",
+  "ligand": "CDABMN1326",
+  "receptor": "PYL2_3KDI2_DOCK",
+  "ligand_smiles": "C[NH+]1CC[C@@]2(c3ccccc3)CC[NH+](CC(=O)[O-])CC12",
+  "ligand_formal_charge": 1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 1332.26,
+  "E_minimised_kcal": -6659.77,
+  "dG_MMGBSA_mean_kcal": -30.809,
+  "dG_MMGBSA_sd_kcal": 4.015,
+  "dG_MMGBSA_sem_kcal": 0.449,
+  "ligand_rmsd_mean_A": 2.442,
+  "ligand_rmsd_max_A": 3.348,
+  "ligand_rmsd_final_A": 2.522,
+  "pose_retained": true,
+  "param_seconds": 3.9,
+  "md_seconds": 388.6,
+  "ns_per_day": 444.7,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "protonated 2 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 20 matched heavy atoms"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tag": "CDABMM801__PYL2_3KDI2_DOCK",
+  "ligand": "CDABMM801",
+  "receptor": "PYL2_3KDI2_DOCK",
+  "ligand_smiles": "CC1(C(=O)[O-])CCN(C(=O)c2cccc3cn[nH]c23)C1",
+  "ligand_formal_charge": -1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 1082.33,
+  "E_minimised_kcal": -6634.75,
+  "dG_MMGBSA_mean_kcal": -45.062,
+  "dG_MMGBSA_sd_kcal": 3.559,
+  "dG_MMGBSA_sem_kcal": 0.398,
+  "ligand_rmsd_mean_A": 3.758,
+  "ligand_rmsd_max_A": 4.254,
+  "ligand_rmsd_final_A": 3.681,
+  "pose_retained": false,
+  "param_seconds": 1.5,
+  "md_seconds": 231.7,
+  "ns_per_day": 745.9,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 20 matched heavy atoms"
+  ]
+}

@@ -18,32 +18,49 @@ quote at all and would need a custom synthesis request.
 UV-stability HPLC time course, an *Arabidopsis* germination dose-response,
 a stomatal-aperture assay and a PP2C inhibition assay, with material left over.
 
+**Ordered by measured salt-bridge occupancy**, not by promise score —
+the table below the list gives the measurement. Promise score is kept as
+a column so the two can be compared; where they disagree, the
+measurement is the one to act on.
+
 | # | ZINC | Promise | Price | SMILES | Why it is on the list |
 |---:|---|---:|---|---|---|
-| 1 | `ZINC000005728840` | 69.7 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2nc[nH]c2C(c2ccc(Cl)cc2Cl)N1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.61 kcal/mol; QED 0.80 |
-| 2 | `ZINC000237653229` | 68.7 | $1,150/g (1 g) — Chemspace Aggregator | `CC1(C(=O)O)CCN(C(=O)c2cccc3cn[nH]c23)C1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.58 kcal/mol; QED 0.87 |
-| 3 | `ZINC000005818310` | 67.5 | $438/g (1.0 g) — EvoBlocks, Ltd. | `Cc1ccc(C2NC(C(=O)O)Cc3nc[nH]c32)cc1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.37 kcal/mol; QED 0.76 |
-| 4 | `ZINC000046085536` | 65.6 | $739/g (1 g) — Chemspace Aggregator | `Cc1cc(C(=O)Nc2nnn[nH]2)c2ccccc2n1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.89 kcal/mol; QED 0.72 |
-| 5 | `ZINC000038539743` | 61.8 | $492/g (1 g) — Chemspace Aggregator | `O=C(O)C1CCCN(Cc2ccc(F)c(F)c2)C1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.42 kcal/mol; QED 0.90 |
-| 6 | `ZINC000096300036` | 55.9 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2[nH]cnc2C(c2ccc(Br)cc2)N1` | beats ABA on 3/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.45 kcal/mol; QED 0.79 |
+| 1 | `ZINC000237653229` | 68.7 | $1,150/g (1 g) — Chemspace Aggregator | `CC1(C(=O)O)CCN(C(=O)c2cccc3cn[nH]c23)C1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.58 kcal/mol; QED 0.87 |
+| 2 | `ZINC000038539743` | 61.8 | $492/g (1 g) — Chemspace Aggregator | `O=C(O)C1CCCN(Cc2ccc(F)c(F)c2)C1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.42 kcal/mol; QED 0.90 |
+| 3 | `ZINC000096300036` | 55.9 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2[nH]cnc2C(c2ccc(Br)cc2)N1` | beats ABA on 3/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.45 kcal/mol; QED 0.79 |
+| 4 | `ZINC000005728840` | 69.7 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2nc[nH]c2C(c2ccc(Cl)cc2Cl)N1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.61 kcal/mol; QED 0.80 |
+| 5 | `ZINC000005818310` | 67.5 | $438/g (1.0 g) — EvoBlocks, Ltd. | `Cc1ccc(C2NC(C(=O)O)Cc3nc[nH]c32)cc1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.37 kcal/mol; QED 0.76 |
+| 6 | `ZINC000046085536` | 65.6 | $739/g (1 g) — Chemspace Aggregator | `Cc1cc(C(=O)Nc2nnn[nH]2)c2ccccc2n1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.89 kcal/mol; QED 0.72 |
 | 7 | `ZINC000074861081` | 53.0 | $821/g (1 g) — Chemspace Aggregator | `CN1CCC(NS(=O)(=O)Cc2ccc(F)cc2)CC1` | beats ABA on 3/5 paralogues; sulfonamide anchor, as quinabactin; hERG-selective by +0.81 kcal/mol; QED 0.91 |
 | 8 | `ZINC000006740859` | 50.3 | $570/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1CCCCN1Cc1cnc2ccccn12` | beats ABA on 2/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.11 kcal/mol; QED 0.91 |
 
 ### Molecular-dynamics evidence
 
-Three compounds in the list above have been simulated for 2 ns in
-implicit solvent against PYR1 3K3K. The quantity that matters is the
-fraction of the trajectory their anionic group spends salt-bridged to the
-invariant pocket lysine, because that is the contact every validated
-agonist uses and the one docking cannot see.
+8 of the 8 compounds above have been simulated for
+2 ns in implicit solvent against PYR1 3K3K. The quantity that matters is
+the fraction of the trajectory a **formally anionic** ligand atom spends
+within 4 Å of the invariant pocket lysine, because that is the contact
+every validated agonist uses and the one docking cannot see.
 
-| ZINC | salt bridge held | docked pose | MM-GBSA | reading |
-|---|---:|---|---:|---|
-| `ZINC000237653229` | **99%** | retained, 2.40 Å | **-45.5 kcal/mol** | the strongest result in the project; buy this one first |
-| `ZINC000005818310` | 64% | left it, 4.31 Å | -37.5 kcal/mol | found the salt bridge by leaving the docked pose |
-| `ZINC000046085536` | 14% | retained, 2.12 Å | -38.3 kcal/mol | sits near the lysine without committing; simulate longer before ordering |
+For scale: **(+)-abscisic acid itself** holds that contact for 99% of
+frames, scores -40.2 kcal/mol, and drifts **3.48 Å** from its docked
+pose. The native hormone fails this project's own 2.5 Å pose-retention
+test, so pose drift alone is not a reason to reject a compound.
 
-The other five purchasable compounds have not been simulated yet.
+| ZINC | salt bridge | polar contact | pose drift | MM-GBSA | reading |
+|---|---:|---:|---:|---:|---|
+| `ZINC000237653229` | 99% | 100% | 2.40 Å | -45.5 | holds the contact for almost the whole trajectory |
+| `ZINC000038539743` | 98% | 100% | 4.05 Å | -35.2 | holds the contact for almost the whole trajectory |
+| `ZINC000096300036` | 81% | 98% | 2.45 Å | -38.4 | engages, with excursions |
+| `ZINC000005728840` | 70% | 87% | 4.68 Å | -40.5 | engages, with excursions |
+| `ZINC000005818310` | 64% | 99% | 4.31 Å | -37.5 | engages, with excursions |
+| `ZINC000046085536` | 14% | 100% | 2.12 Å | -38.3 | sits near the lysine without committing; simulate longer first |
+| `ZINC000074861081` | 0% | 0% | 4.43 Å | -37.6 | neutral at pH 7.4, so the salt-bridge column is 0% by construction - but the polar column is near zero too, so there is no evidence it reaches the lysine at all in this run. Worth buying anyway as the quinabactin-like probe; the metric cannot adjudicate it either way |
+| `ZINC000006740859` | 0% | 0% | 3.08 Å | -27.2 | **carries an anion and never uses it** - the gate passed it and the dynamics did not; deprioritise |
+
+**5 of 8 hold the salt bridge. One gram of each
+of those: ≈ $2,955.** If the budget is tight, that is the subset
+with both a quote and dynamical evidence behind it.
 
 ### Controls to order alongside
 

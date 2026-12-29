@@ -55,14 +55,34 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-price", type=float, default=5000.0,
                     help="treat a gram-scale quote above this as not buyable now")
+    ap.add_argument("--md", default=None,
+                    help="md_vs_triage.csv. When given, the order sheet is sorted "
+                         "by measured salt-bridge occupancy rather than by promise "
+                         "score, because that is the variable the report argues "
+                         "should drive the decision.")
     args = ap.parse_args()
 
     d = pd.read_csv(args.triage)
     d["gate_pass"] = d["gate_pass"].astype(bool)
     g = d[d["gate_pass"]].sort_values("promise_score", ascending=False).copy()
 
+    # --- measured dynamics, when it exists ---------------------------------
+    md = None
+    if args.md and Path(args.md).exists():
+        md = pd.read_csv(args.md)
+        keep = ["zinc_id", "lys_saltbridge_occupancy", "lys_polar_contact_occupancy",
+                "ligand_rmsd_mean_A", "dG_MMGBSA_mean_kcal", "n_ligand_anionic_atoms"]
+        md = md[[c for c in keep if c in md.columns]].dropna(subset=["zinc_id"])
+        md = md.drop_duplicates(subset="zinc_id")
+        g = g.merge(md, on="zinc_id", how="left")
+
     price = g["price_per_gram_gramscale_usd"]
     buyable = g[price.notna() & (price <= args.max_price)].copy()
+    if "lys_saltbridge_occupancy" in buyable.columns:
+        # measured engagement first, then promise score among the unsimulated
+        buyable = buyable.sort_values(
+            ["lys_saltbridge_occupancy", "promise_score"],
+            ascending=[False, False], na_position="last")
     expensive = g[price.notna() & (price > args.max_price)].copy()
     unquoted = g[price.isna()].copy()
 
@@ -102,6 +122,12 @@ def main() -> int:
     A("UV-stability HPLC time course, an *Arabidopsis* germination dose-response,")
     A("a stomatal-aperture assay and a PP2C inhibition assay, with material left over.")
     A("")
+    if md is not None and "lys_saltbridge_occupancy" in buyable.columns:
+        A("**Ordered by measured salt-bridge occupancy**, not by promise score \u2014")
+        A("the table below the list gives the measurement. Promise score is kept as")
+        A("a column so the two can be compared; where they disagree, the")
+        A("measurement is the one to act on.")
+        A("")
     A("| # | ZINC | Promise | Price | SMILES | Why it is on the list |")
     A("|---:|---|---:|---|---|---|")
     for i, (_, r) in enumerate(buyable.iterrows(), 1):
@@ -110,23 +136,68 @@ def main() -> int:
     A("")
     A("### Molecular-dynamics evidence")
     A("")
-    A("Three compounds in the list above have been simulated for 2 ns in")
-    A("implicit solvent against PYR1 3K3K. The quantity that matters is the")
-    A("fraction of the trajectory their anionic group spends salt-bridged to the")
-    A("invariant pocket lysine, because that is the contact every validated")
-    A("agonist uses and the one docking cannot see.")
-    A("")
-    A("| ZINC | salt bridge held | docked pose | MM-GBSA | reading |")
-    A("|---|---:|---|---:|---|")
-    A("| `ZINC000237653229` | **99%** | retained, 2.40 Å | **-45.5 kcal/mol** | "
-      "the strongest result in the project; buy this one first |")
-    A("| `ZINC000005818310` | 64% | left it, 4.31 Å | -37.5 kcal/mol | "
-      "found the salt bridge by leaving the docked pose |")
-    A("| `ZINC000046085536` | 14% | retained, 2.12 Å | -38.3 kcal/mol | "
-      "sits near the lysine without committing; simulate longer before ordering |")
-    A("")
-    A("The other five purchasable compounds have not been simulated yet.")
-    A("")
+    if md is None or "lys_saltbridge_occupancy" not in buyable.columns:
+        A("No trajectory analysis was supplied. Re-run with `--md` to order this")
+        A("sheet by measured engagement rather than by predicted promise.")
+        A("")
+    else:
+        sim = buyable[buyable["lys_saltbridge_occupancy"].notna()]
+        A(f"{len(sim)} of the {len(buyable)} compounds above have been simulated for")
+        A("2 ns in implicit solvent against PYR1 3K3K. The quantity that matters is")
+        A("the fraction of the trajectory a **formally anionic** ligand atom spends")
+        A("within 4 Å of the invariant pocket lysine, because that is the contact")
+        A("every validated agonist uses and the one docking cannot see.")
+        A("")
+        A("For scale: **(+)-abscisic acid itself** holds that contact for 99% of")
+        A("frames, scores -40.2 kcal/mol, and drifts **3.48 Å** from its docked")
+        A("pose. The native hormone fails this project's own 2.5 Å pose-retention")
+        A("test, so pose drift alone is not a reason to reject a compound.")
+        A("")
+        A("| ZINC | salt bridge | polar contact | pose drift | MM-GBSA | reading |")
+        A("|---|---:|---:|---:|---:|---|")
+        for _, r in sim.iterrows():
+            occ = r["lys_saltbridge_occupancy"]
+            pol = r.get("lys_polar_contact_occupancy")
+            rms = r.get("ligand_rmsd_mean_A")
+            dg = r.get("dG_MMGBSA_mean_kcal")
+            anionic = r.get("n_ligand_anionic_atoms")
+            neutral = anionic is not None and float(anionic or 0) == 0
+            polar_ok = (pol is not None) and (not pd.isna(pol)) and pol >= 0.25
+            if neutral and polar_ok:
+                read = ("**the salt-bridge metric cannot see this one** - neutral at "
+                        "pH 7.4, so 0% by construction, but it holds a polar contact "
+                        "with the lysine. Read the polar column for this compound")
+            elif neutral:
+                read = ("neutral at pH 7.4, so the salt-bridge column is 0% by "
+                        "construction - but the polar column is near zero too, so "
+                        "there is no evidence it reaches the lysine at all in this "
+                        "run. Worth buying anyway as the quinabactin-like probe; the "
+                        "metric cannot adjudicate it either way")
+            elif occ >= 0.9:
+                read = "holds the contact for almost the whole trajectory"
+            elif occ >= 0.5:
+                read = "engages, with excursions"
+            elif occ >= 0.1:
+                read = "sits near the lysine without committing; simulate longer first"
+            else:
+                read = ("**carries an anion and never uses it** - the gate passed it "
+                        "and the dynamics did not; deprioritise")
+            A(f"| `{r['zinc_id']}` | {occ:.0%} | "
+              f"{'-' if pd.isna(pol) else f'{pol:.0%}'} | "
+              f"{'-' if pd.isna(rms) else f'{rms:.2f} Å'} | "
+              f"{'-' if pd.isna(dg) else f'{dg:.1f}'} | {read} |")
+        A("")
+        engaged = sim[sim["lys_saltbridge_occupancy"] >= 0.25]
+        if len(engaged):
+            spend = engaged["price_per_gram_gramscale_usd"].sum()
+            A(f"**{len(engaged)} of {len(sim)} hold the salt bridge. One gram of each")
+            A(f"of those: ≈ ${spend:,.0f}.** If the budget is tight, that is the subset")
+            A("with both a quote and dynamical evidence behind it.")
+            A("")
+        unsim = buyable[buyable["lys_saltbridge_occupancy"].isna()]
+        if len(unsim):
+            A(f"{len(unsim)} purchasable compounds have not been simulated yet.")
+            A("")
     A("### Controls to order alongside")
     A("")
     A("| Compound | Why | Note |")

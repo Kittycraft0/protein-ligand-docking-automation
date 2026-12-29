@@ -591,10 +591,12 @@ anchor, and can be bought at gram scale for $438.
 210 receptor–ligand complexes were built from docked poses without a single
 failure and with **0.000 Å pose-fidelity RMSD** — every ligand entered simulation
 in exactly the geometry docking produced. The PYR1 3K3K panel is now complete:
-**43 trajectories** of 2 ns each, 42 against PYR1 3K3K plus one against PYL1
-3JRS, at roughly 326 ns/day on a single RTX 3070. The 42nd is **(+)-abscisic
+**47 trajectories** of 2 ns each, 46 against PYR1 3K3K plus one against PYL1
+3JRS, at roughly 326 ns/day on a single RTX 3070. One of them is **(+)-abscisic
 acid itself**, simulated in the same box under the same protocol, and it changes
-how several of the other numbers should be read.
+how several of the other numbers should be read. **All eight purchasable
+compounds are now in the set**, so every compound anyone could actually buy has
+dynamical evidence behind it.
 
 Across the set, mean ligand RMSD from the docked pose spans **1.52 to 5.36 Å**
 and MM-GBSA spans **−22.1 to −52.4 kcal/mol** — 30 kcal/mol of separation among
@@ -649,22 +651,23 @@ The triage assigns an anchor class from SMILES alone, before any simulation. The
 trajectories can therefore be used to test it rather than to illustrate it.
 
 **1. Does the predicted anchor predict the measured salt bridge?** Counting the
-41 candidate trajectories and excluding ABA and the duplicate receptor:
+candidate trajectories and excluding ABA, which is the control:
 
 | predicted from SMILES | salt bridge held (≥ 0.25) | not held |
 |---|---:|---:|
-| carries an anchor | **19** | 10 |
+| carries an anchor | **21** | 12 |
 | carries none | **0** | 13 |
 
-One-sided Fisher exact, ***p* = 4.5 × 10⁻⁵**. Including ABA as a 30th anchored
-compound gives *p* = 3.1 × 10⁻⁵; it makes no difference to the conclusion, which
-is why ABA is left out of the primary test.
+One-sided Fisher exact, ***p* = 5.1 × 10⁻⁵**. Including ABA gives
+*p* = 3.7 × 10⁻⁵; it makes no difference to the conclusion, which is why ABA is
+left out of the primary test. The right-hand column is the honest one to dwell
+on: **12 of 33 compounds that carry an anchor never use it.**
 
 **2. Do the gates select for it?**
 
 | | held | not held | rate |
 |---|---:|---:|---:|
-| clears every gate | 16 | 8 | **67%** |
+| clears every gate | 18 | 10 | **64%** |
 | fails at least one gate | 3 | 15 | 17% |
 
 **3. Does the composite score rank the physics better than the score it
@@ -673,20 +676,36 @@ the triage table:
 
 | pre-simulation predictor | against | ρ | *p* |
 |---|---|---:|---:|
-| **composite promise score** | salt-bridge occupancy | **+0.46** | **0.014** |
-| **composite promise score** | MM-GBSA ΔG | **−0.39** | **0.040** |
-| docking Δ vs ABA | salt-bridge occupancy | +0.29 | 0.13 |
+| **composite promise score** | salt-bridge occupancy | **+0.46** | **0.0075** |
+| **composite promise score** | MM-GBSA ΔG | **−0.43** | **0.013** |
+| docking Δ vs ABA | salt-bridge occupancy | +0.12 | 0.50 |
 
 **The composite triage score predicts the physics at conventional significance;
 the docking score it replaced does not.** That is the strongest claim in this
-report, and it needs two honest qualifications. First, the docking correlation is
-not zero — it was +0.16 at 23 trajectories and is +0.29 at 28, so what the data
-support is "the composite score is the better predictor", not "docking score
-carries no information at all"; a larger sample could plausibly bring it to
-significance. Second, 28 points is a small sample, these trajectories are 2 ns
-each against one receptor, and the compounds were not sampled at random — they
-are concentrated at the top of the triage, which compresses the range of the
-predictor and works *against* finding a correlation.
+report.
+
+It is worth showing how each correlation behaved as the campaign grew, because
+that is the part a reader cannot reconstruct and the part that says how much to
+trust the numbers:
+
+| trajectories analysed | 23 | 28 | 32 |
+|---|---:|---:|---:|
+| promise score vs occupancy, ρ | +0.52 | +0.46 | +0.46 |
+| *p* | 0.012 | 0.014 | **0.0075** |
+| docking Δ vs occupancy, ρ | +0.16 | +0.29 | +0.12 |
+| *p* | 0.46 | 0.13 | 0.50 |
+
+The composite score's correlation is stable in magnitude and strengthens in
+significance as *n* grows, which is what a real effect does. The docking
+correlation wanders between +0.12 and +0.29 and never approaches significance,
+which is what noise does. At one point it reached +0.29 and the earlier draft of
+this section said so; that excursion is left in the table rather than quietly
+dropped, because a reader is entitled to see the estimate move.
+
+Two caveats stand regardless. 32 points is a small sample, and these
+trajectories are 2 ns each against one receptor. The compounds were also not
+sampled at random: they concentrate at the top of the triage, which compresses
+the predictor's range and works *against* finding a correlation.
 
 #### The compounds that engage, ranked by MM-GBSA
 
@@ -717,6 +736,54 @@ except CFABMN1258, which beats it on four.
 the salt bridge for 99% of frames, keeps its docked pose better than ABA keeps
 its own, beats ABA on MM-GBSA by 5 kcal/mol, clears every gate, and has a
 gram-scale quote.
+
+#### All eight purchasable compounds, simulated
+
+The eight compounds with a gram-scale quote were the ones a reader could act on,
+and four of them had no dynamical evidence. They do now. Ordered by
+salt-bridge occupancy, which is the variable this report argues should drive the
+decision:
+
+| ZINC | $/g | occupancy | RMSD (Å) | MM-GBSA | verdict |
+|---|---:|---:|---:|---:|---|
+| **ZINC000237653229** | 1,150 | **0.99** | 2.40 | **−45.5** | buy first |
+| ZINC000038539743 | 492 | **0.98** | 4.05 | −35.2 | engages; drifts |
+| ZINC000096300036 | 438 | **0.81** | 2.45 | −38.4 | buy |
+| ZINC000005728840 | 438 | **0.70** | 4.68 | −40.5 | buy |
+| ZINC000005818310 | 438 | 0.64 | 4.31 | −37.5 | buy |
+| ZINC000046085536 | 739 | 0.14 | 2.12 | −38.3 | hovers, does not commit |
+| ZINC000074861081 | 821 | 0.00 | 4.43 | −37.6 | **metric cannot adjudicate** |
+| ZINC000006740859 | 570 | 0.00 | 3.08 | −27.2 | **deprioritise** |
+
+Three things in that table change the order sheet.
+
+**ZINC000006740859 should drop to the bottom.** It carries a carboxylate, so the
+static filter passed it, but in simulation the anion never approaches the lysine
+— polar-contact occupancy is also 0.00 — and its MM-GBSA is the worst of the
+eight by 8 kcal/mol. It is the clearest single example in the project of a
+compound the pharmacophore gate admits and the dynamics rejects.
+
+**ZINC000074861081 should still be bought, and its 0.00 needs reading carefully.**
+It is the only purchasable sulfonamide anion-mimic, which makes it the closest
+structural neighbour of quinabactin and opabactin in the set. A sulfonamide NH
+with a pKa near 10 is neutral at pH 7.4, so the salt-bridge column is zero *by
+construction* — the metric cannot adjudicate this compound either way. But the
+polar-contact column, which does not care about charge, is also 0.00, so in this
+one 2 ns run the ligand does not approach the lysine at all. That is weak
+evidence against it rather than no evidence, and it would be convenient to
+overlook. It is still worth buying: it is the only probe in the purchasable set
+for the chemotype both validated agonists belong to, and an assay result settles
+what a charge-based metric cannot.
+
+**ZINC000038539743 is a new entrant to the front of the list.** Promise score 61.8
+had it sixth of eight, but it holds the salt bridge for 98% of frames. Its pose
+drifts 4.05 Å, which — given that ABA's own drift is 3.48 Å — is not the
+disqualification it would once have looked like.
+
+Five of the eight hold the bridge, one is a neutral sulfonamide the metric
+cannot adjudicate, one hovers at 0.14 and one fails outright. **$2,955 buys the five that engage**, and the
+revised order of merit is in
+[`reports/trial4/purchase_list.md`](trial4/purchase_list.md).
 
 #### Four compounds worth looking at individually
 

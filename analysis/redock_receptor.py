@@ -74,8 +74,17 @@ def index_ligands(dirs: list[Path]) -> dict[str, Path]:
             continue
         for root, _, files in os.walk(d):
             for f in files:
-                if f.endswith(".pdbqt"):
-                    idx.setdefault(f[:-6], Path(root) / f)
+                if not f.endswith(".pdbqt"):
+                    continue
+                stem = f[:-6]
+                idx.setdefault(stem, Path(root) / f)
+                # The project writes the same compound under four naming
+                # conventions. A prepared single-conformer file is
+                # "<ligand>_model0.pdbqt"; the score tables and the order
+                # file call it "<ligand>". Register the short form too, so a
+                # name list from either side resolves.
+                if stem.endswith("_model0"):
+                    idx.setdefault(stem[:-len("_model0")], Path(root) / f)
     return idx
 
 

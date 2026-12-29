@@ -2,7 +2,7 @@
   "backbone_rmsd_mean_A": 3.097104072570801,
   "backbone_rmsd_final_A": 3.630444049835205,
   "backbone_rmsd_max_A": 4.034977436065674,
-  "ca_rmsf_mean_A": 1.0343677997589111,
+  "ca_rmsf_mean_A": 1.0342439413070679,
   "ca_rmsf_max_A": 4.617872714996338,
   "ligand_rmsd_mean_A": 2.542365312576294,
   "ligand_rmsd_final_A": 3.0773696899414062,

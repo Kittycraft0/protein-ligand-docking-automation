@@ -229,6 +229,26 @@ def prepare_receptor(pdbqt_path: Path, workdir: Path, ph=7.4, add_missing_loops=
     clean_report = {}
     pdbqt_to_pdb(pdbqt_path, raw, report=clean_report)
 
+    # Some receptors come out of the PDB -> PDBQT conversion with several real
+    # chains collapsed under one letter, each numbering its residues from 1.
+    # A reader then merges, say, segment 1's residue 8 with segment 2's
+    # residue 8 into one record carrying both side chains, PDBFixer "repairs"
+    # the chimera, and the force field refuses the result with a message about
+    # missing hydrogens that has nothing to do with hydrogens. Atom order still
+    # carries the structure: every residue starts at its backbone nitrogen and
+    # a chain break is a C-N distance far past a peptide bond. Repair before
+    # PDBFixer sees the file, and only when the file is actually broken, so
+    # healthy receptors keep their deposited numbering.
+    from residue_names import looks_broken, resegment_pdb, drop_isolated_residues
+    if looks_broken(raw):
+        clean_report["resegmented"] = resegment_pdb(raw)
+    # A lone residue with no peptide bond at either end is a crystallographic
+    # scrap that no protein force field has a template for, and one of them is
+    # enough to make the whole system unparameterisable.
+    orphans = drop_isolated_residues(raw)
+    if orphans:
+        clean_report["isolated_residues_dropped"] = orphans
+
     fixer = PDBFixer(filename=str(raw))
     fixer.findMissingResidues()
     missing_res = dict(fixer.missingResidues)
