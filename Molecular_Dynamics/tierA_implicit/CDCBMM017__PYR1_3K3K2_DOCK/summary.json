@@ -1,0 +1,26 @@
+{
+  "tag": "CDCBMM017__PYR1_3K3K2_DOCK",
+  "ligand": "CDCBMM017",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "O=C1C(=O)C(c2ccc(O)c(O)c2)Oc2cc(O)ccc21",
+  "ligand_formal_charge": 0,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 92.34,
+  "E_minimised_kcal": -14177.88,
+  "dG_MMGBSA_mean_kcal": -33.253,
+  "dG_MMGBSA_sd_kcal": 2.614,
+  "dG_MMGBSA_sem_kcal": 0.292,
+  "ligand_rmsd_mean_A": 3.035,
+  "ligand_rmsd_max_A": 3.714,
+  "ligand_rmsd_final_A": 2.567,
+  "pose_retained": false,
+  "param_seconds": 2.5,
+  "md_seconds": 520.8,
+  "ns_per_day": 331.8,
+  "notes": [
+    "pose fidelity RMSD 0.000 A over 21 matched heavy atoms"
+  ]
+}

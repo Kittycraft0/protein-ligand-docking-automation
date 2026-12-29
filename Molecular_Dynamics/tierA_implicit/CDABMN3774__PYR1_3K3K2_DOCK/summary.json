@@ -1,0 +1,28 @@
+{
+  "tag": "CDABMN3774__PYR1_3K3K2_DOCK",
+  "ligand": "CDABMN3774",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "CCOC(=O)[C@@H]1CC[C@@H]([NH2+]OCc2ccccc2)C[NH2+]1",
+  "ligand_formal_charge": 2,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 313.61,
+  "E_minimised_kcal": -14174.67,
+  "dG_MMGBSA_mean_kcal": -22.073,
+  "dG_MMGBSA_sd_kcal": 3.674,
+  "dG_MMGBSA_sem_kcal": 0.411,
+  "ligand_rmsd_mean_A": 3.124,
+  "ligand_rmsd_max_A": 3.991,
+  "ligand_rmsd_final_A": 2.981,
+  "pose_retained": false,
+  "param_seconds": 2.4,
+  "md_seconds": 519.9,
+  "ns_per_day": 332.4,
+  "notes": [
+    "counter-ion stripped",
+    "protonated 2 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 20 matched heavy atoms"
+  ]
+}

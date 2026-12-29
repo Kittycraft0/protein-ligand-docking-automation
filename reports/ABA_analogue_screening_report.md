@@ -363,7 +363,68 @@ to prefer PYR/PYL over hERG, which is the expected result for a set this small,
 polar and carboxylate-rich — but it is now demonstrated rather than assumed, and
 the margin is a scored axis rather than a footnote.
 
-### 3.5 The funnel
+### 3.5 Re-docking the two provisional receptors, and what it measures
+
+Two receptors carried unmodelled `UNK`/`UNL` residues through the original
+preparation (§2.1). Stripping them — without touching any surviving atom's Vina
+type or charge, so the new scores stay comparable — shows that **33 of the
+removed atoms in PYL3 4DSC site 1 sat inside its search box**, against **one** in
+PYL5 4JDL. The first of those is a real problem; the second probably is not. Both
+were re-docked to find out.
+
+**PYL5 4JDL (primary panel).** 196 compounds re-docked against the cleaned
+receptor, including all 114 that clear every gate, with ABA as the internal
+reference.
+
+| | |
+|---|---:|
+| ABA, original receptor | −7.6 kcal/mol |
+| ABA, cleaned receptor | −7.6 kcal/mol |
+| mean shift | −0.003 kcal/mol |
+| median shift | 0.00 kcal/mol |
+| standard deviation of the shift | 0.078 kcal/mol |
+| largest single shift | 0.40 kcal/mol |
+| Pearson *r* | 0.957 |
+| compounds whose ABA verdict flipped | 9 of 196 |
+
+![Scores against the cleaned PYL5 receptor plotted against the original, and the distribution of shifts.](redock/PYL5_4JDL2C/fig_redock_comparison.png)
+
+**Figure 2.** Re-docked against original score for the cleaned PYL5 4JDL
+receptor, and the distribution of the differences. 150 of 196 compounds reproduce
+their original score exactly. The nine flipped verdicts are compounds sitting
+within 0.1 kcal/mol of ABA, where any perturbation flips them.
+
+**The PYL5 column stands.** One junk atom at the edge of the box did not change
+the analysis, and PYL5 breadth claims are safe.
+
+**This also measures something the project had never measured.** Re-running the
+same compounds against an all-but-identical receptor is a reproducibility
+experiment, and it says AutoDock Vina at exhaustiveness 40 returns the same score
+to within **σ = 0.078 kcal/mol**. Three numbers now sit side by side:
+
+| source of variation | magnitude |
+|---|---:|
+| Vina's own stochastic search, same receptor | 0.08 kcal/mol |
+| the same ligand in three sites of one crystal (PYL1 3JRS) | 0.4 kcal/mol |
+| the whole 539-compound hit list | 1.4 kcal/mol |
+| Vina's reported accuracy against measured affinities | ~2 kcal/mol |
+
+The screen is **precise and not accurate**. The search converges: run it again and
+you get the same answer. What that answer does not do is track binding free
+energy to better than about 2 kcal/mol, and the entire hit list fits inside that
+window. Reproducibility is not a defence of score ranking — a ranking can be
+perfectly repeatable and still wrong — and the fivefold jump from the stochastic
+floor to the between-structure variation shows that *which crystal structure you
+happen to dock into* moves the score far more than the search does.
+
+**PYL3 4DSC site 1** is being re-docked at the time of writing; with 33 junk atoms
+inside the box its original column should be treated as unreliable until that
+finishes. It is a confirmation structure, not part of the primary panel, so no
+headline result depends on it.
+
+---
+
+### 3.6 The funnel
 
 | Stage | Compounds |
 |---|---:|
@@ -393,7 +454,7 @@ they converged it onto ABA's own property region.
 
 ![Filtering funnel from 539 scored compounds to 114 gate-passing candidates.](trial4/figures/fig_funnel.png)
 
-**Figure 2.** The filtering cascade, from the widest sweep to the gate-passing
+**Figure 3.** The filtering cascade, from the widest sweep to the gate-passing
 set. The mechanism gate (Lys59 anchor) is the single largest reduction at the
 shortlist stage — 539 to 165 — while the score-based gate removes comparatively
 little, because the score spread is inside the method's error. Of the 114
@@ -403,17 +464,17 @@ they are reported separately rather than as further rungs of the cascade.
 
 ![Property space of the shortlist, with gate-passing compounds and reference agonists marked.](trial4/figures/fig_property_space.png)
 
-**Figure 3.** Property space (MW against cLogP, sized by QED). Gate-passing
+**Figure 4.** Property space (MW against cLogP, sized by QED). Gate-passing
 compounds cluster tightly around ABA's own coordinates rather than drifting toward
 the large, greasy region that raw docking score rewards.
 
 ![Potency against breadth across the primary five-paralogue panel.](trial4/figures/potency_vs_breadth.png)
 
-**Figure 4.** Mean score advantage over ABA plotted against the number of primary
+**Figure 5.** Mean score advantage over ABA plotted against the number of primary
 paralogues beaten. Note the x-axis range: the entire field is contained within
 ±0.4 kcal/mol of ABA, which is the quantitative form of the argument in §3.1.
 
-### 3.6 Leading candidates
+### 3.7 Leading candidates
 
 | # | Ligand | ZINC | Promise | Δ vs ABA | Paralogues beaten | Anchor | hERG margin | MW | cLogP | QED | Gram-scale price |
 |---:|---|---|---:|---:|---:|---|---:|---:|---:|---:|---|
@@ -440,17 +501,17 @@ summarised in §6.2.
 
 ![Structures of the leading candidates, with the Lys59 anchor atoms highlighted.](trial4/figures/fig_candidate_grid.png)
 
-**Figure 5.** The leading candidates, with anchor atoms highlighted. Every
+**Figure 6.** The leading candidates, with anchor atoms highlighted. Every
 structure shown carries a carboxylate or sulfonamide positioned to reach the
 invariant pocket lysine.
 
 ![Reference agonists: ABA, quinabactin and opabactin.](trial4/figures/fig_reference_agonists.png)
 
-**Figure 6.** The three validated agonists that define the target profile. ABA
+**Figure 7.** The three validated agonists that define the target profile. ABA
 anchors with a carboxylate; quinabactin and opabactin substitute a sulfonamide of
 equivalent anionic geometry. ABA's conjugated diene side chain — the group
 responsible for its UV instability — is absent from all leading candidates in
-Figure 5.
+Figure 6.
 
 **Structural reading of the top of the list.** Three scaffold families dominate:
 
@@ -471,7 +532,7 @@ ZINC000005728840 (#5) is the single best practical candidate: it is in the top f
 on promise score, beats ABA on all five paralogues, carries a true carboxylate
 anchor, and can be bought at gram scale for $438.
 
-### 3.7 Molecular dynamics
+### 3.8 Molecular dynamics
 
 The MD stage exists precisely because §3.1 says docking cannot separate these
 compounds.
@@ -494,7 +555,7 @@ compounds.
 
 ![MM-GBSA against pose drift, marker size the salt-bridge occupancy.](md/fig_md_energy_vs_pose.png)
 
-**Figure 7.** MM-GBSA ΔG against mean ligand RMSD from the docked pose, marker
+**Figure 8.** MM-GBSA ΔG against mean ligand RMSD from the docked pose, marker
 size proportional to salt-bridge occupancy, colour by anchor class. Docking
 placed all of these compounds inside a 0.3 kcal/mol window; the trajectories span
 1.95 to 5.36 Å of pose drift and 15 kcal/mol of MM-GBSA. A 5.36 Å ligand RMSD
@@ -514,7 +575,7 @@ reported.
 
 ![Polar contact against true salt bridge for each completed trajectory.](md/fig_md_lys_occupancy.png)
 
-**Figure 8.** For each completed trajectory, the fraction of frames in which any
+**Figure 9.** For each completed trajectory, the fraction of frames in which any
 ligand O or N sits within 4 Å of the pocket lysine (pale) against the fraction in
 which a *formally anionic* ligand atom does (solid). Filled circles mark the
 compounds the triage predicted would carry an anchor, from SMILES alone, before
@@ -629,7 +690,7 @@ are under $5,000/g, and one gram of each of those eight costs about $5,086.
 **Not promising, despite good scores.** The 333 anchorless compounds, including
 this project's previous top hits. They should not be purchased.
 
-Five of the 114 now have direct dynamical evidence behind them (§3.7), and three
+Five of the 114 now have direct dynamical evidence behind them (§3.8), and three
 of those five are purchasable. **ZINC000237653229** ($1,150/g) is the single
 best-supported compound in the project: it holds the lysine salt bridge for 99%
 of its trajectory, keeps its docked pose, and records an MM-GBSA 7 kcal/mol
@@ -733,10 +794,12 @@ Listed in rough order of how much they could change the conclusions.
 7. **Implicit solvent for the primary MD ranking.** GB-OBC2 systematically
    over-stabilises buried salt bridges — including the Lys59 contact the screen
    selects for. Tier B explicit solvent exists to check this on the survivors.
-8. **Two receptors prepared from uncleaned files.** `PYL3_4DSC2-1` and
-   `PYL5_4JDL2` carried `UNK`/`UNL` residues through docking. Neither is in the
-   primary panel, and both are flagged provisional, but PYL5 4JDL is the only PYL5
-   structure, so PYL5 breadth claims rest on a receptor that should be re-docked.
+8. **Two receptors were prepared from uncleaned files**, and only one is
+   resolved. `PYL5_4JDL2` has been re-docked from cleaned coordinates and its
+   column is unchanged (§3.5), so PYL5 breadth claims stand. `PYL3_4DSC2-1` had
+   **33 junk atoms inside its search box** and its re-dock is still running; until
+   it finishes that column is unreliable. It is a confirmation structure, not part
+   of the primary panel.
 9. **The salt-bridge metric is charge-based and therefore blind to neutral
    anion-mimics.** A sulfonamide NH with a pKa near 10 is neutral at pH 7.4 and
    scores zero occupancy by construction, even though sulfonamides are the class

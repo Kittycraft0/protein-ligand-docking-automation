@@ -1,0 +1,17 @@
+{
+  "n_compared": 196,
+  "aba_new": -7.6,
+  "aba_old": -7.6,
+  "mean_shift_kcal": -0.0030612244897959212,
+  "median_shift_kcal": 0.0,
+  "sd_shift_kcal": 0.07838639551331501,
+  "max_abs_shift_kcal": 0.39999999999999947,
+  "pearson_r": 0.9573899154130877,
+  "beat_aba_before": 108,
+  "beat_aba_after": 107,
+  "verdict_flipped": 9,
+  "lost_their_win": 5,
+  "gained_a_win": 4,
+  "gate_passing_compared": 114,
+  "gate_passing_verdict_flipped": 7
+}
