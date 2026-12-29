@@ -29,6 +29,22 @@ a stomatal-aperture assay and a PP2C inhibition assay, with material left over.
 | 7 | `ZINC000074861081` | 53.0 | $821/g (1 g) — Chemspace Aggregator | `CN1CCC(NS(=O)(=O)Cc2ccc(F)cc2)CC1` | beats ABA on 3/5 paralogues; sulfonamide anchor, as quinabactin; hERG-selective by +0.81 kcal/mol; QED 0.91 |
 | 8 | `ZINC000006740859` | 50.3 | $570/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1CCCCN1Cc1cnc2ccccn12` | beats ABA on 2/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.11 kcal/mol; QED 0.91 |
 
+### Molecular-dynamics evidence
+
+Three compounds in the list above have been simulated for 2 ns in
+implicit solvent against PYR1 3K3K. The quantity that matters is the
+fraction of the trajectory their anionic group spends salt-bridged to the
+invariant pocket lysine, because that is the contact every validated
+agonist uses and the one docking cannot see.
+
+| ZINC | salt bridge held | docked pose | MM-GBSA | reading |
+|---|---:|---|---:|---|
+| `ZINC000237653229` | **99%** | retained, 2.40 Å | **-45.5 kcal/mol** | the strongest result in the project; buy this one first |
+| `ZINC000005818310` | 64% | left it, 4.31 Å | -37.5 kcal/mol | found the salt bridge by leaving the docked pose |
+| `ZINC000046085536` | 14% | retained, 2.12 Å | -38.3 kcal/mol | sits near the lysine without committing; simulate longer before ordering |
+
+The other five purchasable compounds have not been simulated yet.
+
 ### Controls to order alongside
 
 | Compound | Why | Note |

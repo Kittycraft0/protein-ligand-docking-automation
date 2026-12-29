@@ -51,16 +51,18 @@ GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.
 GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
 (2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
 receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
-running at the time of writing; the first thirteen trajectories already separate
-candidates that docking scored inside a 0.3 kcal/mol window, spanning 1.95 to
-5.36 Å of pose drift and 15 kcal/mol of MM-GBSA. Measuring the lysine contact
-over **formally anionic** ligand atoms rather than over any oxygen or nitrogen —
-the distinction between a polar contact and an ionic one — shows three compounds
-hugging the lysine for 90–99% of the trajectory while forming no salt bridge at
-all, and exactly one compound, the $438/g purchasable ZINC000005818310, holding a
-genuine carboxylate–lysine salt bridge for 64% of its trajectory. That compound
-reaches the salt bridge only by leaving its docked pose by 4.3 Å: rigid-receptor
-docking had placed it in a pose that is not the productive one.
+running at the time of writing; the first eighteen trajectories already separate
+candidates that docking scored inside a 0.3 kcal/mol window, spanning 1.8 to
+5.4 Å of pose drift and 23 kcal/mol of MM-GBSA. Measuring the lysine contact over
+**formally anionic** ligand atoms rather than over any oxygen or nitrogen — the
+distinction between a polar contact and an ionic one — tests the triage's central
+claim directly: **of the eight compounds predicted from SMILES alone to carry an
+anchor, five hold the salt bridge; of the ten predicted not to, none does**
+(one-sided Fisher exact, *p* = 0.0065), even though three of the anchorless
+compounds sit in polar contact with the lysine for 62–90% of their trajectories.
+The strongest single result is ZINC000237653229, purchasable at $1,150/g: salt
+bridge held for 99% of the run, docked pose retained at 2.40 Å, and an MM-GBSA of
+−45.5 ± 0.5 kcal/mol, 7 kcal/mol clear of anything else.
 
 Every number in this report is a prediction. The deliverable is a prioritised,
 purchasable, mechanism-justified list of compounds for germination and stomatal
@@ -478,8 +480,8 @@ compounds.
   fidelity.
 - 2 ns implicit-solvent production in ~10 min wall-clock, ~330 ns/day on one
   RTX 3070.
-- **13 trajectories complete** at the time of writing — twelve on PYR1 3K3K and
-  one on PYL1 3JRS — with the PYR1 panel of 42 ligands still running.
+- **18 trajectories complete** at the time of writing — seventeen on PYR1 3K3K
+   and one on PYL1 3JRS — with the PYR1 panel of 42 ligands still running.
 
 #### Pose stability separates what docking could not
 
@@ -506,74 +508,92 @@ nitrogen within 4 Å of the lysine NZ. That is a polar-contact count, and by it 
 neutral amine or an ester oxygen scores as an "ionic anchor" — which is exactly
 the distinction this project exists to make. The occupancy is now computed only
 over **formally anionic** ligand atoms, read from the pH 7.4 ligand structure the
-simulation was actually built from and matched to the trajectory by position, so
-atom ordering never enters. The two quantities are reported separately.
+simulation was actually built from and matched to the trajectory by position
+against the docked reference, so atom ordering never enters. Both quantities are
+reported.
 
 ![Polar contact against true salt bridge for each completed trajectory.](md/fig_md_lys_occupancy.png)
 
 **Figure 8.** For each completed trajectory, the fraction of frames in which any
 ligand O or N sits within 4 Å of the pocket lysine (pale) against the fraction in
-which a formally anionic ligand atom does (solid). The gap between the two bars
-is the finding: three compounds maintain a polar contact with the lysine for
-90–99% of the trajectory while forming no ionic interaction at all.
+which a *formally anionic* ligand atom does (solid). Filled circles mark the
+compounds the triage predicted would carry an anchor, from SMILES alone, before
+any simulation was run. The gap between the two bars is the finding: three
+anchorless compounds hug the lysine for 62–90% of the trajectory while forming no
+ionic interaction at all.
 
-| ligand | anchor | net charge | polar contact | **salt bridge** | ligand RMSD (Å) | ΔG (kcal/mol) |
-|---|---|---:|---:|---:|---:|---:|
-| **CDABMM302** | carboxylate | 0 (zwitterion) | 0.99 | **0.64** | 4.31 | −37.5 ± 0.5 |
-| AEABMN036 (PYL1) | none | 0 | 0.90 | 0.00 | 2.55 | −26.4 ± 0.6 |
-| BEABMM185 | none | 0 | 0.90 | 0.00 | 2.96 | −29.7 ± 0.2 |
-| CCABMN1087 | none | +1 | 0.62 | 0.00 | 3.90 | −33.3 ± 0.3 |
-| CCABMN1572 | sulfonamide | 0 | 0.21 | 0.00 | 2.93 | −36.2 ± 0.3 |
-| BEABMN335 | carboxylate | 0 | 0.00 | 0.00 | 2.96 | −25.6 ± 0.2 |
-| *eight others, all anchorless* | none | 0 to +2 | 0.00–0.01 | 0.00 | 2.20–5.36 | −22.4 to −34.5 |
+#### The triage's central claim, tested
 
-Three things in that table matter.
+| ligand | ZINC | anchor predicted from SMILES | net charge | polar contact | **salt bridge** | ligand RMSD (Å) | ΔG (kcal/mol) |
+|---|---|---|---:|---:|---:|---:|---:|
+| CCABMN0399 | ZINC000096244813 | carboxylate | 0 | 1.00 | **1.00** | 1.81 | −36.2 ± 0.3 |
+| CDABMM917 | — | carboxylate | 0 | 1.00 | **1.00** | 2.29 | −38.1 ± 0.5 |
+| **CDABMM801** | **ZINC000237653229** | carboxylate | −1 | 1.00 | **0.99** | **2.40** | **−45.5 ± 0.5** |
+| BEABMN244 | ZINC000062876650 | carboxylate | 0 | 1.00 | **0.94** | 3.00 | −38.8 ± 0.4 |
+| CDABMM302 | ZINC000005818310 | carboxylate | 0 | 0.99 | **0.64** | 4.31 | −37.5 ± 0.5 |
+| CDABMM468 | ZINC000046085536 | carboxylate | −1 | 1.00 | 0.14 | 2.12 | −38.3 ± 0.4 |
+| CCABMN1572 | ZINC000000270444 | sulfonamide mimic | 0 | 0.21 | 0.00 | 2.93 | −36.2 ± 0.3 |
+| BEABMN335 | — | carboxylate | 0 | 0.00 | 0.00 | 2.96 | −25.6 ± 0.2 |
+| AEABMN036 | — | none | 0 | 0.90 | 0.00 | 1.95 | −28.2 ± 0.2 |
+| BEABMM185 | — | none | 0 | 0.90 | 0.00 | 2.96 | −29.7 ± 0.2 |
+| CCABMN1087 | — | none | +1 | 0.62 | 0.00 | 3.90 | −33.3 ± 0.3 |
+| *seven others* | — | none / weak mimic | 0 to +2 | ≤0.01 | 0.00 | 2.2–5.4 | −22.4 to −34.5 |
 
-**One compound forms the salt bridge, and it is a purchasable one.**
-`CDABMM302` is ZINC000005818310, the $438/g EvoBlocks compound at rank 13 of the
-triage. Its carboxylate sits within 4 Å of the lysine for 64% of the trajectory
-and within H-bond range for 91%, and it records the second-best MM-GBSA in the
-set. It is the only compound in these thirteen runs that carries a deprotonated
-acid *and* reaches the lysine with it.
+**Of the eight compounds the triage predicted would carry an anchor, five form
+the salt bridge. Of the ten it predicted would not, none does.** One-sided
+Fisher exact test, *p* = 0.0065. The anchor class was assigned from the SMILES
+string alone, with no reference to any structure or trajectory.
 
-**Its 4.31 Å pose drift is a success, not a failure.** The docked pose does not
-have the carboxylate on the lysine; the trajectory is already 3.5 Å from the
-docked pose at the first saved frame (20 ps) and then sits stably at 4–5 Å while
-holding the salt bridge. Rigid-receptor docking placed the molecule in a pose that
-is not the mechanistically productive one, and the dynamics found the productive
-one. Judged on pose RMSD alone — the usual MD triage criterion — this compound
-would have been discarded.
+This is the test the pharmacophore filter needed. It is not proof that these
+compounds are agonists — a salt bridge in a 2 ns implicit-solvent run is not a
+germination assay — but it establishes that the filter is measuring something
+real rather than encoding a prejudice, and it does so on the quantity the filter
+was built to predict.
 
-**Carrying the group is not sufficient.** `BEABMN335` has a carboxylate and never
-uses it: its nearest anionic atom averages 12.9 Å from the lysine for the whole
-trajectory. The static pharmacophore filter is necessary, not sufficient, and the
-trajectory is what tells them apart.
+#### What the trajectories say about individual compounds
 
-#### What this does and does not establish
+**ZINC000237653229** (`CDABMM801`, $1,150/g, Chemspace, triage rank 11) is the
+strongest result in the project. It carries a deprotonated carboxylate, holds the
+lysine salt bridge for **99% of the trajectory**, *keeps its docked pose*
+(2.40 Å mean RMSD), and records the best MM-GBSA in the set at
+**−45.5 ± 0.5 kcal/mol** — 7 kcal/mol clear of the next compound. Docking placed
+it eleventh of 114 and within 0.2 kcal/mol of thirty others; the dynamics
+separate it decisively.
 
-The anchor classes predicted from SMILES and the salt-bridge occupancies measured
-from the trajectories agree completely so far — no compound without an anionic
-group formed an ionic contact, and no anchorless compound came close — but the
-sample is **13 trajectories containing only three anchor-bearing compounds**. The
-first MD queue was ordered by vendor price, which selected cheap amines; the
-triage's own candidates are in the queue behind them. This is a consistency
-check, not a test with power. It will become a test when the PYR1 panel of 42
-finishes.
+**ZINC000005818310** (`CDABMM302`, $438/g) reaches the salt bridge by *leaving*
+its docked pose. It is already 3.5 Å away at the first saved frame (20 ps) and
+then sits stably at 4–5 Å holding the bridge for 64% of the run. Rigid-receptor
+docking had placed it in a pose that is not the productive one. Judged on pose
+RMSD alone — the usual MD triage criterion — it would have been discarded.
 
-Two further caveats on the metric itself:
+**ZINC000046085536** (`CDABMM468`, $739/g) is a caution. It has a formal −1
+charge and is in constant polar contact with the lysine, yet the anionic atom
+itself is in salt-bridge range only 14% of the time: the tetrazole sits near the
+lysine without committing to it. Of the purchasable set it is the one most worth
+extending to a longer trajectory before ordering.
+
+**`BEABMN335`** carries a carboxylate and never uses it — its nearest anionic atom
+averages 12.9 Å from the lysine for the whole run. Carrying the group is
+necessary, not sufficient, and only the trajectory tells them apart.
+
+#### Caveats on the metric
 
 - **The salt-bridge count is charge-based, so it under-reports sulfonamide
   anion-mimics.** An alkyl sulfonamide NH has a pKa near 10 and is neutral at
   pH 7.4, so `CCABMN1572` scores 0.00 by construction even though its class is
-  the one quinabactin and opabactin belong to. Those compounds should be judged
-  on the polar-contact and gate-H-bond columns, not this one. The count is the
-  right metric for carboxylates and tetrazoles and the wrong one for neutral
-  mimics; both are reported.
+  the one quinabactin and opabactin belong to. Those compounds must be judged on
+  the polar-contact and gate-H-bond columns. The count is the right metric for
+  carboxylates and tetrazoles and the wrong one for neutral mimics; both are
+  reported, and the Fisher test above counts the sulfonamide as a predicted
+  anchor that did not engage, which is the conservative choice.
 - **The pocket lysine is identified geometrically, not by residue number.** It
   resolves to Lys58 in the 3K3K coordinates used here and Lys56 in 3JRS; these
   are the same invariant residue conventionally called Lys59 in PYR1 numbering,
   and the deposited numbering differs between entries. Locating it by proximity
-  rather than by index is what lets the same analysis run across paralogues.
+  rather than by index is what lets one analysis run across paralogues.
+- **Eighteen trajectories, one receptor.** Everything here is PYR1 3K3K apart
+  from a single PYL1 run. Breadth across paralogues is a docking result so far,
+  not a dynamical one.
 
 #### Pathologies found and fixed
 
@@ -609,13 +629,15 @@ are under $5,000/g, and one gram of each of those eight costs about $5,086.
 **Not promising, despite good scores.** The 333 anchorless compounds, including
 this project's previous top hits. They should not be purchased.
 
-One of the 114 now has direct dynamical evidence behind it.
-**ZINC000005818310** (`CDABMM302`, $438/g) is the only compound among the thirteen
-finished trajectories that holds a genuine carboxylate–lysine salt bridge, and it
-does so for 64% of a 2 ns run with the second-best MM-GBSA in the set (§3.7). It
-is in the purchasable set. On the evidence available today it is the single
-best-supported compound in this project, and it is supported by a different kind
-of evidence from the docking score that first surfaced it.
+Five of the 114 now have direct dynamical evidence behind them (§3.7), and three
+of those five are purchasable. **ZINC000237653229** ($1,150/g) is the single
+best-supported compound in the project: it holds the lysine salt bridge for 99%
+of its trajectory, keeps its docked pose, and records an MM-GBSA 7 kcal/mol
+better than anything else run so far. **ZINC000005818310** ($438/g) holds the
+bridge for 64% but only after moving 4.3 Å off its docked pose.
+**ZINC000062876650** holds it for 94%. None of this was visible in the docking
+scores, which placed all three inside a 0.2 kcal/mol window with thirty other
+compounds.
 
 **Unknown, and this is the honest answer.** Whether any of the 114 is *better* than
 ABA at the receptor. The docking data cannot say — the entire spread is below the

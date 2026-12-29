@@ -111,16 +111,30 @@ def load_md(path):
 
 
 def load_md_analysis(path):
-    """md_analysis_*.json -> {ligand_key: {receptor: {mechanism fields}}}"""
+    """md_analysis_tierA.csv (or .json) -> {ligand_key: {receptor: {...}}}
+
+    MD7 writes a CSV; earlier revisions wrote JSON. Accept both so the dashboard
+    does not care which one is lying in `reports/md/`.
+    """
     out = {}
     if not path or not Path(path).exists():
         return out
-    rows = json.loads(Path(path).read_text())
+    p = Path(path)
+    if p.suffix.lower() == ".json":
+        rows = json.loads(p.read_text())
+    else:
+        rows = pd.read_csv(p).to_dict("records")
     for r in rows:
         key = md_key(r.get("ligand", ""))
         rec = r.get("receptor", "")
         out.setdefault(key, {})[rec] = {
+            # Occupancy over formally anionic ligand atoms only: a polar contact
+            # with the lysine is not a salt bridge, and the two are reported
+            # separately because neutral sulfonamide mimics score zero on the
+            # first by construction.
             "lys_occ": nn(r.get("lys_saltbridge_occupancy")),
+            "lys_polar": nn(r.get("lys_polar_contact_occupancy")),
+            "n_anion": nn(r.get("n_ligand_anionic_atoms"), 0),
             "lys_res": ss(r.get("pocket_lysine")),
             "gate_occ": nn(r.get("gate_hbond_occupancy")),
             "gate_res": ss(r.get("gate_hydroxyl")),
@@ -393,6 +407,17 @@ function spark(r){
   return `<div class="spark">${bars}</div><div class="axislab">${labs}</div>`;
 }
 
+// Drift away from the docked pose is only a failure if the compound is not
+// doing something better. A ligand that leaves a rigid-receptor pose and then
+// holds the invariant-lysine salt bridge has found the productive pose that
+// docking missed, and calling that 'lost' would discard the best candidates.
+function poseVerdict(m, an){
+  const held = an && an.lys_occ !== null && an.lys_occ >= 0.25;
+  if(m.retained) return held ? 'retained, salt bridge held' : 'retained';
+  if(held) return '<span style="color:var(--good)">moved to the salt-bridged pose</span>';
+  return '<span style="color:var(--critical)">lost</span>';
+}
+
 function card(r){
   const m = bestMD(r);
   const an = r.mdan && m ? (r.mdan[m.rec]||null) : null;
@@ -418,8 +443,9 @@ function card(r){
     mdBlock = `<div class="sect">Molecular dynamics &middot; ${META.short[m.rec]||m.rec}</div>
       <dl class="kv">
         <dt>MM-GBSA</dt><dd>${fmt(m.dg,1)} &plusmn; ${fmt(m.sem,1)} kcal/mol</dd>
-        <dt>pose RMSD</dt><dd>${fmt(m.rmsd,2)} &Aring; mean, ${fmt(m.rmsd_max,2)} max &mdash; ${m.retained?'retained':'<span style="color:var(--critical)">lost</span>'}</dd>
-        ${an&&an.lys_occ!==null?`<dt>${an.lys_res||'Lys'} salt bridge</dt><dd>${(100*an.lys_occ).toFixed(0)}% of frames</dd>`:''}
+        <dt>pose RMSD</dt><dd>${fmt(m.rmsd,2)} &Aring; mean, ${fmt(m.rmsd_max,2)} max &mdash; ${poseVerdict(m,an)}</dd>
+        ${an&&an.lys_occ!==null?`<dt>${an.lys_res||'Lys'} salt bridge</dt><dd>${an.n_anion?`<b>${(100*an.lys_occ).toFixed(0)}% of frames</b>`:'none \u2014 no anionic atom'}</dd>`:''}
+        ${an&&an.lys_polar!==null?`<dt>${an.lys_res||'Lys'} polar contact</dt><dd>${(100*an.lys_polar).toFixed(0)}% of frames</dd>`:''}
         ${an&&an.gate_occ!==null?`<dt>gate H-bond</dt><dd>${(100*an.gate_occ).toFixed(0)}% of frames</dd>`:''}
         ${an&&an.bb_rmsd!==null?`<dt>backbone RMSD</dt><dd>${fmt(an.bb_rmsd,2)} &Aring;</dd>`:''}
       </dl>`;
@@ -543,7 +569,8 @@ def main():
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--triage", required=True, help="candidates_full.csv")
     ap.add_argument("--md", default=None, help="tierA_results.csv")
-    ap.add_argument("--md-analysis", default=None, help="md_analysis_*.json")
+    ap.add_argument("--md-analysis", default=None,
+                    help="reports/md/md_analysis_tierA.csv (or the older .json)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--top", type=int, default=0, help="limit rows (0 = all)")
     ap.add_argument("--title", default="ABA analogue candidates")

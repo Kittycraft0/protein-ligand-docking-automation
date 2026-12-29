@@ -62,6 +62,31 @@ def key_from_md(name: str) -> str | None:
     return f"{m.group(1)}{int(m.group(2))}" if m else None
 
 
+def fisher_one_sided(a: int, b: int, c: int, d: int) -> float:
+    """
+    One-sided Fisher exact p for the 2x2
+
+        [[a, b],
+         [c, d]]
+
+    under the null that engagement is independent of carrying an anchor,
+    against the alternative that anchor-bearing compounds engage more often.
+    Sums the hypergeometric probability of `a` and of every more extreme table
+    with the same margins.
+    """
+    from math import comb
+
+    r1, r2 = a + b, c + d
+    c1, n = a + c, a + b + c + d
+    if min(r1, r2, c1, n - c1) == 0:
+        return 1.0
+    total = comb(n, c1)
+    p = 0.0
+    for k in range(a, min(r1, c1) + 1):
+        p += comb(r1, k) * comb(r2, c1 - k) / total
+    return float(min(1.0, p))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -119,6 +144,7 @@ def main() -> int:
     # microspecies the MD pipeline built, not the neutral form in the catalogue
     # SMILES. Each run records it.
     sim_q: dict[str, float] = {}
+    sim_dg: dict[str, tuple] = {}
     for sp in Path(args.tierA).glob("*/summary.json"):
         try:
             s = json.loads(sp.read_text())
@@ -127,6 +153,15 @@ def main() -> int:
         q = s.get("ligand_formal_charge")
         if q is not None:
             sim_q[sp.parent.name] = q
+        dg = s.get("dG_MMGBSA_mean_kcal")
+        if dg is not None:
+            sim_dg[sp.parent.name] = (dg, s.get("dG_MMGBSA_sem_kcal"))
+    # MD7 may have been run with --no-mmgbsa to keep the GPU free for the
+    # campaign; the energies are in each run's own summary either way.
+    if sim_dg:
+        for col, j in (("dG_MMGBSA_mean_kcal", 0), ("dG_MMGBSA_sem_kcal", 1)):
+            filled = m["tag"].map(lambda k, j=j: sim_dg.get(k, (None, None))[j])
+            m[col] = m[col].fillna(filled) if col in m.columns else filled
     if sim_q:
         m["simulated_charge"] = m["tag"].map(sim_q)
         print(f"  simulated net charge recovered for "
@@ -170,6 +205,16 @@ def main() -> int:
             float(ok.loc[~neg, occ].mean()) if (~neg).any() else None)
         stats["n_charge_le_0"] = int(neg.sum())
         stats["n_charge_gt_0"] = int((~neg).sum())
+    # Fisher's exact test on the 2x2. Computed from first principles rather
+    # than pulled from scipy, which is not in this project's environment, and
+    # exact is the right test at this sample size anyway.
+    a = int((anionic & engaged).sum())
+    b = int((anionic & ~engaged).sum())
+    c = int((~anionic & engaged).sum())
+    d = int((~anionic & ~engaged).sum())
+    stats["contingency"] = {"anchor_engaged": a, "anchor_not_engaged": b,
+                            "none_engaged": c, "none_not_engaged": d}
+    stats["fisher_exact_p_one_sided"] = fisher_one_sided(a, b, c, d)
     (outdir / "md_vs_triage_stats.json").write_text(json.dumps(stats, indent=2))
     print("\n" + json.dumps(stats, indent=2))
 
@@ -267,12 +312,22 @@ def main() -> int:
         q = r.get("simulated_charge", r.get("formal_charge"))
         dg = r.get("dG_MMGBSA_mean_kcal")
         sem = r.get("dG_MMGBSA_sem_kcal")
-        dgs = f"{dg:.1f} ± {sem:.1f}" if pd.notna(dg) and pd.notna(sem) else "—"
+        # MD7 copies the mean across from the run summary but not the standard
+        # error, so a missing SEM must not blank out a perfectly good energy.
+        if pd.isna(dg):
+            dgs = "—"
+        elif pd.isna(sem):
+            dgs = f"{dg:.1f}"
+        else:
+            dgs = f"{dg:.1f} ± {sem:.1f}"
+        zinc = r.get("zinc_id")
+        zinc = f"`{zinc}`" if isinstance(zinc, str) and zinc.strip() and zinc != "nan" else "—"
+        qs = "—" if pd.isna(q) else ("0" if int(q) == 0 else f"{int(q):+d}")
         lines.append(
-            f"| {r['ligand']} | {r.get('zinc_id', '—')} "
+            f"| {r['ligand']} | {zinc} "
             f"| {str(r['receptor']).replace('_DOCK', '')} "
             f"| {ANCHOR_LABEL.get(r['pharm_anchor_class'], '—')} "
-            f"| {int(q) if pd.notna(q) else '—':+} "
+            f"| {qs} "
             f"| **{r[occ]:.2f}** | {r['ligand_rmsd_mean_A']:.2f} | {dgs} |")
     (outdir / "md_vs_triage_table.md").write_text("\n".join(lines) + "\n",
                                                   encoding="utf-8")

@@ -1,0 +1,27 @@
+{
+  "tag": "CDABMM468__PYR1_3K3K2_DOCK",
+  "ligand": "CDABMM468",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "Cc1cc(C(=O)Nc2nnn[n-]2)c2ccccc2n1",
+  "ligand_formal_charge": -1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 297.9,
+  "E_minimised_kcal": -14261.18,
+  "dG_MMGBSA_mean_kcal": -38.256,
+  "dG_MMGBSA_sd_kcal": 3.376,
+  "dG_MMGBSA_sem_kcal": 0.377,
+  "ligand_rmsd_mean_A": 2.101,
+  "ligand_rmsd_max_A": 3.546,
+  "ligand_rmsd_final_A": 3.017,
+  "pose_retained": true,
+  "param_seconds": 2.4,
+  "md_seconds": 520.4,
+  "ns_per_day": 332.0,
+  "notes": [
+    "deprotonated 1 x 1H-tetrazole (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 19 matched heavy atoms"
+  ]
+}

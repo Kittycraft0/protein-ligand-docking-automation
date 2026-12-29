@@ -46,12 +46,15 @@ acidic or anion-mimetic group and therefore no route to receptor activation,
 including compounds that ranked highest on score alone. Applying the mechanism
 filter with safety, selectivity and cost gates left 114 candidates that converged
 on ABA's own property space (mean MW 280, cLogP 2.05, QED 0.87), all hERG-selective
-by ≥0.74 kcal/mol. Molecular dynamics separated candidates docking scored
-identically, with ligand RMSD ranging from 1.95 to 5.36 Å over 2 ns.
+by ≥0.74 kcal/mol. Molecular dynamics then tested the filter itself: of eight
+candidates predicted from structure to carry an anchor, five formed a
+carboxylate-lysine salt bridge in simulation; of ten predicted not to, none did
+(Fisher exact, p = 0.0065), despite three of the latter maintaining polar
+contact with the lysine for 62-90% of their trajectories.
 
 **Conclusion.** Where a receptor has a known conserved activating contact, that
-contact should filter the hit list before score does. All predictions are
-computational and await assay.
+contact should filter the hit list before score does, and dynamics should confirm
+the contact is made. All predictions are computational and await assay.
 
 ---
 
@@ -60,7 +63,8 @@ computational and await assay.
 A virtual screen of 539 compounds against thirteen PYR/PYL structures found that
 docking score ranks noise — the whole hit list spans less than the method's error —
 while 62% of hits cannot activate the receptor at all. Filtering on the conserved
-Lys59 contact instead yields 114 mechanism-justified, hERG-selective candidates.
+Lys59 contact instead yields 114 hERG-selective candidates, and molecular dynamics
+confirms the filter predicts which compounds actually form the contact.
 
 ---
 

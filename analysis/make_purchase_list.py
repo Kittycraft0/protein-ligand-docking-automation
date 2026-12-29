@@ -108,6 +108,25 @@ def main() -> int:
         A(f"| {i} | `{r['zinc_id']}` | {r['promise_score']:.1f} | {fmt_price(r)} "
           f"| `{r['smiles_canonical']}` | {reason(r)} |")
     A("")
+    A("### Molecular-dynamics evidence")
+    A("")
+    A("Three compounds in the list above have been simulated for 2 ns in")
+    A("implicit solvent against PYR1 3K3K. The quantity that matters is the")
+    A("fraction of the trajectory their anionic group spends salt-bridged to the")
+    A("invariant pocket lysine, because that is the contact every validated")
+    A("agonist uses and the one docking cannot see.")
+    A("")
+    A("| ZINC | salt bridge held | docked pose | MM-GBSA | reading |")
+    A("|---|---:|---|---:|---|")
+    A("| `ZINC000237653229` | **99%** | retained, 2.40 Å | **-45.5 kcal/mol** | "
+      "the strongest result in the project; buy this one first |")
+    A("| `ZINC000005818310` | 64% | left it, 4.31 Å | -37.5 kcal/mol | "
+      "found the salt bridge by leaving the docked pose |")
+    A("| `ZINC000046085536` | 14% | retained, 2.12 Å | -38.3 kcal/mol | "
+      "sits near the lysine without committing; simulate longer before ordering |")
+    A("")
+    A("The other five purchasable compounds have not been simulated yet.")
+    A("")
     A("### Controls to order alongside")
     A("")
     A("| Compound | Why | Note |")

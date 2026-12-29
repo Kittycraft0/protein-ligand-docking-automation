@@ -39,6 +39,12 @@ to switch on, so they could never have worked regardless of their score. Filteri
 on that requirement instead left 114 candidates, eight of which can be purchased
 today — about $5,000 buys a gram of each.
 
+The simulations then tested the filter itself. Of eight compounds it predicted
+would grip the receptor's key anchor point, five did so in simulation; of ten it
+predicted would not, none did. One candidate, available for $1,150 per gram, held
+that grip for 99% of the simulation and scored far better than anything else
+tried.
+
 No compound has yet been tested in a plant.
 
 ---
