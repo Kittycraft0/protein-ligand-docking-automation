@@ -379,8 +379,11 @@ preparation: <code>PYL3_4DSC2-1</code> contains 83 <code>UNK</code> residues and
 <code>UNK</code>/<code>UNL</code> residues plus a blank chain identifier across thirteen chains. These
 were removed during MD preparation and are flagged in the per-receptor
 <code>*_prep.json</code> audit records, but the docking scores from those two structures were
-produced from the uncleaned files and are treated as <strong>provisional</strong> throughout.
-Neither is in the primary panel.</p>
+produced from the uncleaned files and were treated as <strong>provisional</strong> throughout.
+<code>PYL5_4JDL2</code> <strong>is</strong> the primary panel's PYL5 representative, so that one had to be
+resolved rather than set aside; <code>PYL3_4DSC2-1</code> is a confirmation structure. Both
+have since been re-docked against cleaned coordinates and they did not behave the
+same way — §3.5 gives the comparison and says which column still stands.</p>
 <h3 id="22-ligand-libraries-and-docking">2.2 Ligand libraries and docking</h3>
 <p>Libraries were assembled from ZINC with commercial-availability filters, converted
 through the <code>zinc_id_ligands_to_smiles.py</code> → Open Babel → PDBQT chain documented in

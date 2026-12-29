@@ -167,8 +167,11 @@ preparation: `PYL3_4DSC2-1` contains 83 `UNK` residues and `PYL5_4JDL2` contains
 `UNK`/`UNL` residues plus a blank chain identifier across thirteen chains. These
 were removed during MD preparation and are flagged in the per-receptor
 `*_prep.json` audit records, but the docking scores from those two structures were
-produced from the uncleaned files and are treated as **provisional** throughout.
-Neither is in the primary panel.
+produced from the uncleaned files and were treated as **provisional** throughout.
+`PYL5_4JDL2` **is** the primary panel's PYL5 representative, so that one had to be
+resolved rather than set aside; `PYL3_4DSC2-1` is a confirmation structure. Both
+have since been re-docked against cleaned coordinates and they did not behave the
+same way — §3.5 gives the comparison and says which column still stands.
 
 ### 2.2 Ligand libraries and docking
 
