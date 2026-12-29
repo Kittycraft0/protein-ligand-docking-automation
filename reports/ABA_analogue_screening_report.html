@@ -210,13 +210,13 @@ GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.
 GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
 (2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
 receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
-running at the time of writing; the PYR1 3K3K panel is complete at <strong>43
-trajectories</strong>, spanning 1.5 to 5.4 Å of pose drift and 30 kcal/mol of MM-GBSA
-across compounds docking had placed within 1.4 kcal/mol of one another. The 42nd
-is (+)-abscisic acid itself: it holds the salt bridge for 99% of frames, scores
-−40.2 kcal/mol, and drifts <strong>3.48 Å</strong> from its docked pose — far enough that the
-native hormone would have failed this project's own pose-retention test. Twelve
-compounds beat it on MM-GBSA.</p>
+running at the time of writing, with <strong>47 trajectories</strong> complete — the whole
+PYR1 3K3K panel, every purchasable compound, and (+)-abscisic acid itself —
+spanning 1.5 to 5.4 Å of pose drift and 30 kcal/mol of MM-GBSA across compounds
+docking had placed within 1.4 kcal/mol of one another. ABA holds the salt bridge
+for 99% of frames, scores −40.2 kcal/mol, and drifts <strong>3.48 Å</strong> from its docked
+pose — far enough that the native hormone would have failed this project's own
+pose-retention test. Twelve compounds beat it on MM-GBSA.</p>
 <p>Measuring the lysine contact over <strong>formally anionic</strong> ligand atoms rather than
 over any oxygen or nitrogen — the distinction between a polar contact and an
 ionic one — lets the triage be tested rather than asserted. Of 29 candidate compounds
@@ -1419,7 +1419,7 @@ trajectories are 2 ns each against one receptor. The compounds were also not
 sampled at random: they concentrate at the top of the triage, which compresses
 the predictor's range and works <em>against</em> finding a correlation.</p>
 <h4 id="the-compounds-that-engage-ranked-by-mm-gbsa">The compounds that engage, ranked by MM-GBSA</h4>
-<p>Nineteen of the 43 trajectories hold the salt bridge. The leading ones:</p>
+<p>Twenty-two of the 47 trajectories hold the salt bridge. The leading ones:</p>
 <table>
 <thead>
 <tr>
@@ -1716,7 +1716,7 @@ revised order of merit is in
   reference frame, not by residue number — it resolves to Lys58 in 3K3K and
   Lys56 in 3JRS. That is what lets one script run unmodified across five
   numbering schemes, and it is also a thing to check rather than assume.</li>
-<li><strong>One receptor.</strong> 42 of 43 trajectories are against PYR1 3K3K. Breadth across
+<li><strong>One receptor, for now.</strong> 46 of 47 trajectories are against PYR1 3K3K. Breadth across
   paralogues is still a docking claim, not a dynamical one.</li>
 <li><strong>2 ns does not sample gate closure.</strong> It samples whether the anchor engages,
   which is the earlier and more discriminating question, but the gate–latch

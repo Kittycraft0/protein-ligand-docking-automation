@@ -36,8 +36,8 @@ receptor needs to switch on, so they could never have worked. Filtering on that
 requirement left 114 candidates, eight purchasable today at about $5,000 for a
 gram of each.
 
-Forty-three simulations tested the filter itself. Of 29 compounds it predicted
-would grip the receptor's anchor point, 19 did; of 13 it predicted would not,
+Forty-seven simulations tested the filter itself. Of 33 compounds it predicted
+would grip the receptor's anchor point, 21 did; of 13 it predicted would not,
 none did. The filter's score tracked how tightly each gripped; the ranking it
 replaced did not. The hormone itself came twelfth.
 

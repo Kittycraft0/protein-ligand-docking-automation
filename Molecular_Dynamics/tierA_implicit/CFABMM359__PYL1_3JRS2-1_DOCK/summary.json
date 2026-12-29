@@ -1,0 +1,27 @@
+{
+  "tag": "CFABMM359__PYL1_3JRS2-1_DOCK",
+  "ligand": "CFABMM359",
+  "receptor": "PYL1_3JRS2-1_DOCK",
+  "ligand_smiles": "CCC(C)C1OC=C2C(O)=C(C(=O)[O-])C(=O)CC2=C1C",
+  "ligand_formal_charge": -1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 274.06,
+  "E_minimised_kcal": -15484.7,
+  "dG_MMGBSA_mean_kcal": -41.923,
+  "dG_MMGBSA_sd_kcal": 4.03,
+  "dG_MMGBSA_sem_kcal": 0.451,
+  "ligand_rmsd_mean_A": 3.221,
+  "ligand_rmsd_max_A": 6.094,
+  "ligand_rmsd_final_A": 5.853,
+  "pose_retained": false,
+  "param_seconds": 12.5,
+  "md_seconds": 784.8,
+  "ns_per_day": 220.2,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 20 matched heavy atoms"
+  ]
+}
