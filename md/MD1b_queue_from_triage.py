@@ -86,6 +86,12 @@ def main():
     ap.add_argument("--ranked", required=True, help="candidates_ranked.csv from aba_triage.py")
     ap.add_argument("--results", required=True, help="archived results tree with docked poses")
     ap.add_argument("--top", type=int, default=12, help="how many candidates to queue")
+    ap.add_argument("--names", nargs="*", default=None,
+                    help="queue these ligands by name instead of taking the top N. "
+                         "Accepts either the triage key ('CEABMM.xaa_094'), the MD "
+                         "folder name ('CEABMM094') or a ZINC id, and ignores --top. "
+                         "Use it to simulate a specific set -- the purchasable "
+                         "compounds, say -- rather than the highest-ranked ones.")
     ap.add_argument("--receptors", nargs="*", default=PRIMARY_PANEL,
                     help="receptor structures to queue (default: one per paralogue)")
     ap.add_argument("--all-receptors", action="store_true",
@@ -102,12 +108,34 @@ def main():
 
     with open(ranked, "r", encoding="utf-8") as fh:
         rows = list(csv.DictReader(fh))
-    rows = rows[: args.top]
-    if not rows:
-        print("[ERROR] ranked table is empty.")
-        return 1
-
-    print(f"Queueing the top {len(rows)} triage candidates from {ranked.name}\n")
+    if args.names:
+        wanted = {n.strip() for n in args.names if n.strip()}
+        folders = {folder_name_for(n) for n in wanted}
+        picked, seen_keys = [], set()
+        for r in rows:
+            key = r["ligand"]
+            if key in seen_keys:
+                continue
+            if (key in wanted or folder_name_for(key) in folders
+                    or r.get("zinc_id", "") in wanted):
+                picked.append(r)
+                seen_keys.add(key)
+        missing = wanted - {r["ligand"] for r in picked} \
+                         - {folder_name_for(r["ligand"]) for r in picked} \
+                         - {r.get("zinc_id", "") for r in picked}
+        for m in sorted(missing):
+            print(f"  [WARN] {m} is not in {ranked.name} -- skipped")
+        rows = picked
+        if not rows:
+            print("[ERROR] none of the requested names are in the ranked table.")
+            return 1
+        print(f"Queueing {len(rows)} named candidates from {ranked.name}\n")
+    else:
+        rows = rows[: args.top]
+        if not rows:
+            print("[ERROR] ranked table is empty.")
+            return 1
+        print(f"Queueing the top {len(rows)} triage candidates from {ranked.name}\n")
     total_poses = 0
     queued = []
     for r in rows:

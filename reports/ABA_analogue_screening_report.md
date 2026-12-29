@@ -421,10 +421,52 @@ perfectly repeatable and still wrong — and the fivefold jump from the stochast
 floor to the between-structure variation shows that *which crystal structure you
 happen to dock into* moves the score far more than the search does.
 
-**PYL3 4DSC site 1** is being re-docked at the time of writing; with 33 junk atoms
-inside the box its original column should be treated as unreliable until that
-finishes. It is a confirmation structure, not part of the primary panel, so no
-headline result depends on it.
+**PYL3 4DSC site 1 (confirmation structure).** 155 compounds re-docked, again
+including all 114 that clear every gate. This receptor behaved nothing like
+PYL5, and the difference is the point of having run both.
+
+| | PYL5 4JDL | PYL3 4DSC-1 |
+|---|---:|---:|
+| junk atoms inside the search box | 1 | **33** |
+| ABA, original receptor | −7.6 | −8.2 |
+| ABA, cleaned receptor | −7.6 | **−7.8** |
+| mean shift | −0.003 | **+0.210** |
+| SD of the shift | 0.078 | **0.270** |
+| largest single shift | 0.40 | **0.90** |
+| Pearson *r* | 0.957 | **0.717** |
+| compounds beating ABA, before → after | — | 37 → **62** |
+| ABA verdicts flipped | 9 of 196 | **39 of 155** |
+
+![Scores against the cleaned PYL3 4DSC site-1 receptor plotted against the original, and the distribution of shifts.](redock/PYL3_4DSC2-1C/fig_redock_comparison.png)
+
+**Figure 3.** The same comparison for PYL3 4DSC site 1. Compare the scatter with
+Figure 2: where PYL5 reproduces itself along the diagonal, this one does not.
+
+Thirty-three unmodelled atoms inside a search box are not a rounding error. They
+are extra bulk the ligand has to dock around, and removing them changed the
+answer for a quarter of the compounds tested. ABA itself lost 0.4 kcal/mol,
+rather more than the average compound lost, which is why the number of compounds
+beating it rose from 37 to 62 — **the reference moved, not the field**. That is
+exactly the failure mode an internal reference in every box is supposed to
+expose, and here it did.
+
+**What this does and does not change.** Nothing in the triage. The promise score,
+every gate and the breadth count are computed from `delta_mean_primary` and
+`breadth_primary`, which use only the five primary-panel structures, and PYL3's
+primary representative is 4DS8, not 4DSC. No candidate changes rank and no
+compound enters or leaves the 114. What it does touch is the descriptive
+`score_best` column, which takes the minimum over all thirteen structures: 45 of
+539 compounds take their best score from 4DSC site 1, and those values should be
+read as approximately 0.2 kcal/mol too favourable. The remaining 385 compounds
+in that receptor's column are still unrepaired at the time of writing and the
+column should carry a caveat wherever it is quoted.
+
+**The honest reading of the two re-docks together** is that receptor preparation
+dominates this kind of screen. The same software, the same settings and the same
+ligands gave a reproducibility of 0.08 kcal/mol on a clean receptor and shifted a
+quarter of the verdicts on a dirty one. Score ranking was already inside the
+noise (above); receptor preparation is a larger error term than the search, and
+it is the one nobody reports.
 
 ---
 
@@ -458,7 +500,7 @@ they converged it onto ABA's own property region.
 
 ![Filtering funnel from 539 scored compounds to 114 gate-passing candidates.](trial4/figures/fig_funnel.png)
 
-**Figure 3.** The filtering cascade, from the widest sweep to the gate-passing
+**Figure 4.** The filtering cascade, from the widest sweep to the gate-passing
 set. The mechanism gate (Lys59 anchor) is the single largest reduction at the
 shortlist stage — 539 to 165 — while the score-based gate removes comparatively
 little, because the score spread is inside the method's error. Of the 114
@@ -468,13 +510,13 @@ they are reported separately rather than as further rungs of the cascade.
 
 ![Property space of the shortlist, with gate-passing compounds and reference agonists marked.](trial4/figures/fig_property_space.png)
 
-**Figure 4.** Property space (MW against cLogP, sized by QED). Gate-passing
+**Figure 5.** Property space (MW against cLogP, sized by QED). Gate-passing
 compounds cluster tightly around ABA's own coordinates rather than drifting toward
 the large, greasy region that raw docking score rewards.
 
 ![Potency against breadth across the primary five-paralogue panel.](trial4/figures/potency_vs_breadth.png)
 
-**Figure 5.** Mean score advantage over ABA plotted against the number of primary
+**Figure 6.** Mean score advantage over ABA plotted against the number of primary
 paralogues beaten. Note the x-axis range: the entire field is contained within
 ±0.4 kcal/mol of ABA, which is the quantitative form of the argument in §3.1.
 
@@ -505,17 +547,17 @@ summarised in §6.2.
 
 ![Structures of the leading candidates, with the Lys59 anchor atoms highlighted.](trial4/figures/fig_candidate_grid.png)
 
-**Figure 6.** The leading candidates, with anchor atoms highlighted. Every
+**Figure 7.** The leading candidates, with anchor atoms highlighted. Every
 structure shown carries a carboxylate or sulfonamide positioned to reach the
 invariant pocket lysine.
 
 ![Reference agonists: ABA, quinabactin and opabactin.](trial4/figures/fig_reference_agonists.png)
 
-**Figure 7.** The three validated agonists that define the target profile. ABA
+**Figure 8.** The three validated agonists that define the target profile. ABA
 anchors with a carboxylate; quinabactin and opabactin substitute a sulfonamide of
 equivalent anionic geometry. ABA's conjugated diene side chain — the group
 responsible for its UV instability — is absent from all leading candidates in
-Figure 6.
+Figure 7.
 
 **Structural reading of the top of the list.** Three scaffold families dominate:
 
@@ -555,7 +597,7 @@ the docking does not.
 
 ![MM-GBSA against pose drift, marker size the salt-bridge occupancy.](md/fig_md_energy_vs_pose.png)
 
-**Figure 8.** MM-GBSA ΔG against mean ligand RMSD from the docked pose, marker
+**Figure 9.** MM-GBSA ΔG against mean ligand RMSD from the docked pose, marker
 size proportional to salt-bridge occupancy, colour by anchor class.
 
 #### A contact with the pocket lysine is not a salt bridge
@@ -570,7 +612,7 @@ docked reference, so atom ordering never enters. Both quantities are reported.
 
 ![Polar contact against true salt bridge for each completed trajectory.](md/fig_md_lys_occupancy.png)
 
-**Figure 9.** For each completed trajectory, the fraction of frames in which any
+**Figure 10.** For each completed trajectory, the fraction of frames in which any
 ligand O or N sits within 4 Å of the pocket lysine (pale) against the fraction in
 which a *formally anionic* ligand atom does (solid). Filled circles mark the
 compounds the triage predicted would carry an anchor, from SMILES alone, before
@@ -855,12 +897,17 @@ Listed in rough order of how much they could change the conclusions.
 7. **Implicit solvent for the primary MD ranking.** GB-OBC2 systematically
    over-stabilises buried salt bridges — including the Lys59 contact the screen
    selects for. Tier B explicit solvent exists to check this on the survivors.
-8. **Two receptors were prepared from uncleaned files**, and only one is
-   resolved. `PYL5_4JDL2` has been re-docked from cleaned coordinates and its
-   column is unchanged (§3.5), so PYL5 breadth claims stand. `PYL3_4DSC2-1` had
-   **33 junk atoms inside its search box** and its re-dock is still running; until
-   it finishes that column is unreliable. It is a confirmation structure, not part
-   of the primary panel.
+8. **Two receptors were prepared from uncleaned files, and they behaved
+   differently.** `PYL5_4JDL2` (one junk atom in the box) re-docks to within
+   σ = 0.08 kcal/mol, so that column and the PYL5 breadth claims stand.
+   `PYL3_4DSC2-1` (**33 junk atoms in the box**) does not: the mean score moved
+   0.21 kcal/mol, ABA itself moved 0.4, Pearson *r* is 0.72 and a quarter of the
+   ABA verdicts flipped (§3.5). Nothing in the triage depends on it — it is a
+   confirmation structure and the gates use the primary panel only — but 45 of
+   539 compounds take their `score_best` from it, and 385 of its 540 entries are
+   still unrepaired. Treat that column as indicative, not quantitative. The
+   general lesson is uncomfortable and worth stating: **receptor preparation
+   moved these scores more than the docking search did.**
 9. **The salt-bridge metric is charge-based and therefore blind to neutral
    anion-mimics.** A sulfonamide NH with a pKa near 10 is neutral at pH 7.4 and
    scores zero occupancy by construction, even though sulfonamides are the class
@@ -887,10 +934,11 @@ Listed in rough order of how much they could change the conclusions.
 
 | Step | Status |
 |---|---|
-| Finish tier-A MD on the PYR1 panel (42 systems) | running, 13 done |
+| Finish tier-A MD on the PYR1 panel (42 systems) | running |
 | Extend tier A to the remaining prepared systems (210 built) | queued |
 | Run `MD7_analyze.py` for salt-bridge occupancy, gate H-bond occupancy, gate–latch distance | done for the finished runs; rerun as they land |
-| Re-dock the cleaned PYL5 4JDL and PYL3 4DSC receptors | PYL5 running |
+| Re-dock the cleaned PYL5 4JDL and PYL3 4DSC receptors | **done for both priority sets** (§3.5); PYL3's remaining 385 compounds still running |
+| Simulate the four purchasable compounds not yet in the MD set | systems built, queued |
 | Tier B explicit solvent on the top survivors + ABA + quinabactin as controls | ready |
 | Ensemble docking of the 114 survivors across all PYR1 conformations | proposed |
 

@@ -105,6 +105,11 @@ def main() -> int:
     print(json.dumps(stats, indent=2))
 
     # --- figure -----------------------------------------------------------
+    # name the receptor in the title: two of these figures sit side by side in
+    # the report and an untitled pair is impossible to tell apart.
+    receptor_label = (args.column.replace("score_", "").replace("_DOCK", "")
+                      .replace("2-", " site ").replace("2_", " ").replace("_", " "))
+
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(11.4, 5.2),
                                   gridspec_kw={"width_ratios": [1.25, 1]})
 
@@ -147,7 +152,7 @@ def main() -> int:
     ax2.grid(axis="y", alpha=0.22)
     ax2.set_axisbelow(True)
 
-    fig.suptitle("Re-docking the cleaned receptor", fontsize=13, color=INK,
+    fig.suptitle(f"Re-docking the cleaned receptor \u2014 {receptor_label}", fontsize=13, color=INK,
                  x=0.015, ha="left")
     fig.tight_layout()
     p = outdir / "fig_redock_comparison.png"
