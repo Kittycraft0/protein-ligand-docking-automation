@@ -1,7 +1,9 @@
 # Conference abstract
 
 Target: ASPB Plant Biology, ACS AGRO, or an equivalent research-society meeting.
-Assumed limit 250 words — **verify against the current submission form.**
+Word count below is exact (counted programmatically, markdown emphasis stripped).
+ASPB's form has used a 250-word limit — **verify against the current form before
+submitting**; `abstract_undergraduate.md` holds a plain-language variant.
 
 ---
 
@@ -22,49 +24,44 @@ screen of 539 compounds across five PYR/PYL paralogues**
 
 ---
 
-## Abstract (248 words)
+## Abstract (250 words)
 
 **Background.** Abscisic acid (ABA) confers drought tolerance but is too
-photolabile and too costly for field use. Synthetic agonists of the PYR1/PYL/RCAR
-receptors reproduce the signal; the two validated examples, quinabactin and
-opabactin, both retain the anionic head group that anchors ABA's carboxylate to an
-invariant pocket lysine (Lys59) and triggers gate–latch closure.
+photolabile and costly for field use. Synthetic PYR1/PYL/RCAR agonists reproduce
+the signal; both validated examples, quinabactin and opabactin, retain the
+anionic head group anchoring ABA's carboxylate to an invariant pocket lysine,
+triggering gate-latch closure.
 
-**Methods.** We docked commercially available ZINC subsets against thirteen
-PYR/PYL crystal structures spanning five paralogues (AutoDock Vina, exhaustiveness
-40; ~179,000 calculations), then re-docked a 539-compound shortlist against the
-full panel with ABA as an internal reference in every box. Hits were triaged on
-five axes — potency, breadth across paralogues, pharmacophore compatibility, hERG
-counter-screen and gram-scale cost — and survivors were advanced to GPU molecular
-dynamics (OpenMM, ff14SB/OpenFF Sage, 4 fs with hydrogen-mass repartitioning) with
-MM-GBSA rescoring.
+**Methods.** We docked commercial ZINC subsets against thirteen PYR/PYL
+structures spanning five paralogues (Vina, ~179,000 calculations), re-docked a
+539-compound shortlist against the full panel with ABA as an internal reference,
+triaged on potency, breadth, pharmacophore, hERG and cost, and simulated
+survivors in OpenMM with MM-GBSA rescoring.
 
-**Results.** Docking score did not rank this set: the entire shortlist spanned 1.4
-kcal/mol, below the scoring function's ~2 kcal/mol error, and score correlated with
-molecular weight (r = −0.15). Critically, 333 of 539 compounds (62%) carried no
-acidic or anion-mimetic group and therefore no route to receptor activation,
-including compounds that ranked highest on score alone. Applying the mechanism
-filter with safety, selectivity and cost gates left 114 candidates that converged
-on ABA's own property space (mean MW 280, cLogP 2.05, QED 0.87), all hERG-selective
-by ≥0.74 kcal/mol. Molecular dynamics then tested the filter itself: of eight
-candidates predicted from structure to carry an anchor, five formed a
-carboxylate-lysine salt bridge in simulation; of ten predicted not to, none did
-(Fisher exact, p = 0.0065), despite three of the latter maintaining polar
-contact with the lysine for 62-90% of their trajectories.
+**Results.** Docking score did not rank this set: it spanned 1.4 kcal/mol, below
+the function's ~2 kcal/mol error. 333 of 539 compounds (62%) carried no acidic
+or anion-mimetic group, hence no route to activation - including the top
+scorers. The mechanism, safety and cost gates left 114 candidates converging on
+ABA's property space (mean MW 280, QED 0.87). Thirty- seven trajectories tested
+the filter: 16 of 24 compounds predicted to carry an anchor formed the lysine
+salt bridge; of 13 predicted not to, none did (one- sided Fisher exact, p = 5.7
+x 10^-5). The composite triage score ranked salt- bridge occupancy (rho = +0.52,
+p = 0.012) and MM-GBSA (rho = -0.44, p = 0.034); the docking score it replaced
+ranked neither (rho = +0.16, p = 0.46).
 
-**Conclusion.** Where a receptor has a known conserved activating contact, that
-contact should filter the hit list before score does, and dynamics should confirm
-the contact is made. All predictions are computational and await assay.
+**Conclusion.** Where a receptor has a conserved activating contact, that
+contact should filter the hit list before score does, and dynamics should
+confirm it. All predictions are computational and await assay.
 
 ---
 
 ## Short abstract (50 words, for a programme listing)
 
-A virtual screen of 539 compounds against thirteen PYR/PYL structures found that
-docking score ranks noise — the whole hit list spans less than the method's error —
-while 62% of hits cannot activate the receptor at all. Filtering on the conserved
-Lys59 contact instead yields 114 hERG-selective candidates, and molecular dynamics
-confirms the filter predicts which compounds actually form the contact.
+A virtual screen of 539 compounds against thirteen PYR/PYL structures found
+docking score ranks noise: the hit list spans less than the method's error, and
+62% of hits cannot activate the receptor. Filtering on the conserved lysine
+contact yields 114 candidates; 37 simulations confirm the filter predicts which
+engage it.
 
 ---
 

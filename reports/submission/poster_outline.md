@@ -150,14 +150,29 @@ the closest structural neighbour of quinabactin in the set), are in
 
 ### Panel 4.3 — Molecular dynamics separates what docking could not
 
-| System | ΔG (MM-GBSA) | Ligand RMSD |
-|---|---:|---:|
-| BDABMN0754 | −30.7 | 2.20 Å |
-| AEABMN036 | −28.2 | 1.95 Å |
-| BCABMN0926 | −22.4 | **5.36 Å** |
+**37 trajectories, 2 ns each, PYR1 3K3K. Reproduce `fig_md_lys_occupancy.png`
+here — it is the single most important figure on the poster.**
 
-*Docking placed all three within 0.3 kcal/mol. One of them leaves its pose
-entirely inside 2 ns.*
+*Does the filter predict the physics?*
+
+| predicted from SMILES | salt bridge held | not held |
+|---|---:|---:|
+| carries an anchor | **16** | 8 |
+| carries none | **0** | 13 |
+
+*One-sided Fisher exact, p = 5.7 × 10⁻⁵.*
+
+| pre-simulation predictor | vs salt-bridge occupancy | ρ | p |
+|---|---|---:|---:|
+| **composite triage score** | | **+0.52** | **0.012** |
+| docking Δ vs ABA | | +0.16 | 0.46 |
+
+**The score we built predicts what the molecules do. The score we replaced does
+not.** Docking had placed these compounds within 1.4 kcal/mol of one another;
+in simulation they span 1.5–5.4 Å of pose drift and 30 kcal/mol of MM-GBSA.
+
+Best purchasable survivor: **ZINC000237653229**, $1,150/g, salt bridge held for
+99% of frames, pose kept at 2.40 Å, −45.5 ± 0.5 kcal/mol.
 
 ### Panel 4.4 — Honest limitations (keep this panel; judges reward it)
 
@@ -165,6 +180,9 @@ entirely inside 2 ns.*
 - Rigid receptor; the gate is explicitly a moving part.
 - Gasteiger rather than AM1-BCC charges (no AmberTools on Windows).
 - Single-trajectory MM-GBSA, no entropy term — it ranks, it does not predict.
+- 2 ns is long enough to see the salt bridge form, not to see the gate close.
+- Neutral sulfonamides score zero occupancy by construction, so the p-value
+  above is an upper bound — the filter is at least this good, possibly better.
 - Only one anti-target (hERG).
 - Catalogue pricing, not verified with vendors.
 

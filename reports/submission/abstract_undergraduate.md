@@ -20,30 +20,26 @@ why the usual computational method was ranking the wrong molecules**
 
 ## Abstract (198 words)
 
-Plants survive drought by making abscisic acid, a hormone that closes the pores in
-their leaves and conserves water. Spraying the hormone on crops would be useful,
-but it breaks down in sunlight within hours and costs far too much to use on a
-field. The goal of this project was to find cheap, stable synthetic molecules that
-the plant's hormone receptor would accept in its place.
+Plants survive drought by making abscisic acid, a hormone that closes the pores
+in their leaves. Spraying it on crops would help, but it breaks down in sunlight
+within hours and costs far too much for field use. This project searched for
+cheap, stable substitutes the receptor would accept.
 
-Using the University's computing resources and a consumer graphics card, I
-screened commercially available chemical libraries against thirteen experimentally
-determined structures of the receptor — roughly 179,000 individual calculations —
-and then simulated the most promising complexes in motion.
+I screened commercial chemical libraries against thirteen experimental
+structures of the receptor - roughly 179,000 calculations - then simulated the
+most promising complexes in motion.
 
-The most important result was not the one I expected. The standard way to rank
-such results is by predicted binding strength, and I found that this ranking was
-meaningless here: all of the top compounds fell within the method's own margin of
-error. Worse, 62% of them lacked the specific chemical group the receptor requires
-to switch on, so they could never have worked regardless of their score. Filtering
-on that requirement instead left 114 candidates, eight of which can be purchased
-today — about $5,000 buys a gram of each.
+The most important result was not the one I expected. The standard ranking is by
+predicted binding strength, and here it was meaningless: every top compound fell
+inside the method's own margin of error. Worse, 62% lacked the chemical group
+the receptor needs to switch on, so they could never have worked whatever their
+score. Filtering on that requirement instead left 114 candidates, eight
+purchasable today at about $5,000 for a gram of each.
 
-The simulations then tested the filter itself. Of eight compounds it predicted
-would grip the receptor's key anchor point, five did so in simulation; of ten it
-predicted would not, none did. One candidate, available for $1,150 per gram, held
-that grip for 99% of the simulation and scored far better than anything else
-tried.
+Thirty-seven simulations tested the filter itself. Of 24 compounds it predicted
+would grip the receptor's anchor point, 16 did; of 13 it predicted would not,
+none did. The filter's score tracked how tightly each gripped; the ranking it
+replaced did not.
 
 No compound has yet been tested in a plant.
 

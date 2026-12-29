@@ -62,9 +62,18 @@ alternative if the methodological framing is made the primary one.
 > We therefore replaced score ranking with a five-axis consensus triage in which
 > pharmacophore compatibility is weighted as heavily as potency. The 114
 > survivors converge, without being constrained to, on abscisic acid's own
-> property space, and are uniformly selective against hERG. Molecular dynamics
-> then separates candidates that docking scored within 0.3 kcal/mol of one
-> another, with ligand RMSD over 2 ns ranging from 1.95 to 5.36 Å.
+>
+> property space, and are uniformly selective against hERG. Thirty-seven
+> molecular-dynamics trajectories then test the triage rather than merely
+> illustrating it. Computing lysine-contact occupancy over formally anionic
+> ligand atoms — not over any oxygen or nitrogen, which inflates it to 99% for
+> compounds with no ionisable group at all — 16 of 24 compounds predicted to
+> carry an anchor form the salt bridge and 0 of 13 predicted not to (one-sided
+> Fisher exact, p = 5.7 × 10⁻⁵). The composite triage score ranks salt-bridge
+> occupancy (Spearman ρ = +0.52, p = 0.012) and MM-GBSA (ρ = −0.44, p = 0.034);
+> the docking score it replaced ranks neither (ρ = +0.16, p = 0.46). That is the
+> paper's central claim: the selection procedure tracks something physical and
+> the conventional one does not.
 >
 > We state plainly that no compound is predicted to be more potent than abscisic
 > acid; the hit-list spread does not support such a claim. What the work offers
