@@ -1,0 +1,726 @@
+# A mechanism-filtered virtual screen for abscisic-acid receptor agonists
+
+### Consensus docking across five PYR/PYL paralogues, off-target counter-screening, and GPU molecular dynamics of the surviving hits
+
+<div class="byline" markdown="1">
+
+**Riley Mohr**  
+University of Wisconsin–Platteville  
+Report date: 29 December 2026  
+Repository: <https://github.com/Kittycraft0/protein-ligand-docking-automation>
+
+</div>
+
+---
+
+## Abstract
+
+Abscisic acid (ABA) closes stomata and raises drought tolerance, but it is too
+photolabile and too expensive to spray on a field. Small-molecule agonists of the
+PYR1/PYL/RCAR receptors reproduce the signal with a stable synthetic scaffold, and
+two — quinabactin and opabactin — are already validated in planta. We report a
+structure-based campaign that docked commercially sourced libraries against
+thirteen PYR/PYL crystal structures spanning five paralogues, approximately
+179,000 individual AutoDock Vina calculations in total, and then re-docked a
+539-compound shortlist against the full thirteen-structure panel.
+
+The central result is negative and, we argue, more useful than the positive one.
+Ranking on docking score alone is not informative in this system: the entire
+shortlist spans 1.4 kcal/mol in best score, which is below AutoDock Vina's own
+reported error, and score correlates with molecular weight (r = −0.15), so part of
+the apparent ranking is buried surface area rather than recognition. Worse, 333 of
+539 shortlisted compounds (62%) carry no acidic or anion-mimetic group and
+therefore cannot form the invariant Lys59 salt bridge that every validated PYR/PYL
+agonist uses. These compounds may bind; they have no known route to *activating*
+the receptor. The previously circulated top hits from this project's December 2025
+analysis fall in that group.
+
+We therefore replaced score ranking with a five-axis consensus triage — potency,
+breadth across paralogues, pharmacophore compatibility, off-target selectivity, and
+developability — implemented as hard go/no-go gates followed by a weighted promise
+score. 114 of 539 compounds clear every gate. All 539 were counter-screened against
+the hERG potassium channel (PDB 7CNO); the median selectivity margin is +1.40
+kcal/mol in favour of the plant receptor and no compound is gated out on
+cardiotoxicity grounds. The leading candidates are small (mean MW 280), polar
+(mean cLogP 2.05), drug-like (mean QED 0.87) carboxylic acids built on
+benzylamine–pyrrolidine and glycine–piperidine scaffolds, headed by
+**ZINC000257271678** (promise 73.0).
+
+Because docking cannot distinguish these candidates from one another, we built a
+GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.2,
+GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
+(2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
+receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
+running at the time of writing; the first results already separate candidates that
+docking scored identically — ZINC AEABMN036 holds its pose (ligand RMSD 2.07 Å,
+ΔG = −28.2 ± 0.2 kcal/mol) while BCABMN0926 does not (RMSD 5.61 Å).
+
+Every number in this report is a prediction. The deliverable is a prioritised,
+purchasable, mechanism-justified list of compounds for germination and stomatal
+assays, together with the reasons each one is on it.
+
+---
+
+## 1. Introduction
+
+### 1.1 The problem
+
+Drought is the single largest abiotic cause of crop loss. The plant's own response
+is governed by abscisic acid, a sesquiterpenoid hormone that accumulates under
+water stress, closes stomata, slows growth, and primes the seed to stay dormant.
+Applying ABA directly works in the greenhouse and fails in the field: ABA is
+rapidly photoisomerised by UV and catabolised by CYP707A hydroxylases, and the
+synthesis cost places it far outside agricultural economics.
+
+The tractable alternative is to agonise the receptor with a synthetic molecule that
+is cheap, photostable, and metabolically robust.
+
+### 1.2 The receptor and its switch
+
+ABA is perceived by the PYR1/PYL/RCAR family of START-domain proteins — fourteen
+paralogues in *Arabidopsis*, with substantial redundancy. The mechanism is a
+conformational latch:
+
+1. ABA enters a large, largely hydrophobic internal cavity.
+2. Its **carboxylate forms a salt bridge to an invariant pocket lysine** (Lys59 in
+   PYR1 numbering), the single most conserved contact in every PYR/PYL–agonist
+   structure solved to date.
+3. Two surface loops — the **gate** (`SGLPA`) and the **latch** (`HRL`) — fold shut
+   over the ligand.
+4. The closed gate/latch surface becomes the docking site for a clade-A protein
+   phosphatase (HAB1, ABI1), sequestering it.
+5. With PP2C inhibited, SnRK2 kinases autoactivate and phosphorylate the ion
+   channels and transcription factors that execute the drought response.
+
+Two consequences matter for a virtual screen. First, **binding is not activation**.
+A molecule can occupy the cavity and hold the gate open, in which case it is an
+antagonist or simply inert. Second, the **Lys59 anchor is close to mandatory**: ABA
+uses a carboxylate, quinabactin and opabactin use a sulfonamide that mimics the same
+anionic geometry. A compound with no acidic or anion-mimetic group has no reported
+route to gate closure.
+
+A docking score does not see any of this. A docking score sees shape and generic
+contacts. This is the central methodological point of the report.
+
+### 1.3 Prior validated agonists
+
+| Compound | Anchor chemistry | Status |
+|---|---|---|
+| (+)-ABA | carboxylate | native hormone |
+| Quinabactin / AMF4 | sulfonamide | Okamoto *et al.* 2013, PNAS — active in planta, dicot-selective |
+| Opabactin (OP) | sulfonamide | Vaidya *et al.* 2019, Science — ~10× ABA potency, monocot-active |
+
+These three set the target profile: MW roughly 250–400, an anionic or
+anion-mimetic head, a hydrophobic core that fills the cavity, and at least one
+acceptor positioned for the gate serine.
+
+### 1.4 What this report adds
+
+The project already had a working docking pipeline and a large pile of scores. What
+it did not have was (a) a defensible way to decide which scores mean anything,
+(b) any dynamics, (c) any off-target screen, and (d) a reproducible record. This
+report supplies all four and states plainly where the predictions stop.
+
+---
+
+## 2. Methods
+
+### 2.1 Receptors
+
+Thirteen crystal structures covering five paralogues were prepared:
+
+| Paralogue | PDB | Sites docked | Role |
+|---|---|---|---|
+| PYR1 | 3K3K | 1 | **primary panel** |
+| PYR1 | 3QN1 | 1 | confirmation |
+| PYL1 | 3JRS | 3 | **primary panel** (site 1); sites 2–3 as internal replicates |
+| PYL2 | 3KDI | 1 | **primary panel** |
+| PYL2 | 4LG5, 4LGA, 4LGB | 1 each | confirmation |
+| PYL3 | 4DS8 | 1 | **primary panel** |
+| PYL3 | 4DSC | 2 | confirmation |
+| PYL5 | 4JDL | 1 | **primary panel** |
+| **Anti-target** | KCNH2 / hERG 7CNO | 1 | counter-screen |
+
+The **primary panel** is one structure per paralogue. Breadth is measured only
+against the primary panel, so a compound cannot earn five "wins" by beating ABA
+five times in near-identical PYL2 structures.
+
+Receptors were stripped of waters and heteroatoms, protonated, and converted to
+PDBQT per `PROTOCOLS/01prepareProteinPDBQT.txt`. Search boxes were centred on the
+crystallographic ligand of each structure.
+
+Two structures carried crystallographic junk that survived the original
+preparation: `PYL3_4DSC2-1` contains 83 `UNK` residues and `PYL5_4JDL2` contains
+`UNK`/`UNL` residues plus a blank chain identifier across thirteen chains. These
+were removed during MD preparation and are flagged in the per-receptor
+`*_prep.json` audit records, but the docking scores from those two structures were
+produced from the uncleaned files and are treated as **provisional** throughout.
+Neither is in the primary panel.
+
+### 2.2 Ligand libraries and docking
+
+Libraries were assembled from ZINC with commercial-availability filters, converted
+through the `zinc_id_ligands_to_smiles.py` → Open Babel → PDBQT chain documented in
+`PROTOCOLS/`. Docking used **AutoDock Vina** with exhaustiveness 40, `num_modes 9`,
+`energy_range 3`, rigid receptor, flexible ligand.
+
+The campaign ran in stages, each narrowing the field:
+
+| Stage | Ligands | Receptors | Docking runs |
+|---|---:|---:|---:|
+| run 1 — PYR1/PYL2 sweep | 15,405 | 2 | 30,810 |
+| run 2 trial 1 — wide PYR1 | 33,511 | 1 | 33,511 |
+| run 2 trial 2 | 9,561 | 2 | 19,122 |
+| run 3 trial 1 — hERG counter-screen | 33,511 | 1 | 33,511 |
+| run 3 trial 2 — PYR1 refinement | 23,321 | 1 | 23,321 |
+| run 3 trial 3 — five-paralogue panel | 6,392 | 5 | 31,960 |
+| **run 3 trial 4 — final shortlist** | **539** | **13** | **7,007** |
+| | | **total** | **≈179,000** |
+
+Abscisic acid itself was docked in every box as an internal reference, scoring
+−8.3 to −7.6 kcal/mol (mean −8.04).
+
+### 2.3 Consensus triage (`analysis/aba_triage.py`)
+
+All identifiers were normalised across four historical naming conventions
+(`XXXXXX.xaa_1686`, `..._model0`, `..._model_1686`, `XXXXXX1686`) by a single
+canonical key, which is what allowed the hERG table to be joined to the receptor
+tables at all.
+
+**Hard gates** (any failure removes the compound):
+
+| Gate | Rule | Why |
+|---|---|---|
+| structure | SMILES must resolve | cannot reason about an unresolved hit |
+| size | MW ≤ 500 | uptake after seed soak or foliar spray |
+| lipophilicity | cLogP ≤ 5.5 | solubility in an aqueous application |
+| interference | no PAINS alert | germination assays are colorimetric and easy to fool |
+| chemical safety | no nitroarene, nitroaliphatic, hydrazine, epoxide, aziridine, acyl halide, azide, diazo, isothiocyanate, anhydride, peroxide or quinone | these stop an agrochemical lead at the first Ames test or stability study, and the generic PAINS catalogue does not catch them |
+| **mechanism** | acidic or anion-mimetic anchor **and** hydrophobic core **and** H-bond acceptor | Lys59 salt bridge and gate closure |
+| reproducibility | beats ABA on ≥ 2 primary-panel paralogues | a single-structure win is usually a soft-pocket artefact |
+| selectivity | anti-target score not > 0.5 kcal/mol stronger than the receptor mean | hERG blockade is the classic cardiotoxic liability and a marker of plain greasiness |
+
+**Promise score** (ranking only, applied after the gates):
+
+```
+promise = 100 × (0.28·potency + 0.22·breadth + 0.27·pharmacophore
+                 + 0.13·developability + 0.10·selectivity)
+```
+
+- *potency* — mean score advantage over ABA on the primary panel, normalised so
+  −1.5 kcal/mol = 1.0
+- *breadth* — fraction of the five primary paralogues beaten
+- *pharmacophore* — anchor + core + gate-acceptor features present (0–4)
+- *developability* — 0.4·QED + 0.3·alert-free + 0.3·log-scaled affordability, using
+  the cheapest **gram-scale** quote; a $/g figure derived from a 1 mg research
+  sample is a catalogue artefact, not a cost of goods, and was excluded
+- *selectivity* — receptor-minus-hERG margin, saturating at 2 kcal/mol; compounds
+  never counter-screened receive the neutral middle rather than a free pass
+
+Pharmacophore weighting (0.27) is deliberately close to potency weighting (0.28):
+in a system where the score spread is below the method's error, mechanism is at
+least as informative as score.
+
+### 2.4 Molecular dynamics
+
+Docking supplies one rigid-receptor pose and no information about whether that pose
+survives thermal motion. Two tiers of MD were built to supply it.
+
+**Shared setup.** OpenMM 8.6.1 on CUDA (RTX 3070). Protein: Amber **ff14SB**.
+Ligand: **OpenFF Sage 2.2.0** via `SMIRNOFFTemplateGenerator`. Receptors repaired
+with PDBFixer at pH 7.4. Hydrogen-mass repartitioning to 3.0 amu with `HBonds`
+constraints permits a **4 fs** timestep. Seeded (`20261229`) for reproducibility.
+
+**Pose transplantation.** Aligning an RDKit conformer onto a docked pose by
+rigid-body superposition cannot reproduce the docked torsions; we measured 1–3 Å
+error that way (e.g. 2.436 Å over 22 atoms). The pipeline instead transplants
+matched-atom coordinates directly after a maximum-common-substructure match, then
+runs an MMFF minimisation with the matched atoms fixed. Across all 210 systems
+built, **pose fidelity RMSD = 0.000 Å**.
+
+**Protonation.** Ligands are adjusted to their pH 7.4 microspecies before
+parameterisation — carboxylic, sulfonic and phosphonic acids, 1H-tetrazoles and
+acyl sulfonamides deprotonated; aliphatic amines protonated. Simulating a
+carboxylic acid in its neutral form would destroy the very salt bridge the screen
+is selecting for.
+
+**Tier A — implicit solvent, 2 ns.** GB-OBC2 with mbondi radii, built explicitly
+because OpenMM's `GBn2` shortcut does not cover SMIRNOFF-typed ligands. Restrained
+minimisation → restrained heating → staged release → production, 100 frames.
+Single-trajectory MM-GBSA (no entropy term). Throughput ≈ 330 ns/day per system,
+roughly 10 min wall-clock per complex.
+
+**Tier B — explicit solvent.** Dodecahedral TIP3P box with 1.0 nm padding, 0.15 M
+NaCl, PME at 0.9 nm, Monte Carlo barostat, restraints released in three steps
+(5 → 1 → 0 kcal/mol/Å²), checkpointed every 250 ps with resume.
+
+**Analysis (`md/MD7_analyze.py`).** Backbone RMSD and RMSF; ligand RMSD after
+backbone superposition; **Lys59 salt-bridge occupancy** (< 4 Å) and H-bond
+occupancy (< 3.5 Å); gate-serine H-bond occupancy; gate–latch separation; and
+per-residue contact frequency. Pocket lysines and gate hydroxyls are located
+geometrically rather than by residue number, and gate/latch loops by the sequence
+motifs `SG[LIVMF]P[AST]` and `HR[LIVMF]`, so the analysis transfers across
+paralogues with different numbering.
+
+### 2.5 Software environment
+
+Documented in `md/environment.yml`. Two Windows-specific workarounds were required
+and are recorded there: `openmmforcefields` must be installed from a GitHub tarball
+with `--no-deps` because its conda recipe depends on AmberTools, which has no
+win-64 build; and BLAS must be pinned to OpenBLAS, because the MKL-linked NumPy in
+the default solve crashes the process (exit `0xc06d007f`) inside `numpy.linalg.svd`
+when PDBFixer calls it.
+
+AM1-BCC charges were not available for the same AmberTools reason; **Gasteiger
+charges** were used. This is a real approximation and is listed in the limitations.
+
+---
+
+## 3. Results
+
+### 3.1 Docking score alone does not rank this set
+
+Three observations, each sufficient on its own:
+
+1. **The spread is smaller than the error.** Best scores across the entire
+   539-compound shortlist run from −9.4 to −8.0 kcal/mol. Total spread: 1.4
+   kcal/mol. AutoDock Vina's reported RMSE is roughly 2 kcal/mol.
+2. **The internal replicate disagrees with itself.** ABA docked into the three
+   sites of PYL1 3JRS scores −7.9, −8.3 and −7.9 kcal/mol. A single compound in a
+   single protein, prepared identically, varies by 0.4 kcal/mol — which is larger
+   than the gap between the best and the fiftieth compound.
+3. **Part of the signal is size.** Best score correlates with molecular weight at
+   r = −0.15 across the shortlist. Some of the ranking is buried surface area.
+
+The best mean advantage over ABA anywhere in the set is **−0.36 kcal/mol**, and the
+top-ranked compound's advantage is **−0.28 kcal/mol**. Honestly stated: *no
+compound in this screen is predicted to be meaningfully more potent than ABA.* What
+the screen can offer is compounds that are plausibly **as** potent, mechanistically
+coherent, selective, cheap and chemically stable — which, given that ABA's problem
+is stability and cost rather than potency, is the useful target anyway.
+
+### 3.2 Most hits cannot activate the receptor
+
+| Anchor class | Count | Fraction |
+|---|---:|---:|
+| **anionic** (carboxylate, tetrazole, acyl sulfonamide) | 153 | 28.4% |
+| **anion-mimic** (sulfonamide, as in quinabactin/opabactin) | 12 | 2.2% |
+| weak mimic (amide, ester — insufficient) | 38 | 7.1% |
+| **none** | 333 | 61.8% |
+| unresolved structure | 3 | 0.6% |
+
+Only **165 of 539 (30.6%)** carry an anchor of the type every validated agonist
+uses. The December 2025 shortlist produced by this project — the spiro-indolinedione
+series — sits in the "none" column. Those compounds dock well and have no reported
+mechanism by which they could close the gate.
+
+This single filter does more work than every other gate combined.
+
+![Anchor-class breakdown of the 539-compound shortlist. Only the anionic and anion-mimic fractions have a known route to gate closure.](trial4/figures/fig_anchor_breakdown.png)
+
+**Figure 1.** Anchor-class breakdown across the 539-compound shortlist. The two
+left-hand classes — carboxylate/tetrazole/acyl-sulfonamide (anionic) and
+sulfonamide (anion-mimic) — are the only ones with a reported route to Lys59
+engagement and gate closure. Together they account for 30.6% of compounds.
+
+### 3.3 Chemical-safety and interference filters
+
+The generic PAINS catalogue flagged 20 compounds. An explicit agrochemical
+toxicophore filter caught considerably more that PAINS does not:
+
+| Fatal liability | Count |
+|---|---:|
+| nitroaromatic | 28 |
+| hydrazine | 5 |
+| nitroaliphatic | 1 |
+
+The nitroarene SMARTS initially missed every charge-separated `[N+](=O)[O-]`
+depiction — the form vendor catalogues actually use — and silently passed 28
+nitroaromatics into the hit list. It now matches both tautomeric depictions. A
+further 107 compounds carry non-fatal Brenk alerts (Michael acceptors, aldehydes,
+thiocarbonyls) that are recorded as flags rather than gates.
+
+### 3.4 Off-target counter-screen
+
+All 539 compounds carry a hERG (KCNH2 7CNO) score, joined to the receptor tables
+once the identifier normalisation was fixed.
+
+- Median selectivity margin (receptor minus anti-target): **+1.40 kcal/mol**
+- Range: +0.74 to +2.59 kcal/mol
+- Compounds gated out on selectivity alone: **0**
+
+Positive values favour the plant receptor. Every compound in the set is predicted
+to prefer PYR/PYL over hERG, which is the expected result for a set this small,
+polar and carboxylate-rich — but it is now demonstrated rather than assumed, and
+the margin is a scored axis rather than a footnote.
+
+### 3.5 The funnel
+
+| Stage | Compounds |
+|---|---:|
+| Scored across the 13-structure panel | 539 |
+| SMILES resolves | 536 |
+| MW ≤ 500 and cLogP ≤ 5.5 | 536 |
+| No PAINS alert | 519 |
+| No fatal toxicophore | 505 |
+| **Carries a Lys59 anchor** | **165** |
+| Beats ABA on ≥ 2 primary paralogues | 427 (of 539) |
+| Passes hERG selectivity | 539 |
+| **Clears every gate** | **114** |
+| Beats ABA on all five paralogues | 59 |
+
+The 114 survivors are strikingly uniform and strikingly well-behaved as
+agrochemical starting points:
+
+| Property | Mean across survivors |
+|---|---:|
+| Molecular weight | 280.3 |
+| cLogP | 2.05 |
+| TPSA | 60.6 Å² |
+| QED | 0.87 |
+
+For comparison, ABA is MW 264, cLogP ≈ 1.9. The gates did not merely cut the list;
+they converged it onto ABA's own property region.
+
+![Filtering funnel from 539 scored compounds to 114 gate-passing candidates.](trial4/figures/fig_funnel.png)
+
+**Figure 2.** The filtering cascade. The mechanism gate (Lys59 anchor) is the
+single largest reduction; the score-based gate removes comparatively little,
+because the score spread is inside the method's error.
+
+![Property space of the shortlist, with gate-passing compounds and reference agonists marked.](trial4/figures/fig_property_space.png)
+
+**Figure 3.** Property space (MW against cLogP, sized by QED). Gate-passing
+compounds cluster tightly around ABA's own coordinates rather than drifting toward
+the large, greasy region that raw docking score rewards.
+
+![Potency against breadth across the primary five-paralogue panel.](trial4/figures/potency_vs_breadth.png)
+
+**Figure 4.** Mean score advantage over ABA plotted against the number of primary
+paralogues beaten. Note the x-axis range: the entire field is contained within
+±0.4 kcal/mol of ABA, which is the quantitative form of the argument in §3.1.
+
+### 3.6 Leading candidates
+
+| # | Ligand | ZINC | Promise | Δ vs ABA | Paralogues beaten | Anchor | hERG margin | MW | cLogP | QED | Gram-scale price |
+|---:|---|---|---:|---:|---:|---|---:|---:|---:|---:|---|
+| 1 | CFABMN.xaa_0888 | ZINC000257271678 | **73.0** | −0.28 | 5/5 | carboxylate | +2.22 | 299 | 2.76 | 0.94 | — |
+| 2 | CFABMN.xaa_1262 | ZINC000072224432 | 70.8 | −0.18 | 5/5 | carboxylate | +2.21 | 258 | 1.96 | 0.87 | — |
+| 3 | CDABMN.xaa_1326 | ZINC000107755682 | 70.2 | −0.14 | 5/5 | carboxylate | +2.18 | 274 | 1.42 | 0.91 | — |
+| 4 | DEABMN.xaa_0902 | ZINC000079391555 | 70.1 | −0.24 | 5/5 | carboxylate | +1.63 | 320 | 2.19 | 0.87 | $18,500/g (mg sample) |
+| 5 | **DEABMM.xaa_082** | ZINC000005728840 | 69.7 | −0.22 | 5/5 | carboxylate | +1.61 | 312 | 2.40 | 0.80 | **$438/g — EvoBlocks, 1 g** |
+| 6 | CFABMN.xaa_0397 | ZINC000257314936 | 69.6 | −0.24 | 5/5 | carboxylate | +1.51 | 285 | 2.75 | 0.91 | — |
+| 7 | CCABMN.xaa_0399 | ZINC000096244813 | 69.6 | −0.12 | 5/5 | carboxylate | +2.01 | 260 | 0.69 | 0.85 | — |
+| 8 | BEABMN.xaa_244 | ZINC000062876650 | 69.4 | −0.20 | 5/5 | carboxylate | +1.64 | 247 | 2.42 | 0.89 | — |
+| 9 | DEABMN.xaa_0938 | ZINC000079413683 | 69.3 | −0.20 | 5/5 | carboxylate | +1.63 | 320 | 2.19 | 0.87 | — |
+| 10 | CFABMN.xaa_0513 | ZINC000257219192 | 68.9 | −0.16 | 5/5 | carboxylate | +1.62 | 283 | 2.61 | 0.94 | — |
+| 11 | **CDABMM.xaa_801** | ZINC000237653229 | 68.7 | −0.18 | 5/5 | carboxylate | +1.58 | 273 | 1.50 | 0.87 | **$1,150/g — Chemspace, 1 g** |
+| 13 | **CDABMM.xaa_302** | ZINC000005818310 | 67.5 | −0.18 | 5/5 | carboxylate | +1.37 | 257 | 1.41 | 0.76 | **$438/g — EvoBlocks, 1 g** |
+| 15 | **CDABMM.xaa_468** | ZINC000046085536 | 65.6 | −0.20 | 4/5 | carboxylate | +1.89 | 254 | 1.31 | 0.72 | **$739/g — Chemspace, 1 g** |
+
+Only 10 of the 114 gate-passing compounds have a gram-scale quote at all; the rest
+require custom synthesis or a make-on-demand order. The four bolded rows are the
+**immediately purchasable** subset and are the recommended first buy.
+
+![Structures of the leading candidates, with the Lys59 anchor atoms highlighted.](trial4/figures/fig_candidate_grid.png)
+
+**Figure 5.** The leading candidates, with anchor atoms highlighted. Every
+structure shown carries a carboxylate or sulfonamide positioned to reach the
+invariant pocket lysine.
+
+![Reference agonists: ABA, quinabactin and opabactin.](trial4/figures/fig_reference_agonists.png)
+
+**Figure 6.** The three validated agonists that define the target profile. ABA
+anchors with a carboxylate; quinabactin and opabactin substitute a sulfonamide of
+equivalent anionic geometry. ABA's conjugated diene side chain — the group
+responsible for its UV instability — is absent from all leading candidates in
+Figure 5.
+
+**Structural reading of the top of the list.** Three scaffold families dominate:
+
+- *Benzylamine–pyrrolidine carboxylic acids* (#1, #6, #10):
+  `Cc1cn(C)c(C2CCCN2Cc2ccc(C(=O)O)cc2)n1`. A benzoic acid supplies the Lys59
+  anchor; a pyrrolidine-linked azole fills the hydrophobic cavity and presents a
+  ring nitrogen toward the gate. This is a close topological analogue of the
+  quinabactin logic with a carboxylate in place of the sulfonamide.
+- *Glycine–piperidine / carbamate acids* (#4, #9, and the DEABMN series):
+  `CCN(CC(=O)O)C1CCN(C(=O)OCc2ccccc2)CC1`. Flexible, cheap, and a classic
+  make-on-demand scaffold — but with 6–8 rotatable bonds, the entropic penalty on
+  binding is the thing MD must check.
+- *Histidine-like bicyclics* (#5, #13): `O=C(O)C1Cc2nc[nH]c2C(c2ccc(Cl)cc2Cl)N1`.
+  Rigid, imidazole-containing, available at $438/g. The dichlorophenyl occupies the
+  position ABA's cyclohexenone ring takes.
+
+ZINC000005728840 (#5) is the single best practical candidate: it is in the top five
+on promise score, beats ABA on all five paralogues, carries a true carboxylate
+anchor, and can be bought at gram scale for $438.
+
+### 3.7 Molecular dynamics
+
+The MD stage exists precisely because §3.1 says docking cannot separate these
+compounds. It builds and runs:
+
+- **210 receptor–ligand complexes** prepared successfully, 0 failures, all at
+  0.000 Å pose fidelity.
+- Benchmark: 2 ns implicit-solvent production in ~10 min wall-clock,
+  ~330 ns/day on one RTX 3070.
+
+Tier A is in progress over the PYR1 3K3K panel. The first results already do the
+job docking could not:
+
+| System | MM-GBSA ΔG (kcal/mol) | Ligand RMSD (Å) | Verdict |
+|---|---:|---:|---|
+| AEABMN036 · PYR1 3K3K | −28.22 ± 0.20 | 2.07 | pose holds |
+| BCABMN0926 · PYR1 3K3K | −22.44 ± 0.44 | 5.61 | **pose does not hold** |
+
+A 5.61 Å ligand RMSD after backbone superposition means the compound has left the
+docked pose entirely within 2 ns. Docking scored both compounds inside the same
+0.3 kcal/mol window. This is the discrimination the campaign was missing, and it
+only appears once the system is allowed to move.
+
+Three MD pathologies were found and fixed before these numbers were trusted, each
+of which would have produced plausible-looking nonsense:
+
+1. The positional restraint used `periodicdistance()`, which wrapped against
+   OpenMM's default 2 nm box in a *non-periodic* implicit-solvent system and tore
+   complexes apart. First run reported ΔG = +4.07 × 10¹² kcal/mol.
+2. Hydrogen mass 1.5 amu is too light for a 4 fs step; raised to 3.0 amu.
+3. Ligand RMSD was being computed without first superposing the backbone, so
+   whole-protein tumbling was reported as ligand drift.
+
+---
+
+## 4. Discussion
+
+### 4.1 What is actually promising
+
+Stated as plainly as the data allow:
+
+**Promising.** A chemically coherent set of ~114 small carboxylic acids that (i)
+dock into all five PYR/PYL paralogues at least as well as ABA, (ii) carry the
+anionic head group every validated agonist uses, (iii) sit in ABA's own property
+space (MW ≈ 280, cLogP ≈ 2, QED ≈ 0.87), (iv) show a consistent ≥ 1 kcal/mol
+preference for the plant receptor over hERG, and (v) contain no nitroarene,
+hydrazine or PAINS motif. Ten of them can be bought at gram scale today, four at
+under $1,200/g.
+
+**Not promising, despite good scores.** The 333 anchorless compounds, including
+this project's previous top hits. They should not be purchased.
+
+**Unknown, and this is the honest answer.** Whether any of the 114 is *better* than
+ABA at the receptor. The docking data cannot say — the entire spread is below the
+error bar. MD will rank them by pose stability and MM-GBSA, which is a real
+improvement, but single-trajectory MM-GBSA without an entropy term is itself only a
+ranking heuristic. Only an assay settles it.
+
+### 4.2 Why the mechanism filter matters more than the score
+
+The most transferable finding here is methodological. Of the two filters available —
+"dock better than the native ligand" and "carry the native ligand's anchor
+chemistry" — the first retained 427 of 539 compounds and the second retained 165.
+The score filter is nearly non-discriminating because the score spread is inside the
+noise; the pharmacophore filter is highly discriminating because it encodes a
+structural fact that the scoring function does not represent.
+
+Any virtual screen against a receptor with a known, conserved, activating contact
+should apply the mechanism filter first and treat the score as a tiebreak. In this
+system, doing it the other way round produced a shortlist of compounds that cannot
+work.
+
+### 4.3 Where the carboxylate becomes a liability
+
+The screen selects carboxylic acids because the receptor demands an anion. But a
+free carboxylate is poorly taken up across the leaf cuticle and is rapidly
+glucosylated in planta. The field solution is well established — quinabactin and
+opabactin avoid it entirely with a sulfonamide, and ABA itself is often applied as
+an ester prodrug. Two implications:
+
+1. The 12 **anion-mimic** (sulfonamide) compounds deserve attention out of
+   proportion to their promise score. `DFABMM.xaa_343` (ZINC000032585483, promise
+   64.1) and `CFABMM.xaa_222` (ZINC000026844953, promise 64.0) are the two best and
+   are the closest things in this set to a quinabactin follow-up.
+2. Any carboxylate hit that validates in a seed-germination soak — where uptake is
+   not limiting — should be re-made as a methyl or acetoxymethyl ester before a
+   foliar trial.
+
+### 4.4 Agronomic framing
+
+The usable endpoint is not "a better hormone". It is a cheap, stable molecule that
+triggers the plant's own drought program on demand. Against that target:
+
+- **Cost.** ABA sells in the hundreds to low thousands of dollars per gram. Several
+  candidates here are already at $438–$1,150/g as research quantities, before any
+  process chemistry. The scaffolds (benzylamine–pyrrolidine acids,
+  glycine–piperidine carbamates) are reductive-amination and carbamoylation
+  chemistry — two to four steps from catalogue material.
+- **Stability.** ABA's failure mode is UV photoisomerisation of its conjugated
+  diene side chain. None of the leading candidates contains that diene. This is a
+  structural prediction of improved field persistence, and it is testable cheaply
+  with a UV-exposure HPLC time course before any plant is involved.
+- **Breadth.** Beating ABA on all five paralogues matters agronomically:
+  quinabactin's weakness is that it misses PYL subfamily members and so fails in
+  monocots. 59 compounds here beat ABA across the whole primary panel.
+
+### 4.5 Comparison with the project's December 2025 analysis
+
+The earlier analysis ranked on best docking score and nominated a spiro-indolinedione
+series. Re-run through the current pipeline, those compounds are removed at the
+mechanism gate: they have no acidic or anion-mimetic group. Separately, a bug in the
+SMILES bracket-repair regex meant 117 of 539 compounds (22%) had no resolvable
+structure and were silently dropped from all descriptor and pharmacophore work; and
+the hERG table was never joined at all, because run-3 sweep identifiers carry a
+`_model_N` suffix the parser did not accept. Fixing both changed the top of the
+ranking completely. The results in this report supersede the December 2025 list.
+
+---
+
+## 5. Limitations
+
+Listed in rough order of how much they could change the conclusions.
+
+1. **No experimental validation.** Every number is a prediction. Nothing here has
+   touched a plant, a protein or an assay.
+2. **Scoring-function error exceeds the signal.** Vina's ~2 kcal/mol RMSE against a
+   1.4 kcal/mol hit-list spread. This is the reason the report leans on mechanism
+   rather than score, and it is not a problem that more docking can fix.
+3. **Rigid receptor.** The PYR/PYL gate/latch is explicitly a moving part; docking
+   held it fixed in its crystallographic conformation. Compounds that would
+   require an induced fit are systematically under-scored, and compounds that fit
+   the crystal conformation are systematically over-scored. MD partly addresses
+   this *post hoc*; ensemble docking would address it properly.
+4. **Gasteiger rather than AM1-BCC charges**, because AmberTools has no Windows
+   build. Gasteiger charges are known to underestimate polarisation around
+   carboxylates and heteroaromatics — exactly the groups this screen selects for.
+   This likely biases MM-GBSA ΔG values and is a reason to treat MD rankings as
+   relative, not absolute.
+5. **Single-trajectory MM-GBSA with no entropy term.** It ranks; it does not
+   predict affinity. The glycine–piperidine scaffolds, with 6–8 rotatable bonds,
+   will be flattered by the omission relative to the rigid bicyclics.
+6. **Short tier-A trajectories.** 2 ns detects gross pose failure, which is what it
+   is for. It does not sample gate-loop closure, which is slower.
+7. **Implicit solvent for the primary MD ranking.** GB-OBC2 systematically
+   over-stabilises buried salt bridges — including the Lys59 contact the screen
+   selects for. Tier B explicit solvent exists to check this on the survivors.
+8. **Two receptors prepared from uncleaned files.** `PYL3_4DSC2-1` and
+   `PYL5_4JDL2` carried `UNK`/`UNL` residues through docking. Neither is in the
+   primary panel, and both are flagged provisional, but PYL5 4JDL is the only PYL5
+   structure, so PYL5 breadth claims rest on a receptor that should be re-docked.
+9. **One anti-target.** hERG is the standard cardiotoxicity screen but says nothing
+   about plant off-targets, insect or soil-microbe toxicity, or the many human
+   targets a carboxylic acid can hit.
+10. **Pricing is catalogue pricing.** Lead times, purity grades, and minimum orders
+    were not verified with vendors; several "quotes" are aggregator listings for
+    make-on-demand compounds that may not exist in a bottle anywhere.
+11. **Protonation assigned by substructure rule at pH 7.4**, not by a pKa
+    predictor. Edge cases — a carboxylate ortho to a strong donor, an unusual
+    tetrazole — may be assigned the wrong microspecies.
+12. **Library bias.** Compounds were drawn from commercially available ZINC subsets.
+    The screen can only find what a vendor already sells.
+
+---
+
+## 6. Recommended next steps
+
+### 6.1 Immediate — computational, this week
+
+| Step | Status |
+|---|---|
+| Finish tier-A MD on the PYR1 panel (30 systems) | running |
+| Extend tier A to the remaining 180 prepared systems | queued |
+| Run `MD7_analyze.py` for Lys59 occupancy, gate H-bond occupancy, gate–latch distance | ready |
+| Tier B explicit solvent on the top survivors + ABA + quinabactin as controls | ready |
+| Re-dock `PYL3_4DSC2-1` and `PYL5_4JDL2` from the cleaned receptors | pending |
+| Ensemble docking of the 114 survivors across all PYR1 conformations | proposed |
+
+The decisive computational readout is **Lys59 salt-bridge occupancy over the
+trajectory**. A compound with a carboxylate that nonetheless spends most of the
+trajectory away from the lysine has failed the mechanism test dynamically, having
+passed it statically. That number, not MM-GBSA ΔG, should pick the purchase list.
+
+### 6.2 Experimental — the cheapest decisive test
+
+Buy the four gram-scale survivors (ZINC000005728840, ZINC000237653229,
+ZINC000005818310, ZINC000046085536; ≈ $2,800 total for 1 g each) plus ABA and, if
+obtainable, quinabactin as controls.
+
+1. **UV-stability HPLC time course** — a day's work, no biology, and it directly
+   tests the central structural claim that removing ABA's conjugated diene improves
+   field persistence. If a compound fails here, nothing else about it matters.
+2. ***Arabidopsis* seed-germination inhibition**, dose–response 0.1–100 µM against
+   ABA. The classical PYR/PYL agonist assay, cheap, and insensitive to the uptake
+   problem that a carboxylate creates.
+3. **Stomatal-aperture assay** on epidermal peels, for anything active in (2).
+4. **PP2C (HAB1) inhibition assay** with recombinant PYR1 — the direct biochemical
+   readout of the mechanism this whole screen is built around, and the only way to
+   confirm that activity is receptor-mediated rather than general stress.
+5. Only then: whole-plant drought-survival trials.
+
+A compound that passes (1), (2) and (4) is a genuine lead and is publishable on its
+own.
+
+### 6.3 Chemistry
+
+- Re-make any validated carboxylate hit as its methyl ester prodrug before foliar
+  testing.
+- Pursue the 12 sulfonamide anion-mimics as a parallel series; they are the
+  closest structural neighbours of the two agonists that already work in the field.
+
+---
+
+## 7. Data and code availability
+
+Everything is in `https://github.com/Kittycraft0/protein-ligand-docking-automation`
+(MIT licence, `CITATION.cff` included).
+
+| Artefact | Path |
+|---|---|
+| Triage engine | `analysis/aba_triage.py` |
+| Publication figures | `analysis/make_candidate_figures.py` |
+| Interactive dashboard generator | `analysis/build_dashboard.py` |
+| MD shared library | `md/md_common.py` |
+| MD system builder | `md/MD4_prepare_systems.py` |
+| Tier A implicit / MM-GBSA | `md/MD5_implicit_mmgbsa.py` |
+| Tier B explicit solvent | `md/MD6_explicit_md.py` |
+| Trajectory analysis | `md/MD7_analyze.py` |
+| Conda environment | `md/environment.yml` |
+| Full results, 539 compounds × all axes | `reports/trial4/candidates_full.csv` |
+| Gate-passing ranked list | `reports/trial4/candidates_ranked.csv` |
+| Auto-generated triage summary | `reports/trial4/triage_summary.md` |
+| Interactive dashboard | `reports/trial4/dashboard.html` |
+| Figures | `reports/trial4/figures/` |
+| Protocols (receptor prep, boxes, ligand prep, docking) | `PROTOCOLS/` |
+| Twelve-episode video guide scripts | `docs/video_guide/` |
+
+Raw docking logs (~165,000 files) are not in the repository for size reasons;
+the extracted score tables are, and the protocols regenerate the rest.
+
+---
+
+## 8. References
+
+1. Ma Y. *et al.* Regulators of PP2C phosphatase activity function as abscisic acid sensors. *Science* **324**, 1064–1068 (2009).
+2. Park S.-Y. *et al.* Abscisic acid inhibits type 2C protein phosphatases via the PYR/PYL family of START proteins. *Science* **324**, 1068–1071 (2009).
+3. Melcher K. *et al.* A gate–latch–lock mechanism for hormone signalling by abscisic acid receptors. *Nature* **462**, 602–608 (2009).
+4. Nishimura N. *et al.* Structural mechanism of abscisic acid binding and signaling by dimeric PYR1. *Science* **326**, 1373–1379 (2009).
+5. Yin P. *et al.* Structural insights into the mechanism of abscisic acid signaling by PYL proteins. *Nat. Struct. Mol. Biol.* **16**, 1230–1236 (2009).
+6. Okamoto M. *et al.* Activation of dimeric ABA receptors elicits guard cell closure, ABA-regulated gene expression, and drought tolerance. *PNAS* **110**, 12132–12137 (2013).
+7. Vaidya A. S. *et al.* Dynamic control of plant water use using designed ABA receptor agonists. *Science* **366**, eaaw8848 (2019).
+8. Cao M.-J. *et al.* An ABA-mimicking ligand that reduces water loss and promotes drought resistance in plants. *Cell Res.* **23**, 1043–1054 (2013).
+9. Trott O. & Olson A. J. AutoDock Vina: improving the speed and accuracy of docking. *J. Comput. Chem.* **31**, 455–461 (2010).
+10. Eberhardt J. *et al.* AutoDock Vina 1.2.0: new docking methods, expanded force field, and Python bindings. *J. Chem. Inf. Model.* **61**, 3891–3898 (2021).
+11. Eastman P. *et al.* OpenMM 8: molecular dynamics simulation with machine learning potentials. *J. Phys. Chem. B* **128**, 109–116 (2024).
+12. Maier J. A. *et al.* ff14SB: improving the accuracy of protein side chain and backbone parameters. *J. Chem. Theory Comput.* **11**, 3696–3713 (2015).
+13. Boothroyd S. *et al.* Development and benchmarking of Open Force Field 2.0.0 (Sage). *J. Chem. Theory Comput.* **19**, 3251–3275 (2023).
+14. Onufriev A., Bashford D. & Case D. A. Exploring protein native states and large-scale conformational changes with a modified generalized Born model. *Proteins* **55**, 383–394 (2004).
+15. Eastman P. & Pande V. S. Constant constraint matrix approximation / hydrogen mass repartitioning for long timesteps. *J. Chem. Theory Comput.* **6**, 434–437 (2010).
+16. Baell J. B. & Holloway G. A. New substructure filters for removal of pan assay interference compounds (PAINS). *J. Med. Chem.* **53**, 2719–2740 (2010).
+17. Brenk R. *et al.* Lessons learnt from assembling screening libraries for drug discovery for neglected diseases. *ChemMedChem* **3**, 435–444 (2008).
+18. Bickerton G. R. *et al.* Quantifying the chemical beauty of drugs. *Nat. Chem.* **4**, 90–98 (2012).
+19. Irwin J. J. *et al.* ZINC20 — a free ultralarge-scale chemical database for ligand discovery. *J. Chem. Inf. Model.* **60**, 6065–6073 (2020).
+20. Eastman P. *et al.* OpenMM 7: rapid development of high performance algorithms for molecular dynamics. *PLoS Comput. Biol.* **13**, e1005659 (2017).
+21. Asadollahi M. *et al.* Cryo-EM structure of the human hERG (KCNH2) channel. PDB 7CNO.
+
+---
+
+*Prepared with computational assistance. All predictions are unvalidated; no
+compound in this report has been tested experimentally.*
