@@ -774,8 +774,33 @@ an ester prodrug. Two implications:
 
 ### 4.4 Agronomic framing
 
-The usable endpoint is not "a better hormone". It is a cheap, stable molecule that
-triggers the plant's own drought program on demand. Against that target:
+**An ABA agonist does not make a plant grow better.** Under favourable conditions
+it does the opposite: ABA signalling closes stomata, which shuts off CO₂ uptake
+along with water loss, arrests germination, and slows shoot growth. A plant given
+an agonist in well-watered soil has been told, chemically, that a drought is
+coming, and it will be smaller for it. The benefit is strictly conditional:
+
+| condition | expected effect of an agonist |
+|---|---|
+| well-watered | reduced stomatal conductance, slower growth, **yield penalty** |
+| drought imposed after treatment | slower soil-water depletion, delayed wilting, **higher survival** |
+| drought, treated at onset | leaf temperature up, water potential maintained longer |
+| re-watering after drought | faster recovery from a plant that did not cavitate |
+
+This has a direct methodological consequence. *Germination inhibition*, the
+classical PYR/PYL agonist bioassay recommended in §6.2, measures receptor
+engagement — it is not a measure of agronomic benefit, and a compound that scores
+well in it is one that would suppress germination in a crop. The field use for an
+ABA mimic is a foliar spray on an established crop before or at the onset of water
+deficit, the use case Vaidya *et al.* demonstrated for opabactin in wheat and
+tomato [7]. Any claim arising from this work should be phrased as **drought
+survival**, never as growth. A drought-survival experiment that omits a
+well-watered arm omits the cost side of the ledger and overclaims by
+construction.
+
+With that framing fixed, the usable endpoint is not "a better hormone". It is a
+cheap, stable molecule that triggers the plant's own drought program on demand.
+Against that target:
 
 - **Cost.** ABA sells in the hundreds to low thousands of dollars per gram. Several
   candidates here are already at $438–$1,150/g as research quantities, before any
@@ -916,8 +941,26 @@ quinabactin if obtainable, plus a DMSO vehicle control. Then:
    confirm that activity is receptor-mediated rather than general stress.
 5. Only then: whole-plant drought-survival trials.
 
-A compound that passes (1), (2) and (4) is a genuine lead and is publishable on its
-own.
+6. **Receptor-dependence control, run alongside (2), not after it.** Repeat the
+   germination dose–response in the *pyr1 pyl1 pyl2 pyl4* quadruple mutant
+   [2]. A compound that still inhibits germination in a receptor-null background
+   is acting somewhere else, and every downstream number from it means something
+   other than what it appears to mean. This control costs one extra set of plates
+   and it is the difference between a result and an artefact.
+
+A compound that passes (1), (2), (4) and (6) is a genuine lead and is publishable
+on its own.
+
+**The full protocol, with pre-registered predictions, is a separate document.**
+[`reports/validation_protocol.md`](validation_protocol.md) names the eight
+compounds in advance, states what each is predicted to do, gives the condition
+that would falsify the filter this report argues for, lists the controls that
+distinguish receptor agonism from direct phosphatase inhibition, and costs the
+whole cascade at **≈ $7,100 and five months**. It also identifies the cheapest
+informative first move: ask the vendors for **100 mg rather than 1 g** — gram-scale
+pricing was used throughout the triage because it is the only tier quoted
+consistently across vendors and therefore the only fair comparator, but no assay
+here needs a gram.
 
 ### 6.3 Chemistry
 
@@ -949,6 +992,11 @@ Everything is in `https://github.com/Kittycraft0/protein-ligand-docking-automati
 | Auto-generated triage summary | `reports/trial4/triage_summary.md` |
 | Interactive dashboard | `reports/trial4/dashboard.html` |
 | Figures | `reports/trial4/figures/` |
+| MD-vs-triage statistical test | `analysis/md_vs_triage.py` |
+| Receptor re-dock driver and comparison | `analysis/redock_receptor.py`, `analysis/compare_redock.py` |
+| Order sheet generator | `analysis/make_purchase_list.py` |
+| **Pre-registered validation protocol** | `reports/validation_protocol.md` |
+| Submission package | `reports/submission/` |
 | Protocols (receptor prep, boxes, ligand prep, docking) | `PROTOCOLS/` |
 | Twelve-episode video guide scripts | `docs/video_guide/` |
 

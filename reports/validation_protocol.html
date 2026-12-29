@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experimental validation protocol</title>
+<meta name="claude:search" content="A technical report on a structure-based virtual screen for abscisic-acid receptor agonists: roughly 179,000 AutoDock Vina runs across thirteen PYR/PYL crystal structures, a five-axis consensus triage, an hERG counter-screen, and GPU molecular dynamics of the survivors. Readers scroll a long typeset scientific paper with tables of candidate compounds, chemical-structure figures and a stated list of limitations. Also known as a drought-tolerance agrochemical screening report or an ABA analogue discovery write-up.">
+<style>
+@page { size: A4; margin: 20mm 18mm 18mm 18mm; }
+@page :first { margin-top: 26mm; }
+
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body {
+  font-family: "Charter", "Georgia", "Times New Roman", serif;
+  font-size: 10.2pt;
+  line-height: 1.52;
+  color: #191919;
+  background: #ffffff;
+  margin: 0;
+  hyphens: auto;
+  text-align: justify;
+}
+
+.byline {
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-size: 9.4pt;
+  line-height: 1.5;
+  color: #4a4a4a;
+  text-align: left;
+  margin: 0 0 1.6em;
+}
+.byline strong { color: #191919; font-size: 10pt; }
+h1, h2, h3, h4 {
+  font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  color: #121212;
+  line-height: 1.22;
+  text-align: left;
+  break-after: avoid-page;
+  page-break-after: avoid;
+}
+h1 { font-size: 20pt; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 .35em; }
+h2 {
+  font-size: 13.2pt; font-weight: 650; margin: 1.9em 0 .55em;
+  padding-bottom: .28em; border-bottom: 1.5px solid #d8d8d8;
+  break-before: auto;
+}
+h3 { font-size: 11pt; font-weight: 650; margin: 1.35em 0 .4em; color: #2b2b2b; }
+h4 { font-size: 10.2pt; font-weight: 650; margin: 1.1em 0 .35em; color: #3a3a3a; }
+
+/* The subtitle line directly under the title. */
+h1 + h3 {
+  font-size: 11.6pt; font-weight: 450; color: #4a4a4a;
+  margin: 0 0 1.1em; line-height: 1.38; max-width: 46em;
+}
+
+p { margin: 0 0 .62em; orphans: 2; widows: 2; }
+ul, ol { margin: 0 0 .7em; padding-left: 1.35em; }
+li { margin-bottom: .22em; }
+
+strong { font-weight: 650; }
+em { font-style: italic; }
+
+code, kbd, samp {
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: .86em;
+  background: #f3f3f3;
+  padding: .08em .3em;
+  border-radius: 3px;
+}
+pre {
+  background: #f7f7f7;
+  border: 1px solid #e4e4e4;
+  border-left: 3px solid #257de0;
+  border-radius: 4px;
+  padding: .7em .9em;
+  overflow-x: auto;
+  font-size: 8.8pt;
+  line-height: 1.42;
+  break-inside: avoid-page;
+  page-break-inside: avoid;
+  text-align: left;
+}
+pre code { background: none; padding: 0; font-size: 1em; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: .85em 0 1.1em;
+  font-size: 8.6pt;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  break-inside: avoid-page;
+  page-break-inside: avoid;
+  text-align: left;
+}
+thead { background: #f2f4f7; }
+th {
+  text-align: left;
+  font-weight: 650;
+  padding: .42em .55em;
+  border-bottom: 1.4px solid #c2c8d0;
+  color: #1c1c1c;
+  line-height: 1.3;
+}
+td {
+  padding: .36em .55em;
+  border-bottom: .6px solid #e6e6e6;
+  vertical-align: top;
+  line-height: 1.35;
+}
+tbody tr:nth-child(even) { background: #fafafa; }
+
+blockquote {
+  margin: .9em 0;
+  padding: .1em 0 .1em 1em;
+  border-left: 3px solid #d0d0d0;
+  color: #444;
+}
+
+hr {
+  border: none;
+  border-top: .8px solid #dcdcdc;
+  margin: 1.8em 0;
+}
+
+a { color: #1a5fb4; text-decoration: none; }
+
+img { max-width: 100%; height: auto; break-inside: avoid-page; }
+
+/* Keep each top-level section from starting with a widowed heading. */
+h2 { string-set: section content(); }
+
+/* On screen the same document reads as a web page: a measured column on a
+   neutral ground, slightly larger type, and dark mode. Print is unaffected. */
+@media screen {
+  html { background: #f4f4f3; }
+  body {
+    max-width: 46em;
+    margin: 0 auto;
+    padding: 3.5rem 1.6rem 6rem;
+    background: #ffffff;
+    font-size: 11.6pt;
+    box-shadow: 0 0 0 1px #e8e8e6;
+  }
+  table { font-size: 9.9pt; }
+  pre { font-size: 10pt; }
+  img { display: block; margin: 1.2em auto; }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  html { background: #0f0f0f; }
+  body { background: #191919; color: #efefef; box-shadow: 0 0 0 1px #2a2a2a; }
+  h1, h2, h3, h4 { color: #f5f5f5; }
+  h1 + h3, .byline { color: #b4b4b4; }
+  .byline strong { color: #efefef; }
+  h2 { border-bottom-color: #343434; }
+  code, kbd, samp { background: #262626; }
+  pre { background: #1f1f1f; border-color: #2f2f2f; }
+  thead { background: #232323; }
+  th { color: #efefef; border-bottom-color: #3a3a3a; }
+  td { border-bottom-color: #2a2a2a; }
+  tbody tr:nth-child(even) { background: #1e1e1e; }
+  hr { border-top-color: #303030; }
+  blockquote { border-left-color: #3a3a3a; color: #bdbdbd; }
+  a { color: #6ea8f0; }
+  img { background: #fff; border-radius: 6px; padding: 6px; }
+}
+</style>
+</head>
+<body>
+<h1 id="experimental-validation-protocol">Experimental validation protocol</h1>
+<p><strong>Pre-registered predictions and a costed assay cascade for the eight purchasable
+candidates</strong></p>
+<p>Companion to <code>ABA_analogue_screening_report.md</code>. Everything in that report is a
+prediction; this document is how the predictions get tested, written before any
+of them is tested, so that the record of what was predicted cannot be revised
+after the fact.</p>
+<hr>
+<h2 id="0-what-an-aba-agonist-actually-does-read-this-first">0. What an ABA agonist actually does — read this first</h2>
+<p>An abscisic-acid receptor agonist <strong>does not make a plant grow better.</strong> It does
+the opposite under favourable conditions. ABA signalling closes stomata, which
+shuts off CO₂ uptake along with water loss, arrests germination, and slows shoot
+growth. A plant on an ABA agonist in well-watered soil is a plant that has been
+told, chemically, that a drought is coming: it will be smaller.</p>
+<p>The benefit is conditional and it is the only benefit claimed here:</p>
+<table>
+<thead>
+<tr>
+<th>condition</th>
+<th>expected effect of an agonist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>well-watered</td>
+<td>reduced stomatal conductance, slower growth, <strong>yield penalty</strong></td>
+</tr>
+<tr>
+<td>drought imposed after treatment</td>
+<td>slower soil-water depletion, delayed wilting, <strong>higher survival</strong></td>
+</tr>
+<tr>
+<td>drought, treated at onset</td>
+<td>leaf temperature up, water potential maintained longer</td>
+</tr>
+<tr>
+<td>re-watering after drought</td>
+<td>faster recovery from a plant that did not cavitate</td>
+</tr>
+</tbody>
+</table>
+<p>This matters for the experiments below, because it determines what counts as
+success. <strong>Germination inhibition is the assay, not the goal.</strong> A compound that
+inhibits germination strongly is a good agonist; a crop treated with it would
+germinate poorly. The field use for an ABA mimic is a foliar spray applied before
+or at the onset of water deficit on an established crop — the use case Vaidya
+et al. (2019) demonstrated for opabactin in wheat and tomato — not a seed
+treatment and not a growth promoter.</p>
+<p>Any claim arising from this project should be phrased as <em>drought survival</em>,
+never as <em>growth</em>. If a report, poster or abstract from this work says a compound
+makes plants grow better, that sentence is wrong and should be cut.</p>
+<hr>
+<h2 id="1-the-eight-compounds-and-what-is-predicted-of-each">1. The eight compounds, and what is predicted of each</h2>
+<p>All eight clear every gate of the computational triage and have a gram-scale
+quote. Four have been simulated; four have not yet (queued).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>ZINC ID</th>
+<th style="text-align: right;">$/g</th>
+<th>vendor</th>
+<th style="text-align: right;">promise</th>
+<th>anchor</th>
+<th style="text-align: right;">salt-bridge occupancy</th>
+<th style="text-align: right;">MM-GBSA (kcal/mol)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ZINC000237653229</td>
+<td style="text-align: right;">1,150</td>
+<td>Chemspace</td>
+<td style="text-align: right;">68.7</td>
+<td>carboxylate</td>
+<td style="text-align: right;"><strong>0.99</strong></td>
+<td style="text-align: right;"><strong>−45.5 ± 0.5</strong></td>
+</tr>
+<tr>
+<td>2</td>
+<td>ZINC000005728840</td>
+<td style="text-align: right;">438</td>
+<td>EvoBlocks</td>
+<td style="text-align: right;">69.7</td>
+<td>carboxylate</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">−40.5</td>
+</tr>
+<tr>
+<td>3</td>
+<td>ZINC000005818310</td>
+<td style="text-align: right;">438</td>
+<td>EvoBlocks</td>
+<td style="text-align: right;">67.5</td>
+<td>carboxylate</td>
+<td style="text-align: right;">0.64</td>
+<td style="text-align: right;">−37.5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ZINC000046085536</td>
+<td style="text-align: right;">739</td>
+<td>Chemspace</td>
+<td style="text-align: right;">65.6</td>
+<td>tetrazole</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">−38.3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ZINC000038539743</td>
+<td style="text-align: right;">492</td>
+<td>Chemspace</td>
+<td style="text-align: right;">61.8</td>
+<td>carboxylate</td>
+<td style="text-align: right;">not yet simulated</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>ZINC000096300036</td>
+<td style="text-align: right;">438</td>
+<td>EvoBlocks</td>
+<td style="text-align: right;">55.9</td>
+<td>carboxylate</td>
+<td style="text-align: right;">not yet simulated</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ZINC000074861081</td>
+<td style="text-align: right;">821</td>
+<td>Chemspace</td>
+<td style="text-align: right;">53.0</td>
+<td>sulfonamide</td>
+<td style="text-align: right;">not yet simulated</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr>
+<td>8</td>
+<td>ZINC000006740859</td>
+<td style="text-align: right;">570</td>
+<td>EvoBlocks</td>
+<td style="text-align: right;">50.3</td>
+<td>carboxylate</td>
+<td style="text-align: right;">not yet simulated</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table>
+<p>Total for 1 g of each: <strong>≈ $5,086</strong>, before shipping, before a purity check.</p>
+<h3 id="11-the-predictions-pre-registered">1.1 The predictions, pre-registered</h3>
+<p><strong>P1 — Mechanism.</strong> Compounds 1–3 and 5–8 inhibit the PYR1-dependent
+dephosphorylation activity of HAB1 <em>in vitro</em> with IC₅₀ below 100 µM.
+Compound 4 (tetrazole, occupancy 0.14) does not, or does so an order of
+magnitude more weakly. This is the single most direct test of the report's
+central claim and it does not involve a plant.</p>
+<p><strong>P2 — Rank order.</strong> Within the four simulated compounds, potency rank in the
+germination assay follows <strong>salt-bridge occupancy</strong> (1 &gt; 2 ≈ 3 &gt; 4), not docking
+score. Docking placed compounds 1–4 within 0.04 kcal/mol of one another
+(Δ vs ABA = −0.18, −0.22, −0.18, −0.20); any potency separation at all therefore
+falsifies docking score as a ranking variable in this set, whichever direction
+it goes.</p>
+<p><strong>P3 — Photostability.</strong> All eight have UV half-lives longer than (+)-ABA's under
+identical irradiation, because none contains ABA's conjugated 2-<em>cis</em>,4-<em>trans</em>
+dienoic acid. This is the structural claim the whole project rests on and it is
+the cheapest to test.</p>
+<p><strong>P4 — Receptor dependence.</strong> Any compound active in P5 loses that activity in the
+<em>pyr1 pyl1 pyl2 pyl4</em> quadruple mutant. A compound that still inhibits
+germination in the quadruple mutant is acting somewhere else and should be
+dropped regardless of how good its numbers look.</p>
+<p><strong>P5 — Potency ceiling.</strong> No compound is more potent than (+)-ABA. The report
+claims equipotency at best and the docking spread does not support more. If one
+<em>is</em> more potent, that is a genuine surprise and should be reported as such, not
+quietly folded into the narrative as if expected.</p>
+<p><strong>What falsifies the project's central methodological claim:</strong> if compound 4
+(occupancy 0.14) is as potent as compound 1 (occupancy 0.99) in both P1 and P5,
+the salt-bridge filter is not doing the work claimed for it.</p>
+<hr>
+<h2 id="2-the-assay-cascade">2. The assay cascade</h2>
+<p>Ordered so that the cheapest and most diagnostic tests come first, and so that
+each stage can kill a compound before money is spent on the next.</p>
+<h3 id="stage-0-identity-and-purity-do-not-skip">Stage 0 — Identity and purity (do not skip)</h3>
+<p>Catalogue compounds are not always what the catalogue says. Before any biology:</p>
+<ul>
+<li>¹H NMR (and ¹³C if available) against the predicted structure</li>
+<li>LC-MS for the molecular ion</li>
+<li>HPLC purity ≥ 95% at 254 nm</li>
+</ul>
+<p><strong>Cost:</strong> instrument time only, on an existing departmental NMR and LC-MS.
+<strong>Time:</strong> one afternoon for eight compounds.
+<strong>Kill criterion:</strong> structure does not match, or purity &lt; 90%. Re-order or drop.</p>
+<h3 id="stage-1-uv-photostability-by-hplc-tests-p3">Stage 1 — UV photostability by HPLC (tests P3)</h3>
+<p>The claim that these compounds beat ABA on stability is structural and has never
+been measured. This is one day of work and it tests it directly.</p>
+<ul>
+<li>Dissolve each compound and (+)-ABA at 50 µM in 50 mM phosphate buffer pH 7.0
+  with 10% acetonitrile, in quartz cuvettes or a quartz-bottom plate.</li>
+<li>Irradiate under a solar simulator, or a UV-B lamp with a cellulose-acetate
+  filter, at a measured irradiance; record the irradiance, because half-lives are
+  meaningless without it.</li>
+<li>Sample at 0, 15, 30, 60, 120, 240 min. Keep a foil-wrapped dark control for
+  every compound — thermal degradation must be separated from photolysis.</li>
+<li>Quantify parent compound by reverse-phase HPLC-UV against a standard curve.</li>
+<li>Fit first-order decay; report t½ with 95% CI.</li>
+</ul>
+<p><strong>Readout:</strong> t½ (compound) / t½ (ABA).
+<strong>Expected:</strong> ABA degrades with a half-life of hours under UV-B and isomerises to
+the inactive 2-<em>trans</em> form; the analogues, lacking the diene, should be
+substantially more persistent. A ratio below 1 for any compound falsifies P3 for
+that compound.
+<strong>Cost:</strong> ≈ $200 in solvents and vials, plus HPLC time.
+<strong>Time:</strong> 1–2 days.</p>
+<h3 id="stage-2-receptor-dependent-pp2c-inhibition-tests-p1-the-key-experiment">Stage 2 — Receptor-dependent PP2C inhibition (tests P1) — <strong>the key experiment</strong></h3>
+<p>This is the assay that corresponds one-to-one with what was simulated: does the
+compound occupy the pocket and cause the gate to close over it, such that PYR1
+can bind and inhibit HAB1?</p>
+<ul>
+<li>Express and purify His₆-PYR1 and His₆-HAB1 (catalytic domain) from <em>E. coli</em>;
+  plasmids for both are available from Addgene and the preps are standard.</li>
+<li>Phosphatase assay: HAB1 + substrate (4-methylumbelliferyl phosphate,
+  fluorescence at 360/460 nm, or <em>p</em>-nitrophenyl phosphate at 405 nm) in
+  the presence and absence of PYR1 and of each test compound.</li>
+<li>Conditions: fixed HAB1 and PYR1, compound titrated 0.01–300 µM, 8-point,
+  half-log spacing, triplicate wells, three independent protein preps.</li>
+<li>Controls in every plate: <strong>(+)-ABA</strong> (positive), <strong>quinabactin</strong> if obtainable
+  (positive, non-carboxylate), <strong>DMSO at matched concentration</strong> (vehicle),
+  <strong>HAB1 without PYR1</strong> (confirms the compound is not inhibiting the phosphatase
+  directly — a very common artefact and the reason compound 4 might look active
+  for the wrong reason), and <strong>PYR1 without compound</strong> (basal).</li>
+<li>Fit four-parameter logistic; report IC₅₀ with 95% CI.</li>
+</ul>
+<p><strong>Kill criterion:</strong> inhibits HAB1 in the absence of PYR1. That compound is a
+phosphatase inhibitor, not a receptor agonist, and nothing downstream will mean
+what it appears to mean.
+<strong>Cost:</strong> ≈ $600–1,200 for plasmids, media, Ni-NTA resin and substrate, assuming
+an existing plate reader and FPLC.
+<strong>Time:</strong> 3–4 weeks including protein prep.</p>
+<h3 id="stage-3-arabidopsis-germination-inhibition-tests-p2-p4-p5">Stage 3 — <em>Arabidopsis</em> germination inhibition (tests P2, P4, P5)</h3>
+<p>The canonical ABA-agonist bioassay, and the one every reviewer will ask for.</p>
+<ul>
+<li>Seeds: <em>A. thaliana</em> Col-0 and the <em>pyr1 pyl1 pyl2 pyl4</em> quadruple mutant
+  (Park et al. 2009), both from ABRC. Order early; stock requests take weeks.</li>
+<li>Surface-sterilise, stratify 3 d at 4 °C in the dark, then plate on half-strength
+  MS, 0.8% agar, 1% sucrose, with compound at 0, 0.1, 0.3, 1, 3, 10, 30, 100 µM
+  from a DMSO stock held at ≤ 0.1% v/v final in every well including the control.</li>
+<li>≥ 60 seeds per concentration per genotype, three biological replicates from
+  independent seed batches.</li>
+<li>Score radicle emergence at 3 d and cotyledon greening at 7 d. Greening is the
+  more sensitive endpoint for weak agonists.</li>
+<li>Fit dose–response; compare log EC₅₀ between compounds by extra sum-of-squares
+  <em>F</em> test, not by comparing overlapping confidence intervals.</li>
+</ul>
+<p><strong>Readout:</strong> EC₅₀ for germination inhibition in Col-0, and the Col-0 / quadruple
+ratio.
+<strong>Kill criterion (P4):</strong> EC₅₀ in the quadruple mutant within 3-fold of Col-0.
+<strong>Cost:</strong> ≈ $300 in plates, media and seed.
+<strong>Time:</strong> 3 weeks per round. Run all eight compounds in one round.</p>
+<h3 id="stage-4-stomatal-closure-and-leaf-temperature">Stage 4 — Stomatal closure and leaf temperature</h3>
+<p>Germination inhibition shows receptor engagement. Stomatal closure shows the
+physiological effect that matters agronomically.</p>
+<ul>
+<li><strong>Epidermal peels:</strong> abaxial peels from 4-week-old Col-0, floated in opening
+  buffer under light for 2 h to open stomata, then compound for 2 h. Measure
+  aperture on ≥ 40 stomata per treatment, blind to treatment, with images coded
+  before measurement. Aperture measurement is subjective; blinding is not
+  optional.</li>
+<li><strong>Infrared thermography:</strong> spray intact plants, image 1 h later. An agonist
+  raises leaf temperature by closing stomata; this is the fastest whole-plant
+  readout and the one used for opabactin.</li>
+<li><strong>Porometry</strong> if a porometer is available, as a quantitative conductance
+  measure.</li>
+</ul>
+<p><strong>Cost:</strong> ≈ $200 plus access to a thermal camera.
+<strong>Time:</strong> 1–2 weeks.</p>
+<h3 id="stage-5-whole-plant-drought-survival-the-claim-that-matters">Stage 5 — Whole-plant drought survival (the claim that matters)</h3>
+<ul>
+<li>Col-0 in soil, 3 weeks, well-watered, then a single foliar spray of compound at
+  the Stage 4 effective concentration with 0.02% Silwet L-77, vs ABA, vs vehicle.</li>
+<li>Withhold water. Record soil moisture daily by gravimetry, leaf wilting score
+  blind, and survival on re-watering at day 10–14.</li>
+<li>≥ 12 plants per treatment, randomised positions on the bench, re-randomised
+  every two days so that position is not confounded with treatment.</li>
+<li><strong>Include a well-watered arm for every treatment.</strong> The growth penalty is part
+  of the result, and omitting it is how an honest drought experiment turns into an
+  overclaim.</li>
+</ul>
+<p><strong>Readout:</strong> survival fraction on re-watering; days to a wilting score of 3;
+rosette dry mass in the well-watered arm, which is the cost side of the ledger.
+<strong>Cost:</strong> ≈ $400.
+<strong>Time:</strong> 6–8 weeks.</p>
+<h3 id="stage-6-crop-species-only-if-stage-5-is-positive">Stage 6 — Crop species, only if Stage 5 is positive</h3>
+<p>Wheat or tomato, the species opabactin was shown in. Greenhouse-scale, needs a
+real budget and a real plant scientist. Out of scope for a first pass; noted so
+that the cascade has an endpoint.</p>
+<hr>
+<h2 id="3-budget-and-schedule-for-a-first-pass">3. Budget and schedule for a first pass</h2>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th style="text-align: right;">cost</th>
+<th>elapsed time</th>
+<th style="text-align: right;">cumulative</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>compounds (1 g × 8)</td>
+<td style="text-align: right;">$5,086</td>
+<td>2–6 weeks shipping</td>
+<td style="text-align: right;">$5,086</td>
+</tr>
+<tr>
+<td>0 — identity and purity</td>
+<td style="text-align: right;">~$0</td>
+<td>1 day</td>
+<td style="text-align: right;">$5,086</td>
+</tr>
+<tr>
+<td>1 — UV photostability</td>
+<td style="text-align: right;">~$200</td>
+<td>2 days</td>
+<td style="text-align: right;">$5,286</td>
+</tr>
+<tr>
+<td>2 — PP2C inhibition</td>
+<td style="text-align: right;">~$900</td>
+<td>4 weeks</td>
+<td style="text-align: right;">$6,186</td>
+</tr>
+<tr>
+<td>3 — germination</td>
+<td style="text-align: right;">~$300</td>
+<td>3 weeks</td>
+<td style="text-align: right;">$6,486</td>
+</tr>
+<tr>
+<td>4 — stomata, thermography</td>
+<td style="text-align: right;">~$200</td>
+<td>2 weeks</td>
+<td style="text-align: right;">$6,686</td>
+</tr>
+<tr>
+<td>5 — drought survival</td>
+<td style="text-align: right;">~$400</td>
+<td>8 weeks</td>
+<td style="text-align: right;">$7,086</td>
+</tr>
+</tbody>
+</table>
+<p><strong>≈ $7,100 and about five months</strong> to take the whole purchasable set from a
+prediction to a drought-survival result. Costs assume departmental access to NMR,
+LC-MS, HPLC, a plate reader, a growth chamber and a thermal camera, and no
+personnel cost. They are estimates and have not been quoted.</p>
+<h3 id="a-cheaper-first-move">A cheaper first move</h3>
+<p>If $7,100 is not available, the highest-information $1,000 is:</p>
+<ol>
+<li>Buy <strong>ZINC000237653229</strong> ($1,150/g — or ask for 100 mg, which is far cheaper
+   and is more than enough for every assay here).</li>
+<li>Run Stage 0, then Stage 1 against (+)-ABA.</li>
+<li>Run Stage 3 germination on Col-0 and the quadruple mutant.</li>
+</ol>
+<p>That tests P3, P4 and most of P5 on the compound with the best dynamical
+evidence, for the price of two compounds. <strong>Ask every vendor for 100 mg, not
+1 g.</strong> Gram-scale pricing was used throughout the computational triage because it
+is the only tier quoted consistently across vendors, which makes it a fair
+comparator — but nothing here needs a gram.</p>
+<hr>
+<h2 id="4-what-gets-reported-whatever-happens">4. What gets reported, whatever happens</h2>
+<p>A null result in Stage 2 or 3 is publishable and should be published. The
+report's methodological claim — that a conserved-contact filter outranks docking
+score — stands or falls on the <em>rank order</em> of these compounds, not on whether
+any of them is potent. Eight compounds that are all inactive would still tell us
+the filter is insufficient on its own, which is worth knowing and worth writing.</p>
+<p>The following are <strong>not</strong> acceptable outcomes to report:</p>
+<ul>
+<li>Dropping a compound from the write-up because it behaved badly, without saying
+  so. The eight are named here, in advance, for exactly this reason.</li>
+<li>Reporting germination inhibition as evidence the compounds "improve drought
+  tolerance". It is evidence of receptor engagement. §0.</li>
+<li>Reporting a drought-survival benefit without the well-watered growth cost
+  measured in the same experiment.</li>
+</ul>
+<hr>
+<h2 id="5-references-for-the-assays">5. References for the assays</h2>
+<ol>
+<li>Park S.-Y. <em>et al.</em> Abscisic acid inhibits type 2C protein phosphatases via
+   the PYR/PYL family of START proteins. <em>Science</em> <strong>324</strong>, 1068–1071 (2009).
+   — PP2C inhibition assay; <em>pyr1 pyl1 pyl2 pyl4</em> quadruple mutant.</li>
+<li>Ma Y. <em>et al.</em> Regulators of PP2C phosphatase activity function as abscisic
+   acid sensors. <em>Science</em> <strong>324</strong>, 1064–1068 (2009).</li>
+<li>Okamoto M. <em>et al.</em> Activation of dimeric ABA receptors elicits guard cell
+   closure, ABA-regulated gene expression, and drought tolerance. <em>PNAS</em> <strong>110</strong>,
+   12132–12137 (2013). — quinabactin; germination and guard-cell assays.</li>
+<li>Vaidya A. S. <em>et al.</em> Dynamic control of plant water use using designed ABA
+   receptor agonists. <em>Science</em> <strong>366</strong>, eaaw8848 (2019). — opabactin; thermal
+   imaging, wheat and tomato drought protection.</li>
+<li>Cao M.-J. <em>et al.</em> An ABA-mimicking ligand that reduces water loss and
+   promotes drought resistance in plants. <em>Cell Research</em> <strong>23</strong>, 1043–1054
+   (2013).</li>
+</ol>
+<hr>
+<p><em>Written before any compound was purchased. If this document is edited after
+results exist, the edit should be visible in the repository's git history, which
+is the point of keeping it here.</em></p>
+</body>
+</html>

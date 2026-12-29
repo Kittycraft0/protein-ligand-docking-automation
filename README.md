@@ -26,6 +26,7 @@ publication-ready figures and reports.
 | **Main technical report** | [`reports/ABA_analogue_screening_report.md`](reports/ABA_analogue_screening_report.md) · [PDF](reports/ABA_analogue_screening_report.pdf) · [HTML](reports/ABA_analogue_screening_report.html) |
 | **Interactive candidate dashboard** | [`reports/trial4/dashboard.html`](reports/trial4/dashboard.html) — every compound with its structure, per-receptor docking profile, anchor class, hERG margin, price and MD result |
 | **Order sheet** | [`reports/trial4/purchase_list.md`](reports/trial4/purchase_list.md) — the gate-passing compounds a vendor will actually sell, with catalogue IDs, quotes and the controls to order alongside |
+| **Experimental validation protocol** | [`reports/validation_protocol.md`](reports/validation_protocol.md) — pre-registered predictions for the eight purchasable compounds, the assay cascade that tests them, the controls that separate receptor agonism from artefact, costed at ≈ $7,100 and five months |
 | **Submission package** | [`reports/submission/`](reports/submission/) — conference and undergraduate abstracts, poster layout, preprint cover letter, venue notes |
 | Auto-generated triage summary | [`reports/trial4/triage_summary.md`](reports/trial4/triage_summary.md) |
 | Full results, 539 compounds × all axes | [`reports/trial4/candidates_full.csv`](reports/trial4/candidates_full.csv) |

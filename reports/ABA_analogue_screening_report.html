@@ -1466,8 +1466,50 @@ an ester prodrug. Two implications:</p>
    foliar trial.</li>
 </ol>
 <h3 id="44-agronomic-framing">4.4 Agronomic framing</h3>
-<p>The usable endpoint is not "a better hormone". It is a cheap, stable molecule that
-triggers the plant's own drought program on demand. Against that target:</p>
+<p><strong>An ABA agonist does not make a plant grow better.</strong> Under favourable conditions
+it does the opposite: ABA signalling closes stomata, which shuts off CO₂ uptake
+along with water loss, arrests germination, and slows shoot growth. A plant given
+an agonist in well-watered soil has been told, chemically, that a drought is
+coming, and it will be smaller for it. The benefit is strictly conditional:</p>
+<table>
+<thead>
+<tr>
+<th>condition</th>
+<th>expected effect of an agonist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>well-watered</td>
+<td>reduced stomatal conductance, slower growth, <strong>yield penalty</strong></td>
+</tr>
+<tr>
+<td>drought imposed after treatment</td>
+<td>slower soil-water depletion, delayed wilting, <strong>higher survival</strong></td>
+</tr>
+<tr>
+<td>drought, treated at onset</td>
+<td>leaf temperature up, water potential maintained longer</td>
+</tr>
+<tr>
+<td>re-watering after drought</td>
+<td>faster recovery from a plant that did not cavitate</td>
+</tr>
+</tbody>
+</table>
+<p>This has a direct methodological consequence. <em>Germination inhibition</em>, the
+classical PYR/PYL agonist bioassay recommended in §6.2, measures receptor
+engagement — it is not a measure of agronomic benefit, and a compound that scores
+well in it is one that would suppress germination in a crop. The field use for an
+ABA mimic is a foliar spray on an established crop before or at the onset of water
+deficit, the use case Vaidya <em>et al.</em> demonstrated for opabactin in wheat and
+tomato [7]. Any claim arising from this work should be phrased as <strong>drought
+survival</strong>, never as growth. A drought-survival experiment that omits a
+well-watered arm omits the cost side of the ledger and overclaims by
+construction.</p>
+<p>With that framing fixed, the usable endpoint is not "a better hormone". It is a
+cheap, stable molecule that triggers the plant's own drought program on demand.
+Against that target:</p>
 <ul>
 <li><strong>Cost.</strong> ABA sells in the hundreds to low thousands of dollars per gram. Several
   candidates here are already at $438–$1,150/g as research quantities, before any
@@ -1678,10 +1720,30 @@ quinabactin if obtainable, plus a DMSO vehicle control. Then:</p>
 <li><strong>PP2C (HAB1) inhibition assay</strong> with recombinant PYR1 — the direct biochemical
    readout of the mechanism this whole screen is built around, and the only way to
    confirm that activity is receptor-mediated rather than general stress.</li>
-<li>Only then: whole-plant drought-survival trials.</li>
+<li>
+<p>Only then: whole-plant drought-survival trials.</p>
+</li>
+<li>
+<p><strong>Receptor-dependence control, run alongside (2), not after it.</strong> Repeat the
+   germination dose–response in the <em>pyr1 pyl1 pyl2 pyl4</em> quadruple mutant
+   [2]. A compound that still inhibits germination in a receptor-null background
+   is acting somewhere else, and every downstream number from it means something
+   other than what it appears to mean. This control costs one extra set of plates
+   and it is the difference between a result and an artefact.</p>
+</li>
 </ol>
-<p>A compound that passes (1), (2) and (4) is a genuine lead and is publishable on its
-own.</p>
+<p>A compound that passes (1), (2), (4) and (6) is a genuine lead and is publishable
+on its own.</p>
+<p><strong>The full protocol, with pre-registered predictions, is a separate document.</strong>
+<a href="validation_protocol.md"><code>reports/validation_protocol.md</code></a> names the eight
+compounds in advance, states what each is predicted to do, gives the condition
+that would falsify the filter this report argues for, lists the controls that
+distinguish receptor agonism from direct phosphatase inhibition, and costs the
+whole cascade at <strong>≈ $7,100 and five months</strong>. It also identifies the cheapest
+informative first move: ask the vendors for <strong>100 mg rather than 1 g</strong> — gram-scale
+pricing was used throughout the triage because it is the only tier quoted
+consistently across vendors and therefore the only fair comparator, but no assay
+here needs a gram.</p>
 <h3 id="63-chemistry">6.3 Chemistry</h3>
 <ul>
 <li>Re-make any validated carboxylate hit as its methyl ester prodrug before foliar
@@ -1756,6 +1818,26 @@ own.</p>
 <tr>
 <td>Figures</td>
 <td><code>reports/trial4/figures/</code></td>
+</tr>
+<tr>
+<td>MD-vs-triage statistical test</td>
+<td><code>analysis/md_vs_triage.py</code></td>
+</tr>
+<tr>
+<td>Receptor re-dock driver and comparison</td>
+<td><code>analysis/redock_receptor.py</code>, <code>analysis/compare_redock.py</code></td>
+</tr>
+<tr>
+<td>Order sheet generator</td>
+<td><code>analysis/make_purchase_list.py</code></td>
+</tr>
+<tr>
+<td><strong>Pre-registered validation protocol</strong></td>
+<td><code>reports/validation_protocol.md</code></td>
+</tr>
+<tr>
+<td>Submission package</td>
+<td><code>reports/submission/</code></td>
 </tr>
 <tr>
 <td>Protocols (receptor prep, boxes, ligand prep, docking)</td>
