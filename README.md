@@ -19,6 +19,30 @@ publication-ready figures and reports.
 
 ---
 
+## Read the results
+
+| | |
+|---|---|
+| **Main technical report** | [`reports/ABA_analogue_screening_report.md`](reports/ABA_analogue_screening_report.md) · [PDF](reports/ABA_analogue_screening_report.pdf) · [HTML](reports/ABA_analogue_screening_report.html) |
+| **Interactive candidate dashboard** | [`reports/trial4/dashboard.html`](reports/trial4/dashboard.html) — every compound with its structure, per-receptor docking profile, anchor class, hERG margin, price and MD result |
+| Auto-generated triage summary | [`reports/trial4/triage_summary.md`](reports/trial4/triage_summary.md) |
+| Full results, 539 compounds × all axes | [`reports/trial4/candidates_full.csv`](reports/trial4/candidates_full.csv) |
+| Gate-passing ranked list (114 compounds) | [`reports/trial4/candidates_ranked.csv`](reports/trial4/candidates_ranked.csv) |
+| Twelve-episode video guide scripts | [`docs/video_guide/`](docs/video_guide/) |
+
+**The one-paragraph result.** 539 compounds were docked against thirteen PYR/PYL
+structures covering five paralogues (~179,000 docking runs across the whole
+campaign). Docking score cannot rank them: the entire hit-list spans 1.4 kcal/mol,
+below AutoDock Vina's own ~2 kcal/mol error. 62% of the shortlist carries no acidic
+or anion-mimetic group and therefore has no known route to closing the receptor's
+gate, whatever its score. After mechanism, safety, selectivity and cost gates, 114
+compounds survive; they are small (mean MW 280), polar (cLogP 2.05) and drug-like
+(QED 0.87), and ten can be bought at gram scale. No compound is predicted to be
+*more* potent than ABA — but ABA's problem is stability and cost, not potency, and
+none of the leading candidates carries ABA's UV-labile conjugated diene.
+
+---
+
 ## Why this is not just "dock and sort by score"
 
 AutoDock Vina's scoring function has a reported RMSE of roughly 2 kcal/mol.
@@ -46,9 +70,11 @@ together with gate (`SGLPA`) and latch (`HRL`) loop closure, is what recruits
 the PP2C phosphatase and produces the ABA response.
 
 A molecule without such a group can dock beautifully and still have no route
-to receptor activation. In the most recent sweep **only 52 of 539 hits carry
-one**. Compounds that fail this test are kept in the output table and flagged,
-never silently deleted — the flag is the finding.
+to receptor activation. In the most recent sweep **only 165 of 539 hits carry
+one** (153 true anions, 12 sulfonamide anion-mimics); 333 carry nothing usable
+and 38 carry a group too weak to count. Compounds that fail this test are kept
+in the output table and flagged, never silently deleted — the flag is the
+finding.
 
 ---
 
@@ -67,7 +93,10 @@ never silently deleted — the flag is the finding.
 │   ├── MD7_analyze.py           #   stability, mechanism and energetics analysis
 │   └── environment.yml          #   the conda environment for all of the above
 ├── analysis/
-│   └── aba_triage.py            # consensus triage -> ranked candidate table + report
+│   ├── aba_triage.py            # consensus triage -> ranked candidate table + report
+│   ├── make_candidate_figures.py#   publication figures (structure grids, funnel, property space)
+│   ├── build_dashboard.py       #   the interactive candidate dashboard
+│   └── md_to_pdf.py             #   Markdown report -> typeset PDF (Chrome, no LaTeX needed)
 ├── PROTOCOLS/                   # terse working notes, chronological
 ├── Standard Operating Procedure (SOP) protocols3/   # the current written SOP
 ├── reports/                     # generated reports, tables and figures

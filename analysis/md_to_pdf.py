@@ -156,7 +156,53 @@ img { max-width: 100%; height: auto; break-inside: avoid-page; }
 
 /* Keep each top-level section from starting with a widowed heading. */
 h2 { string-set: section content(); }
+
+/* On screen the same document reads as a web page: a measured column on a
+   neutral ground, slightly larger type, and dark mode. Print is unaffected. */
+@media screen {
+  html { background: #f4f4f3; }
+  body {
+    max-width: 46em;
+    margin: 0 auto;
+    padding: 3.5rem 1.6rem 6rem;
+    background: #ffffff;
+    font-size: 11.6pt;
+    box-shadow: 0 0 0 1px #e8e8e6;
+  }
+  table { font-size: 9.9pt; }
+  pre { font-size: 10pt; }
+  img { display: block; margin: 1.2em auto; }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  html { background: #0f0f0f; }
+  body { background: #191919; color: #efefef; box-shadow: 0 0 0 1px #2a2a2a; }
+  h1, h2, h3, h4 { color: #f5f5f5; }
+  h1 + h3, .byline { color: #b4b4b4; }
+  .byline strong { color: #efefef; }
+  h2 { border-bottom-color: #343434; }
+  code, kbd, samp { background: #262626; }
+  pre { background: #1f1f1f; border-color: #2f2f2f; }
+  thead { background: #232323; }
+  th { color: #efefef; border-bottom-color: #3a3a3a; }
+  td { border-bottom-color: #2a2a2a; }
+  tbody tr:nth-child(even) { background: #1e1e1e; }
+  hr { border-top-color: #303030; }
+  blockquote { border-left-color: #3a3a3a; color: #bdbdbd; }
+  a { color: #6ea8f0; }
+  img { background: #fff; border-radius: 6px; padding: 6px; }
+}
 """
+
+SEARCH_META = (
+    "A technical report on a structure-based virtual screen for abscisic-acid "
+    "receptor agonists: roughly 179,000 AutoDock Vina runs across thirteen PYR/PYL "
+    "crystal structures, a five-axis consensus triage, an hERG counter-screen, and "
+    "GPU molecular dynamics of the survivors. Readers scroll a long typeset "
+    "scientific paper with tables of candidate compounds, chemical-structure "
+    "figures and a stated list of limitations. Also known as a drought-tolerance "
+    "agrochemical screening report or an ABA analogue discovery write-up."
+)
 
 
 def embed_images(html: str, base: Path) -> str:
@@ -208,8 +254,11 @@ def main() -> int:
     title = next((l.lstrip("# ").strip() for l in text.splitlines() if l.startswith("# ")), src.stem)
 
     html = (
-        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
-        f"<title>{title}</title>\n<style>{CSS}</style>\n</head>\n<body>\n"
+        '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{title}</title>\n"
+        f'<meta name="claude:search" content="{SEARCH_META}">\n'
+        f"<style>{CSS}</style>\n</head>\n<body>\n"
         f"{body}\n</body>\n</html>\n"
     )
 

@@ -402,6 +402,13 @@ def collect(tier, args):
         spec_path = SYS_DIR / tag / "spec.json"
         if not spec_path.exists():
             continue
+        # A run still in flight has a half-written DCD whose header MDTraj cannot
+        # read. The per-run summary is written last, so its absence marks the
+        # trajectory as incomplete: skip it quietly rather than report a failure.
+        done_marker = traj_path.parent / ("run_meta.json" if tier == "B" else "summary.json")
+        if not done_marker.exists():
+            print(f"  {tag} ... still running, skipped")
+            continue
         spec = json.loads(spec_path.read_text())
         docked = ROOT / spec["complex_pdb"]
         top_path = (traj_path.parent / "solvated.pdb") if tier == "B" else docked
