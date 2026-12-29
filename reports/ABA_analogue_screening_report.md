@@ -176,7 +176,40 @@ produced from the uncleaned files and were treated as **provisional** throughout
 `PYL5_4JDL2` **is** the primary panel's PYL5 representative, so that one had to be
 resolved rather than set aside; `PYL3_4DSC2-1` is a confirmation structure. Both
 have since been re-docked against cleaned coordinates and they did not behave the
-same way — §3.5 gives the comparison and says which column still stands.
+same way — §3.5 gives the comparison and says which column still stands. A third
+structure, `PYL3_4DS82`, also carries 36 `UNK` atoms, which the project had not
+previously flagged; **none of them is inside its search box**, so that column
+needs no re-dock.
+
+**Two receptors were also unusable for molecular dynamics, for reasons that
+never touched a docking score.** AutoDock Vina reads atom types and
+coordinates and never looks at a residue name; a molecular-mechanics force
+field is assigned per residue by name, so a defect invisible to one is fatal to
+the other. Both appeared as the same unhelpful error — *No template found for
+residue 214 (ALA). The set of heavy atoms matches ILE, but the residue is
+missing 6 H atoms* — which names neither the real residue nor the real problem.
+
+- In `PYL3_4DS82`, chain E is not one chain. It is several real chains
+  collapsed under a single letter, each numbering its residues from 1, so a
+  reader merges segment 1's residue 8 (a histidine) with segment 2's residue 8
+  (a valine) into one record carrying both side chains. PDBFixer then *repaired*
+  the chimera, adding 72 heavy atoms to residues that were missing none. Atom
+  order still carries the structure — every residue begins at its backbone
+  nitrogen, and a chain break is a C–N distance far beyond a peptide bond — so
+  re-segmenting on those two rules recovers 11 chains and 467 residues. The
+  heavy-atom sets then determine the names: **39 renamed, 0 unresolved.** Every
+  side chain in the file matches a canonical amino acid exactly, which is what
+  makes this a decode rather than a guess, and PDBFixer now adds no atoms at
+  all.
+- In `PYL5_4JDL2`, chain J is a single valine with no peptide bond at either
+  end, 15 Å from the ligand. ff14SB has no template for a free amino acid, and
+  one such residue makes the entire system unparameterisable. It is dropped and
+  recorded in the preparation audit rather than silently, because a fragment
+  inside a binding site would be a different matter.
+
+Both repairs live in `md_common.prepare_receptor` (`md/residue_names.py`) and
+run only when a file is actually broken; the three healthy receptors keep their
+deposited numbering, verified by the repair renaming nothing in each.
 
 ### 2.2 Ligand libraries and docking
 
