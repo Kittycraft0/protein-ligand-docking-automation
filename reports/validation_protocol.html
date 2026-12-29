@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Experimental validation protocol</title>
-<meta name="claude:search" content="A technical report on a structure-based virtual screen for abscisic-acid receptor agonists: roughly 179,000 AutoDock Vina runs across thirteen PYR/PYL crystal structures, a five-axis consensus triage, an hERG counter-screen, and GPU molecular dynamics of the survivors. Readers scroll a long typeset scientific paper with tables of candidate compounds, chemical-structure figures and a stated list of limitations. Also known as a drought-tolerance agrochemical screening report or an ABA analogue discovery write-up.">
+<meta name="claude:search" content="A technical report on a structure-based virtual screen for abscisic-acid receptor agonists: roughly 179,000 AutoDock Vina runs across thirteen PYR/PYL crystal structures, a five-axis consensus triage, an off-target counter-screen, and GPU molecular dynamics of the survivors. Readers scroll a long typeset scientific paper with tables of candidate compounds, chemical-structure figures and a stated list of limitations. Also known as a drought-tolerance agrochemical screening report or an ABA analogue discovery write-up.">
 <style>
 @page { size: A4; margin: 20mm 18mm 18mm 18mm; }
 @page :first { margin-top: 26mm; }
@@ -523,8 +523,69 @@ that the cascade has an endpoint.</p>
 prediction to a drought-survival result. Costs assume departmental access to NMR,
 LC-MS, HPLC, a plate reader, a growth chamber and a thermal camera, and no
 personnel cost. They are estimates and have not been quoted.</p>
+<blockquote>
+<p><strong>Correction — none of these eight is cheaper than ABA, and the budget is not
+$7,100.</strong> This document previously costed a cascade without stating the one
+price that decides whether the project's premise holds. (+)-ABA itself is
+catalogued at <strong>$230–$260/g</strong> (Chemspace CSCS00121572522, 100 mg/$23;
+CSSB00016990808, 250 mg/$63.80; CSSB00016999292, 100 mg/$26). The eight
+candidates above run <strong>$438–$1,150/g</strong> — ABA undercuts every one of them by
+1.7× to 5×. Of all 485 shortlisted molecules only two undercut ABA, and both
+fail the pharmacophore gate and dock <em>worse</em> than ABA. So the "cheaper than
+ABA" half of the project's goal is <strong>not met by this set</strong>, and no experiment
+below tests it. What these compounds can still be tested for is the other half:
+<strong>stability</strong>. Read the cascade as a stability-and-mechanism test, not as a
+route to a cheaper agonist.</p>
+</blockquote>
+<h3 id="a-first-pass-that-fits-800">A first pass that fits ~$800</h3>
+<p>The working budget is about <strong>$800</strong>, not $7,100 and not the $1,000 below. That
+buys one real experiment, and the right one is photostability — the only axis on
+which a candidate could actually beat ABA, since ABA's own weakness is that its
+acyclic conjugated diene photoisomerises.</p>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th style="text-align: right;">estimate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100 mg ZINC000237653229 (best dynamical evidence: occupancy 0.99, MM-GBSA −45.5)</td>
+<td style="text-align: right;">~$300</td>
+</tr>
+<tr>
+<td>100 mg (+)-ABA as the comparator (catalogue 100 mg/$23–26)</td>
+<td style="text-align: right;">~$25</td>
+</tr>
+<tr>
+<td>Stage 0 — identity and purity, departmental NMR/LC-MS</td>
+<td style="text-align: right;">~$0</td>
+</tr>
+<tr>
+<td>Stage 1 — UV photostability vs ABA, side by side</td>
+<td style="text-align: right;">~$200</td>
+</tr>
+<tr>
+<td>Stage 3 — germination, Col-0 + quadruple mutant</td>
+<td style="text-align: right;">~$300</td>
+</tr>
+<tr>
+<td><strong>total</strong></td>
+<td style="text-align: right;"><strong>≈ $825</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Two caveats, stated rather than buried. <strong>Sub-gram pricing is not linear</strong>: 100 mg
+of a $1,150/g compound is typically quoted well below $1,150 but well above $115,
+and the $300 above is an unquoted estimate — get a real quote before committing.
+And <strong>this tests one compound</strong>, so it cannot establish the rank-order prediction
+P2; it can only confirm or kill the single best candidate. If it survives Stage 1
+against ABA, that is the result worth having, and it is the cheapest honest
+version of this project.</p>
 <h3 id="a-cheaper-first-move">A cheaper first move</h3>
-<p>If $7,100 is not available, the highest-information $1,000 is:</p>
+<p>If somewhat more than $800 can be found — about $1,000 — the highest-information
+version adds a second assay to the pass above:</p>
 <ol>
 <li>Buy <strong>ZINC000237653229</strong> ($1,150/g — or ask for 100 mg, which is far cheaper
    and is more than enough for every assay here).</li>

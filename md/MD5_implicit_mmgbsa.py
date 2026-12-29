@@ -405,7 +405,14 @@ def main():
             print(f"\n--limit {args.limit} reached.")
             break
 
-    if results:
+    if results and args.benchmark:
+        # A benchmark is a 50 ps throwaway. It must never reach the aggregate
+        # table, where its dG would be indistinguishable from a 2 ns result to
+        # anything that does not check `production_ns`.
+        print("\nBENCHMARK: results NOT written to tierA_results.csv "
+              "(50 ps is not a production trajectory). Delete the run directory "
+              f"{OUT_DIR / results[0]['tag']} if you do not want it on disk.")
+    elif results:
         agg = OUT_DIR / "tierA_results.csv"
         keys = ["tag", "ligand", "receptor", "dG_MMGBSA_mean_kcal", "dG_MMGBSA_sd_kcal",
                 "dG_MMGBSA_sem_kcal", "ligand_rmsd_mean_A", "ligand_rmsd_max_A",

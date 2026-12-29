@@ -1490,6 +1490,7 @@ against itself. Each exits non-zero on failure, so they can be run as a gate.
 | References exist and are described correctly | `analysis/verify_citations.py` | a reference whose title was conflated out of two different papers (ref. 15) |
 | Structural stability liabilities | `analysis/stability_motifs.py` | four of eight MD leaders carry an oxidative or metabolic liability (§4.4.3) |
 | Precision of the promise score | `analysis/score_reproducibility.py` | 43 duplicated molecules; a 5.8-point replicate spread against a 4.2-point top ten (§3.9) |
+| Consistency of the MD systems | `analysis/verify_md_systems.py` | 228 systems, 6 receptors, 0 stale complexes, 0 unassignable residues — after this check found the stale merge that broke PYL3 and PYL5 |
 
 Current state: `check_consistency.py` 0 failed / 0 warnings / 3 passed;
 `verify_citations.py` 23 machine-verified, 1 verified by reading the article, 0
@@ -1502,17 +1503,31 @@ for a finished one:
 
 1. **No cardiac-safety screen exists.** A real hERG sweep against PDB 5VA1/5VA2
    has not been run (§3.4). The ligands are prepared; it is one receptor.
-2. **PYL3 and PYL5 still fail molecular dynamics.** The receptor-repair work in
-   §2.1 fixed their *preparation* — PYL3 4DS8 re-segments to 11 chains and 467
-   residues with 0 unresolved and 0 heavy atoms added, PYL5 4JDL drops its
-   orphan valine — and the prepared PDBs contain no residue-name/atom-set
-   mismatch. They nonetheless fail ff14SB templating at system-build time
-   ("No template found for residue 214 (ALA)"), on **every** ligand: 12 of 12
-   attempts failed, while PYL1 and PYL2 succeeded 13 of 13 in the same run. The
-   paralogue extension therefore covers PYL1 and PYL2 only. The cause is
-   downstream of preparation and is not yet identified; an earlier single
-   successful PYL3 run used a differently-prepared receptor file, so the
-   difference between those two paths is the place to look.
+2. ~~**PYL3 and PYL5 still fail molecular dynamics.**~~ **Found and fixed — it
+   was a stale build artifact, not chemistry.** The failure reported here ("No
+   template found for residue 214 (ALA). The set of heavy atoms matches ILE", on
+   **every** ligand: 12 of 12, while PYL1 and PYL2 succeeded 13 of 13) was
+   diagnosed by comparing each merged `complex.pdb` against the prepared receptor
+   it claims to be built from. The receptor-repair work in §2.1 improved
+   `prepare_receptor`'s chain resegmentation *after* `MD4_prepare_systems.py` had
+   already merged receptor and ligand into `systems/*/complex.pdb`. Re-preparing
+   the receptors fixed `prepared_receptors/`, but nothing rebuilt the complexes,
+   so MD5 kept loading an eight-hour-old merge in which two residues had been
+   collapsed into one record carrying both side chains — residue index 214 was an
+   ALA wearing a leucine side chain, 215 a VAL carrying threonine's hydroxyl, 216
+   an ALA carrying histidine's imidazole. The giveaway was arithmetic, not
+   chemistry: the three receptors that worked matched their prepared receptor
+   atom-for-atom (PYR1 5799/5799, PYL1 5557/5557, PYL2 2863/2863) while the two
+   that failed did not (PYL3 4DS8 7426 vs 7397 and 7 chains vs 11; PYL5 4JDL 6669
+   vs 6650). Rebuilding with `MD4_prepare_systems.py --force` cleared it: all
+   **228 systems across all six receptors now template cleanly**, PYL3 4DSC2-1
+   included, which had the same staleness. The "residue 214" in the error is an
+   OpenMM *topology index*, not a PDB residue number — looking for residue 214 in
+   the PDB is what stalled the first diagnosis. A regression guard,
+   `analysis/verify_md_systems.py`, now fails if any complex disagrees with its
+   receptor; it was injection-tested by restoring the bad atom count. Tier A MD
+   on PYL3 and PYL5 is running at the time of writing; **no paralogue MM-GBSA
+   numbers from it are reported in this document.**
 3. **`breadth_primary` is still a threshold count** rather than a continuous
    margin, which is the proximate cause of the score's poor reproducibility
    (§3.9). Changing it changes the score's definition.

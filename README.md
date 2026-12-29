@@ -125,7 +125,8 @@ finding.
 │   ├── verify_receptors.py      #   is each receptor the protein its filename claims?
 │   ├── verify_citations.py      #   does every reference exist, as described? (Crossref + RCSB)
 │   ├── stability_motifs.py      #   structural stability liabilities across the set
-│   └── score_reproducibility.py #   how precise is the promise score, really?
+│   ├── score_reproducibility.py #   how precise is the promise score, really?
+│   └── verify_md_systems.py     #   is every MD complex built from the receptor it claims?
 ├── PROTOCOLS/                   # terse working notes, chronological
 ├── Standard Operating Procedure (SOP) protocols3/   # the current written SOP
 ├── reports/                     # generated reports, tables and figures
