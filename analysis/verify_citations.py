@@ -90,7 +90,10 @@ def extract_fields(ref: str) -> dict:
     m = re.search(r"doi:([^\s]+)", ref, re.I)
     if m:
         doi = m.group(1).rstrip(".")
-    pdb = re.search(r"\bPDB\s+([0-9][A-Za-z0-9]{3})\b", ref)
+    # "PDB 7CNO", "PDB entry 7CNO", "Protein Data Bank entry 7CNO".  Markup is
+    # already stripped, but the word "entry" may sit between.
+    pdb = re.search(
+        r"\b(?:PDB|Protein Data Bank)\s+(?:entry\s+)?([0-9][A-Za-z0-9]{3})\b", ref)
     volume = None
     m = re.search(r"\b(\d{1,4})\s*,\s*(?:e?\d|[A-Za-z]*\d)", ref)
     if m:

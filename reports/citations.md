@@ -11,7 +11,7 @@ are checked against the RCSB API instead. A reference this script cannot
 reach at all is marked `read by hand` only where someone has read the
 article itself, with the note saying what was read -- never as a PASS.
 
-**22 machine-verified, 1 verified by reading the article, 1 failing, 0 unchecked, 24 total.**
+**23 machine-verified, 1 verified by reading the article, 0 failing, 0 unchecked, 24 total.**
 
 | # | status | as printed in the report | what Crossref holds |
 |---:|---|---|---|
@@ -35,7 +35,7 @@ article itself, with the note saying what was read -- never as a PASS.
 | 18 | **PASS** | Bickerton G. R. et al. Quantifying the chemical beauty of drugs. Nat. Chem. 4, 90–98 (2012). | Bickerton et al., *Quantifying the chemical beauty of drugs*, Nature Chemistry 4 (2012), doi:10.1038/nchem.1243 |
 | 19 | **PASS** | Irwin J. J. et al. ZINC20 — a free ultralarge-scale chemical database for ligand discovery. J. Chem. Inf. Model. 60, 6065–6073 (2020). |  et al., *ZINC20A Free Ultralarge-Scale Chemical Database for Ligand Discovery*,  None (2020), doi:10.1021/acs.jcim.0c00675.s001 |
 | 20 | **PASS** | Eastman P. et al. OpenMM 7: rapid development of high performance algorithms for molecular dynamics. PLoS Comput. Biol. 13, e1005659 (2017). | Eastman et al., *OpenMM 7: Rapid development of high performance algorithms for molecular dynamics*, PLOS Computational Biology 13 (2017), doi:10.1371/journal.pcbi.1005659 |
-| 21 | **NOT FOUND** | Protein Data Bank entry 7CNO, “Phomopsin A in complex with tubulin” (X-ray diffraction, released 2021-08-04). Cited here as the source of the anti-target receptor file, which ea... | no Crossref record matched this title (best similarity 0.52) |
+| 21 | **PASS** | Protein Data Bank entry 7CNO, “Phomopsin A in complex with tubulin” (X-ray diffraction, released 2021-08-04). Cited here as the source of the anti-target receptor file, which ea... | RCSB 7CNO: "Phomopsin A in complex with tubulin" (X-RAY DIFFRACTION, released 2021-08-04) |
 | 22 | **PASS** | Wang L.-R., Tang J.-Z.-H., Zhu S.-T., Wu N., Nie Z.-K. & Shi T.-Q. Enhancing abscisic acid production in Botrytis cinerea through metabolic engineering based on a constitutive p... | Wang et al., *Enhancing abscisic acid production in Botrytis cinerea through metabolic engineering based on a constitutive promoter library*, Synthetic and Systems Biotechnology 10 (2025), doi:10.1016/j.synbio.2024.12.004 |
 | 23 | read by hand | Aloisio L., Lebano I., Servo E. & Spera D. Abscisic acid production: biotechnology process development and scale-up. Chem. Eng. Trans. 49, 133–138 (2016). doi:10.3303/CET1649023 | verified by reading the publisher's PDF at aidic.it/cet/16/49/023.pdf: title, four authors, journal, volume 49, pages 133-138 and this DOI are all printed on the article; CET registers DOIs outside Crossref |
 | 24 | **PASS** | Hopkins C. W., Le Grand S., Walker R. C. & Roitberg A. E. Long-time-step molecular dynamics through hydrogen mass repartitioning. J. Chem. Theory Comput. 11, 1864–1874 (2015). d... | Hopkins et al., *Long-Time-Step Molecular Dynamics through Hydrogen Mass Repartitioning*, Journal of Chemical Theory and Computation 11 (2015), doi:10.1021/ct5010406 |
