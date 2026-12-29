@@ -50,7 +50,7 @@ alternative if the methodological framing is made the primary one.
 > rescoring.
 >
 > Our principal finding is methodological and, we think, of broader use than the
-> compound list it produced. In this receptor the entire 539-compound hit list
+> compound list it produced. In this receptor the entire 485-compound hit list
 > spans 1.4 kcal/mol of docking score — less than the scoring function's own
 > reported error — and score correlates with molecular weight. Ranking on score
 > is therefore ranking noise. More consequentially, 62% of the hits carry no
@@ -63,7 +63,8 @@ alternative if the methodological framing is made the primary one.
 > pharmacophore compatibility is weighted as heavily as potency. The 114
 > survivors converge, without being constrained to, on abscisic acid's own
 >
-> property space, and are uniformly selective against hERG. Forty-seven
+> property space, and uniformly prefer the plant receptor to the off-target
+> control. Forty-seven
 > molecular-dynamics trajectories then test the triage rather than merely
 > illustrating it. Computing lysine-contact occupancy over formally anionic
 > ligand atoms — not over any oxygen or nitrogen, which inflates it to 99% for

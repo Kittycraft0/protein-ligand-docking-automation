@@ -24,33 +24,52 @@ publication-ready figures and reports.
 | | |
 |---|---|
 | **Main technical report** | [`reports/ABA_analogue_screening_report.md`](reports/ABA_analogue_screening_report.md) · [PDF](reports/ABA_analogue_screening_report.pdf) · [HTML](reports/ABA_analogue_screening_report.html) |
-| **Interactive candidate dashboard** | [`reports/trial4/dashboard.html`](reports/trial4/dashboard.html) — every compound with its structure, per-receptor docking profile, anchor class, hERG margin, price and MD result |
+| **Interactive candidate dashboard** | [`reports/trial4/dashboard.html`](reports/trial4/dashboard.html) — every compound with its structure, per-receptor docking profile, anchor class, off-target margin, price and MD result |
 | **Order sheet** | [`reports/trial4/purchase_list.md`](reports/trial4/purchase_list.md) — the gate-passing compounds a vendor will actually sell, with catalogue IDs, quotes and the controls to order alongside |
 | **Experimental validation protocol** | [`reports/validation_protocol.md`](reports/validation_protocol.md) — pre-registered predictions for the eight purchasable compounds, the assay cascade that tests them, the controls that separate receptor agonism from artefact, costed at ≈ $7,100 and five months |
 | **Submission package** | [`reports/submission/`](reports/submission/) — conference and undergraduate abstracts, poster layout, preprint cover letter, venue notes |
 | Auto-generated triage summary | [`reports/trial4/triage_summary.md`](reports/trial4/triage_summary.md) |
-| Full results, 539 compounds × all axes | [`reports/trial4/candidates_full.csv`](reports/trial4/candidates_full.csv) |
-| Gate-passing ranked list (114 compounds) | [`reports/trial4/candidates_ranked.csv`](reports/trial4/candidates_ranked.csv) |
+| Full results, 485 compounds × all axes | [`reports/trial4/candidates_full.csv`](reports/trial4/candidates_full.csv) |
+| Gate-passing ranked list (100 compounds) | [`reports/trial4/candidates_ranked.csv`](reports/trial4/candidates_ranked.csv) |
 | Thirteen-episode video guide scripts | [`docs/video_guide/`](docs/video_guide/) |
 
-**The one-paragraph result.** 539 compounds were docked against thirteen PYR/PYL
+**The one-paragraph result.** 485 compounds were docked against thirteen PYR/PYL
 structures covering five paralogues (~179,000 docking runs across the whole
 campaign). Docking score cannot rank them: the entire hit-list spans 1.4 kcal/mol,
-below AutoDock Vina's own ~2 kcal/mol error. 62% of the shortlist carries no acidic
+below AutoDock Vina's own ~2 kcal/mol error. 65% of the shortlist carries no acidic
 or anion-mimetic group and therefore has no known route to closing the receptor's
-gate, whatever its score. After mechanism, safety, selectivity and cost gates, 114
+gate, whatever its score. After mechanism, safety, selectivity and cost gates, 100
 compounds survive; they are small (mean MW 280), polar (cLogP 2.05) and drug-like
 (QED 0.87), and ten carry a gram-scale quote — eight of them under $5,000/g, about
 $5,086 for one gram of each. No compound is predicted to be
 *more* potent than ABA — but ABA's problem is stability and cost, not potency, and
 none of the leading candidates carries ABA's UV-labile conjugated diene.
 
+> **Three corrections a reader should know about before reading anything else.**
+> Each is documented in the report rather than quietly fixed.
+>
+> 1. **This work contains no cardiac-safety screen.** The anti-target receptor,
+>    named `KCNH2_7CNOB_DOCK.pdbqt` and described throughout as hERG, is
+>    **α-tubulin** — PDB 7CNO is a tubulin complex. Every claim of hERG
+>    selectivity is withdrawn. The sixteen PYR/PYL receptors were checked the
+>    same way and are all genuine. See report §3.4 and
+>    `analysis/verify_receptors.py`.
+> 2. **Nothing here is cheaper than ABA.** ABA costs ~$255/g at catalogue and
+>    the eight purchasable candidates cost $438–$1,150/g, so ABA undercuts all
+>    of them; a modelled fermentation route puts ABA near €20/g. The
+>    "cheaper than ABA" half of the project's goal does not survive. The
+>    stability half does. See §4.4.1–4.4.3.
+> 3. **The promise score cannot resolve its own top ten.** 43 molecules were
+>    scored more than once under different ligand file names; the spread within
+>    a molecule averages 5.8 points, against a top ten spanning 4.2. Headline
+>    counts were 539/114 and are now 485/100. See §3.9.
+
 ---
 
 ## Why this is not just "dock and sort by score"
 
 AutoDock Vina's scoring function has a reported RMSE of roughly 2 kcal/mol.
-Across a filtered 500-compound hit list the total score spread is around
+Across a filtered 485-compound hit list the total score spread is around
 1.4 kcal/mol — **smaller than the error bar**. Ranking a hit list by its best
 Vina score therefore ranks mostly noise and buried surface area.
 
@@ -61,7 +80,7 @@ This pipeline replaces that with five orthogonal axes:
 | **potency** | score advantage over ABA docked in the *same* box with the *same* settings | an internally-controlled difference cancels systematic box and parameter bias |
 | **breadth** | how many PYR/PYL paralogues the compound beats ABA in | a single-structure win is usually one soft pocket, not real affinity |
 | **pharmacophore** | does the molecule carry the chemistry needed to *activate* the receptor | a high score with no activation mechanism is a binder, not an agonist |
-| **selectivity** | receptor score minus mammalian anti-target (hERG/KCNH2) score | separates genuine complementarity from plain lipophilicity |
+| **selectivity** | receptor score minus off-target score (α-tubulin — the file was labelled hERG/KCNH2 but is not; see report §3.4) | separates genuine complementarity from plain lipophilicity |
 | **developability** | leadlikeness, PAINS/Brenk alerts, cheapest **gram-scale** vendor quote | the end use is a gram-scale seed soak, not a 1 mg assay |
 
 ### The mechanism filter
@@ -74,7 +93,7 @@ together with gate (`SGLPA`) and latch (`HRL`) loop closure, is what recruits
 the PP2C phosphatase and produces the ABA response.
 
 A molecule without such a group can dock beautifully and still have no route
-to receptor activation. In the most recent sweep **only 165 of 539 hits carry
+to receptor activation. In the most recent sweep **only 133 of 485 hits carry
 one** (153 true anions, 12 sulfonamide anion-mimics); 333 carry nothing usable
 and 38 carry a group too weak to count. Compounds that fail this test are kept
 in the output table and flagged, never silently deleted — the flag is the
@@ -99,9 +118,14 @@ finding.
 ├── analysis/
 │   ├── aba_triage.py            # consensus triage -> ranked candidate table + report
 │   ├── make_candidate_figures.py#   publication figures (structure grids, funnel, property space)
-│   ├── check_consistency.py      #   do the documents still agree with the data?
 │   ├── build_dashboard.py       #   the interactive candidate dashboard
-│   └── md_to_pdf.py             #   Markdown report -> typeset PDF (Chrome, no LaTeX needed)
+│   ├── md_to_pdf.py             #   Markdown report -> typeset PDF (Chrome, no LaTeX needed)
+│   │                            # -- self-checks, each exits non-zero on failure --
+│   ├── check_consistency.py     #   do the documents still agree with the data?
+│   ├── verify_receptors.py      #   is each receptor the protein its filename claims?
+│   ├── verify_citations.py      #   does every reference exist, as described? (Crossref + RCSB)
+│   ├── stability_motifs.py      #   structural stability liabilities across the set
+│   └── score_reproducibility.py #   how precise is the promise score, really?
 ├── PROTOCOLS/                   # terse working notes, chronological
 ├── Standard Operating Procedure (SOP) protocols3/   # the current written SOP
 ├── reports/                     # generated reports, tables and figures

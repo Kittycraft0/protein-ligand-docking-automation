@@ -33,7 +33,7 @@ The most important result was not the one I expected. The standard ranking is by
 predicted binding strength, and here it was meaningless: every top compound fell
 inside the method's margin of error. Worse, 62% lacked the chemical group the
 receptor needs to switch on, so they could never have worked. Filtering on that
-requirement left 114 candidates, eight purchasable today at about $5,000 for a
+requirement left 100 candidates, eight purchasable today at about $5,000 for a
 gram of each.
 
 Forty-seven simulations tested the filter itself. Of 33 compounds it predicted
@@ -51,7 +51,7 @@ Crops wilt in drought because they run out of a hormone that tells their leaves 
 conserve water. That hormone is too expensive and too fragile to spray on a field.
 This project searched chemical catalogues by computer for cheap, durable
 substitutes — and discovered along the way that the standard ranking method was
-promoting molecules that could not possibly work. A corrected method produced 114
+promoting molecules that could not possibly work. A corrected method produced 100
 candidates, eight of them purchasable today.
 
 ---

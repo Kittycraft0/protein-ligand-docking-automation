@@ -10,7 +10,7 @@ Draw it on screen:
 
 | sweep | receptors | compounds in | compounds out |
 | --- | --- | --- | --- |
-| 1 | PYR1 (+ hERG anti-target) | 33,508 | 4,349 |
+| 1 | PYR1 (+ off-target control; see ep. 12) | 33,508 | 4,349 |
 | 2 | 2–3 receptors | 4,349 | — |
 | 3 | all 5 primary paralogues | — | 645 |
 | 4 | all 13 structures | 645 | 539 |

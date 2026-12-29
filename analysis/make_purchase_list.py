@@ -31,7 +31,12 @@ def reason(r: pd.Series) -> str:
         bits.append("sulfonamide anchor, as quinabactin")
     sel = r.get("selectivity_margin_kcal")
     if pd.notna(sel):
-        bits.append(f"hERG-selective by {sel:+.2f} kcal/mol")
+        # The anti-target docked in this project is alpha-tubulin (PDB 7CNO
+        # chain B), not hERG: the receptor file was mislabelled.  This margin is
+        # a real off-target number and carries no cardiac-safety meaning, so it
+        # is named for what it actually is.
+        bits.append(f"prefers the receptor over the \u03b1-tubulin anti-target "
+                    f"by {sel:+.2f} kcal/mol")
     qed = r.get("qed")
     if pd.notna(qed):
         bits.append(f"QED {qed:.2f}")

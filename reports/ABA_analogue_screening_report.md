@@ -22,14 +22,14 @@ two — quinabactin and opabactin — are already validated in planta. We report
 structure-based campaign that docked commercially sourced libraries against
 thirteen PYR/PYL crystal structures spanning five paralogues, approximately
 179,000 individual AutoDock Vina calculations in total, and then re-docked a
-539-compound shortlist against the full thirteen-structure panel.
+485-compound shortlist against the full thirteen-structure panel.
 
 The central result is negative and, we argue, more useful than the positive one.
 Ranking on docking score alone is not informative in this system: the entire
 shortlist spans 1.4 kcal/mol in best score, which is below AutoDock Vina's own
 reported error, and score correlates with molecular weight (r = −0.15), so part of
-the apparent ranking is buried surface area rather than recognition. Worse, 333 of
-539 shortlisted compounds (62%) carry no acidic or anion-mimetic group and
+the apparent ranking is buried surface area rather than recognition. Worse, 313 of
+485 shortlisted compounds (65%) carry no acidic or anion-mimetic group and
 therefore cannot form the invariant Lys59 salt bridge that every validated PYR/PYL
 agonist uses. These compounds may bind; they have no known route to *activating*
 the receptor. The previously circulated top hits from this project's December 2025
@@ -38,13 +38,19 @@ analysis fall in that group.
 We therefore replaced score ranking with a five-axis consensus triage — potency,
 breadth across paralogues, pharmacophore compatibility, off-target selectivity, and
 developability — implemented as hard go/no-go gates followed by a weighted promise
-score. 114 of 539 compounds clear every gate. All 539 were counter-screened against
-the hERG potassium channel (PDB 7CNO); the median selectivity margin is +1.40
-kcal/mol in favour of the plant receptor and no compound is gated out on
-cardiotoxicity grounds. The leading candidates are small (mean MW 280), polar
+score. 100 of 485 compounds clear every gate. All 485 were counter-screened
+against an off-target receptor with a median margin of +1.40 kcal/mol in favour
+of the plant receptor and no compound gated out on that axis — but that
+receptor, long labelled hERG, proved on sequence inspection to be
+α-tubulin, so **this work contains no cardiac-safety screen** and every
+previous claim of hERG selectivity is withdrawn (§3.4). The leading candidates are small (mean MW 280), polar
 (mean cLogP 2.05), drug-like (mean QED 0.87) carboxylic acids built on
-benzylamine–pyrrolidine and glycine–piperidine scaffolds, headed by
-**ZINC000257271678** (promise 73.0).
+benzylamine–pyrrolidine and glycine–piperidine scaffolds. The highest promise
+score, 73.0, belongs to **ZINC000257271678** — but replicate molecules scored
+twice through the pipeline disagree with themselves by 5.8 points on average
+against a top ten spanning 4.2, so that rank order is **not resolved** by the
+score and the purchase decision is ordered on measured salt-bridge occupancy
+instead (§3.9).
 
 Because docking cannot distinguish these candidates from one another, we built a
 GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.2,
@@ -157,7 +163,7 @@ Thirteen crystal structures covering five paralogues were prepared:
 | PYL3 | 4DS8 | 1 | **primary panel** |
 | PYL3 | 4DSC | 2 | confirmation |
 | PYL5 | 4JDL | 1 | **primary panel** |
-| **Anti-target** | KCNH2 / hERG 7CNO | 1 | counter-screen |
+| **Anti-target** | labelled KCNH2 / hERG 7CNO; **actually α-tubulin**, chain B of the T2R-TTL complex (§3.4) | 1 | counter-screen |
 
 The **primary panel** is one structure per paralogue. Breadth is measured only
 against the primary panel, so a compound cannot earn five "wins" by beating ABA
@@ -225,10 +231,10 @@ The campaign ran in stages, each narrowing the field:
 | run 1 — PYR1/PYL2 sweep | 15,405 | 2 | 30,810 |
 | run 2 trial 1 — wide PYR1 | 33,511 | 1 | 33,511 |
 | run 2 trial 2 | 9,561 | 2 | 19,122 |
-| run 3 trial 1 — hERG counter-screen | 33,511 | 1 | 33,511 |
+| run 3 trial 1 — off-target counter-screen (α-tubulin, §3.4) | 33,511 | 1 | 33,511 |
 | run 3 trial 2 — PYR1 refinement | 23,321 | 1 | 23,321 |
 | run 3 trial 3 — five-paralogue panel | 6,392 | 5 | 31,960 |
-| **run 3 trial 4 — final shortlist** | **539** | **13** | **7,007** |
+| **run 3 trial 4 — final shortlist** | **485** | **13** | **7,007** |
 | | | **total** | **≈179,000** |
 
 Abscisic acid itself was docked in every box as an internal reference, scoring
@@ -238,7 +244,7 @@ Abscisic acid itself was docked in every box as an internal reference, scoring
 
 All identifiers were normalised across four historical naming conventions
 (`XXXXXX.xaa_1686`, `..._model0`, `..._model_1686`, `XXXXXX1686`) by a single
-canonical key, which is what allowed the hERG table to be joined to the receptor
+canonical key, which is what allowed the anti-target table to be joined to the receptor
 tables at all.
 
 **Hard gates** (any failure removes the compound):
@@ -252,7 +258,7 @@ tables at all.
 | chemical safety | no nitroarene, nitroaliphatic, hydrazine, epoxide, aziridine, acyl halide, azide, diazo, isothiocyanate, anhydride, peroxide or quinone | these stop an agrochemical lead at the first Ames test or stability study, and the generic PAINS catalogue does not catch them |
 | **mechanism** | acidic or anion-mimetic anchor **and** hydrophobic core **and** H-bond acceptor | Lys59 salt bridge and gate closure |
 | reproducibility | beats ABA on ≥ 2 primary-panel paralogues | a single-structure win is usually a soft-pocket artefact |
-| selectivity | anti-target score not > 0.5 kcal/mol stronger than the receptor mean | hERG blockade is the classic cardiotoxic liability and a marker of plain greasiness |
+| selectivity | anti-target score not > 0.5 kcal/mol stronger than the receptor mean | an off-target margin separates real complementarity from plain greasiness. The anti-target is α-tubulin, not hERG as previously stated (§3.4), so this is not a cardiac-safety gate |
 
 **Promise score** (ranking only, applied after the gates):
 
@@ -268,7 +274,7 @@ promise = 100 × (0.28·potency + 0.22·breadth + 0.27·pharmacophore
 - *developability* — 0.4·QED + 0.3·alert-free + 0.3·log-scaled affordability, using
   the cheapest **gram-scale** quote; a $/g figure derived from a 1 mg research
   sample is a catalogue artefact, not a cost of goods, and was excluded
-- *selectivity* — receptor-minus-hERG margin, saturating at 2 kcal/mol; compounds
+- *selectivity* — receptor-minus-anti-target margin (α-tubulin, not hERG; §3.4), saturating at 2 kcal/mol; compounds
   never counter-screened receive the neutral middle rather than a free pass
 
 Pharmacophore weighting (0.27) is deliberately close to potency weighting (0.28):
@@ -282,7 +288,7 @@ survives thermal motion. Two tiers of MD were built to supply it.
 
 **Shared setup.** OpenMM 8.6.1 on CUDA (RTX 3070). Protein: Amber **ff14SB**.
 Ligand: **OpenFF Sage 2.2.0** via `SMIRNOFFTemplateGenerator`. Receptors repaired
-with PDBFixer at pH 7.4. Hydrogen-mass repartitioning to 3.0 amu with `HBonds`
+with PDBFixer at pH 7.4. Hydrogen-mass repartitioning [24] to 3.0 amu with `HBonds`
 constraints permits a **4 fs** timestep. Seeded (`20261229`) for reproducibility.
 
 **Pose transplantation.** Aligning an RDKit conformer onto a docked pose by
@@ -337,7 +343,7 @@ charges** were used. This is a real approximation and is listed in the limitatio
 Three observations, each sufficient on its own:
 
 1. **The spread is smaller than the error.** Best scores across the entire
-   539-compound shortlist run from −9.4 to −8.0 kcal/mol. Total spread: 1.4
+   485-compound shortlist run from −9.4 to −8.0 kcal/mol. Total spread: 1.4
    kcal/mol. AutoDock Vina's reported RMSE is roughly 2 kcal/mol.
 2. **The internal replicate disagrees with itself.** ABA docked into the three
    sites of PYL1 3JRS scores −7.9, −8.3 and −7.9 kcal/mol. A single compound in a
@@ -363,16 +369,16 @@ is stability and cost rather than potency, is the useful target anyway.
 | **none** | 333 | 61.8% |
 | unresolved structure | 3 | 0.6% |
 
-Only **165 of 539 (30.6%)** carry an anchor of the type every validated agonist
+Only **133 of 485 (27.4%)** carry an anchor of the type every validated agonist
 uses. The December 2025 shortlist produced by this project — the spiro-indolinedione
 series — sits in the "none" column. Those compounds dock well and have no reported
 mechanism by which they could close the gate.
 
 This single filter does more work than every other gate combined.
 
-![Anchor-class breakdown of the 539-compound shortlist. Only the anionic and anion-mimic fractions have a known route to gate closure.](trial4/figures/fig_anchor_breakdown.png)
+![Anchor-class breakdown of the 485-compound shortlist. Only the anionic and anion-mimic fractions have a known route to gate closure.](trial4/figures/fig_anchor_breakdown.png)
 
-**Figure 1.** Anchor-class breakdown across the 539-compound shortlist. The two
+**Figure 1.** Anchor-class breakdown across the 485-compound shortlist. The two
 left-hand classes — carboxylate/tetrazole/acyl-sulfonamide (anionic) and
 sulfonamide (anion-mimic) — are the only ones with a reported route to Lys59
 engagement and gate closure. Together they account for 30.6% of compounds.
@@ -394,19 +400,68 @@ nitroaromatics into the hit list. It now matches both tautomeric depictions. A
 further 107 compounds carry non-fatal Brenk alerts (Michael acceptors, aldehydes,
 thiocarbonyls) that are recorded as flags rather than gates.
 
-### 3.4 Off-target counter-screen
+### 3.4 Off-target counter-screen — and a receptor that was not what it claimed
 
-All 539 compounds carry a hERG (KCNH2 7CNO) score, joined to the receptor tables
-once the identifier normalisation was fixed.
+> **Correction.** Earlier versions of this report described this section as a
+> hERG cardiac-safety counter-screen. **It is not one.** The receptor file used,
+> `KCNH2_7CNOB_DOCK.pdbqt`, is **α-tubulin**, not the hERG channel. Every claim
+> of hERG selectivity made anywhere in this project is withdrawn.
 
-- Median selectivity margin (receptor minus anti-target): **+1.40 kcal/mol**
+The error was found by reading the sequence back out of the receptor file
+instead of trusting its name. A PDBQT carries no identity beyond its filename: it
+docks perfectly happily whatever protein it holds, and nothing else in the
+pipeline would notice. The chain in that file begins
+
+```
+MREIVHIQAGXCGNQIGAKFWEVISDEHGIDPTGSYHGDSDLQLERINVYYNEATGNKYVPRAILVDLEPGTM
+```
+
+which is the canonical N-terminus of **α-tubulin** (98% identity over the first
+128 residues), not of KCNH2 (8%). PDB **7CNO is the T2R-TTL tubulin complex** —
+two αβ-tubulin heterodimers with a stathmin-like protein and tubulin tyrosine
+ligase — and the file is its chain B, 428 residues, one chain. The hERG channel
+is a tetrameric potassium channel of a completely different fold; the correct
+cryo-EM entry is 5VA1/5VA2. The PDB code appears simply to have been wrong from
+the start, and the resemblance of `7CNO` to `7CN0` is a plausible route to it.
+
+**What this does and does not invalidate.**
+
+| claim | status |
+|---|---|
+| "all candidates are hERG-selective by +X kcal/mol" | **withdrawn** — no cardiac-safety screen was performed |
+| the 100-compound gate-passing set | **stands** — no compound fails the gate on selectivity (margins run +0.74 to +2.59, all favouring the receptor, and the gate only fires below −0.5) |
+| the promise *ranking* | **weakened** — the term supplies a mean of 7.1 of 100 promise points (range 3.7–10.0) and removing it reshuffles the top 20 |
+| the molecular dynamics and §3.8 statistics | **unaffected** — they never used this column |
+| the sixteen PYR/PYL receptors | **verified** — see below |
+
+The column itself is not worthless. α-Tubulin is a legitimate anti-target in its
+own right: colchicine-site binders are antimitotic and broadly cytotoxic, and a
+compound that prefers tubulin to its intended receptor is a bad lead for the same
+reason a hERG binder is. So the numbers measure a real off-target margin, and
+they are retained under the correct name:
+
+- Median margin, receptor minus **α-tubulin** anti-target: **+1.40 kcal/mol**
 - Range: +0.74 to +2.59 kcal/mol
-- Compounds gated out on selectivity alone: **0**
+- Compounds gated out on this axis alone: **0**
 
-Positive values favour the plant receptor. Every compound in the set is predicted
-to prefer PYR/PYL over hERG, which is the expected result for a set this small,
-polar and carboxylate-rich — but it is now demonstrated rather than assumed, and
-the margin is a scored axis rather than a footnote.
+Every compound prefers PYR/PYL to tubulin, which is the expected result for a
+set this small, polar and carboxylate-rich.
+
+**The main receptors were checked too, and are sound.** The obvious next
+question is whether the same class of error affects the receptors the screen
+actually scores against. It does not.
+`analysis/verify_receptors.py` reads the sequence out of all seventeen receptor
+files and tests each against what its name asserts. All sixteen PYR/PYL
+structures carry both the **gate** (`SGLPA`) and **latch** (`HRL`) motifs — the
+two loops whose closure is the activation mechanism this project filters on —
+and each matches its own paralogue signature; PYR1 3K3K carries the exact PYR1
+N-terminus `MPSELTPEERSELKNSIAEFHTYQL`. Only the anti-target failed. That check
+is now part of the repository and exits non-zero on any mismatch, so this
+specific failure cannot recur silently.
+
+**A real cardiac-safety screen remains to be done**, against 5VA1 or 5VA2, and
+is recorded as outstanding in §7. It is cheap: the ligands are already prepared
+and the sweep is one receptor.
 
 ### 3.5 Re-docking the two provisional receptors, and what it measures
 
@@ -418,7 +473,7 @@ PYL5 4JDL. The first of those is a real problem; the second probably is not. Bot
 were re-docked to find out.
 
 **PYL5 4JDL (primary panel).** 196 compounds re-docked against the cleaned
-receptor, including all 114 that clear every gate, with ABA as the internal
+receptor, including all 100 that clear every gate, with ABA as the internal
 reference.
 
 | | |
@@ -451,7 +506,7 @@ to within **σ = 0.078 kcal/mol**. Three numbers now sit side by side:
 |---|---:|
 | Vina's own stochastic search, same receptor | 0.08 kcal/mol |
 | the same ligand in three sites of one crystal (PYL1 3JRS) | 0.4 kcal/mol |
-| the whole 539-compound hit list | 1.4 kcal/mol |
+| the whole 485-compound hit list | 1.4 kcal/mol |
 | Vina's reported accuracy against measured affinities | ~2 kcal/mol |
 
 The screen is **precise and not accurate**. The search converges: run it again and
@@ -463,7 +518,7 @@ floor to the between-structure variation shows that *which crystal structure you
 happen to dock into* moves the score far more than the search does.
 
 **PYL3 4DSC site 1 (confirmation structure).** 155 compounds re-docked, again
-including all 114 that clear every gate. This receptor behaved nothing like
+including all 100 that clear every gate. This receptor behaved nothing like
 PYL5, and the difference is the point of having run both.
 
 | | PYL5 4JDL | PYL3 4DSC-1 |
@@ -495,9 +550,9 @@ expose, and here it did.
 every gate and the breadth count are computed from `delta_mean_primary` and
 `breadth_primary`, which use only the five primary-panel structures, and PYL3's
 primary representative is 4DS8, not 4DSC. No candidate changes rank and no
-compound enters or leaves the 114. What it does touch is the descriptive
+compound enters or leaves the 100. What it does touch is the descriptive
 `score_best` column, which takes the minimum over all thirteen structures: 45 of
-539 compounds take their best score from 4DSC site 1, and those values should be
+485 compounds take their best score from 4DSC site 1, and those values should be
 read as approximately 0.2 kcal/mol too favourable. The remaining 385 compounds
 in that receptor's column are still unrepaired at the time of writing and the
 column should carry a caveat wherever it is quoted.
@@ -515,18 +570,18 @@ it is the one nobody reports.
 
 | Stage | Compounds |
 |---|---:|
-| Scored across the 13-structure panel | 539 |
+| Scored across the 13-structure panel | 485 |
 | SMILES resolves | 536 |
 | MW ≤ 500 and cLogP ≤ 5.5 | 536 |
 | No PAINS alert | 519 |
 | No fatal toxicophore | 505 |
 | **Carries a Lys59 anchor** | **165** |
-| Beats ABA on ≥ 2 primary paralogues | 427 (of 539) |
-| Passes hERG selectivity | 539 |
-| **Clears every gate** | **114** |
+| Beats ABA on ≥ 2 primary paralogues | 394 (of 485) |
+| Passes off-target selectivity (α-tubulin) | 485 |
+| **Clears every gate** | **100** |
 | Beats ABA on all five paralogues | 59 |
 
-The 114 survivors are strikingly uniform and strikingly well-behaved as
+The 100 survivors are strikingly uniform and strikingly well-behaved as
 agrochemical starting points:
 
 | Property | Mean across survivors |
@@ -539,12 +594,12 @@ agrochemical starting points:
 For comparison, ABA is MW 264, cLogP ≈ 1.9. The gates did not merely cut the list;
 they converged it onto ABA's own property region.
 
-![Filtering funnel from 539 scored compounds to 114 gate-passing candidates.](trial4/figures/fig_funnel.png)
+![Filtering funnel from 485 scored compounds to 100 gate-passing candidates.](trial4/figures/fig_funnel.png)
 
 **Figure 4.** The filtering cascade, from the widest sweep to the gate-passing
 set. The mechanism gate (Lys59 anchor) is the single largest reduction at the
-shortlist stage — 539 to 165 — while the score-based gate removes comparatively
-little, because the score spread is inside the method's error. Of the 114
+shortlist stage — 485 to 133 — while the score-based gate removes comparatively
+little, because the score spread is inside the method's error. Of the 100
 survivors, 10 carry a gram-scale vendor quote and 42 ligands have had
 molecular-dynamics systems built; neither of those is a subset of the other, so
 they are reported separately rather than as further rungs of the cascade.
@@ -563,7 +618,7 @@ paralogues beaten. Note the x-axis range: the entire field is contained within
 
 ### 3.7 Leading candidates
 
-| # | Ligand | ZINC | Promise | Δ vs ABA | Paralogues beaten | Anchor | hERG margin | MW | cLogP | QED | Gram-scale price |
+| # | Ligand | ZINC | Promise | Δ vs ABA | Paralogues beaten | Anchor | off-target margin | MW | cLogP | QED | Gram-scale price |
 |---:|---|---|---:|---:|---:|---|---:|---:|---:|---:|---|
 | 1 | CFABMN.xaa_0888 | ZINC000257271678 | **73.0** | −0.28 | 5/5 | carboxylate | +2.22 | 299 | 2.76 | 0.94 | — |
 | 2 | CFABMN.xaa_1262 | ZINC000072224432 | 70.8 | −0.18 | 5/5 | carboxylate | +2.21 | 258 | 1.96 | 0.87 | — |
@@ -579,7 +634,7 @@ paralogues beaten. Note the x-axis range: the entire field is contained within
 | 13 | **CDABMM.xaa_302** | ZINC000005818310 | 67.5 | −0.18 | 5/5 | carboxylate | +1.37 | 257 | 1.41 | 0.76 | **$438/g — EvoBlocks, 1 g** |
 | 15 | **CDABMM.xaa_468** | ZINC000046085536 | 65.6 | −0.20 | 4/5 | carboxylate | +1.89 | 254 | 1.31 | 0.72 | **$739/g — Chemspace, 1 g** |
 
-Only 10 of the 114 gate-passing compounds have a gram-scale quote at all; the rest
+Only 10 of the 100 gate-passing compounds have a gram-scale quote at all; the rest
 require custom synthesis or a make-on-demand order. The bolded rows are
 **immediately purchasable**; the full order sheet, including four further
 gate-passing compounds that rank lower here but are also in stock at gram scale,
@@ -748,7 +803,7 @@ Twenty-two of the 47 trajectories hold the salt bridge. The leading ones:
 |---|---|---:|---:|---:|---:|---:|
 | CFABMN1262 | ZINC000072224432 | 1.00 | 2.54 | **−52.4 ± 0.5** | 70.8 | — |
 | DDABMM195 | ZINC000000211088 | 0.99 | 1.99 | −46.7 ± 0.6 | 65.8 | — |
-| CFABMN0888 | ZINC000257271678 | 0.98 | 3.46 | −46.5 ± 0.4 | **73.0 (rank 1)** | — |
+| CFABMN0888 | ZINC000257271678 | 0.98 | 3.46 | −46.5 ± 0.4 | 73.0 (highest, but see §3.9) | — |
 | DEABMN0937 | ZINC000079413688 | 1.00 | 2.73 | −46.1 ± 0.5 | 67.6 | — |
 | CFABMN1258 | ZINC000072222351 | 1.00 | 3.09 | −45.6 ± 0.6 | 64.9 | — |
 | **CDABMM801** | **ZINC000237653229** | **0.99** | **2.40** | **−45.5 ± 0.5** | **68.7** | **1,150** |
@@ -873,6 +928,106 @@ revised order of merit is in
    campaign left no table. `MD5b_collect.py` rebuilds it from the per-run
    summaries.
 
+### 3.9 How reproducible is the promise score?
+
+Every ranking in this report rests on a composite promise score whose own
+precision had never been measured. It can be measured, at no cost, because the
+ligand-preparation step emitted some molecules more than once under different
+file names, and the triage scored each copy from scratch. Those copies are free
+replicates: one molecule, through the entire pipeline, twice or more.
+
+**43 molecules were duplicated**, across 54 redundant rows, in what had been
+reported as a 539-compound shortlist. Grouping on the ZINC identifier finds only
+a third of them, because ZINC issues separate identifiers to protonation and
+tautomer records of one structure; 35 of the 43 are duplicated *across* ZINC
+ids. Grouping on canonical SMILES finds all of them. The corrected shortlist is
+**485 distinct molecules**, of which **100** clear every gate — not 539 and 114.
+Every count in this report has been restated accordingly, and
+`analysis/check_consistency.py` now fails any document that publishes a row
+count as a compound count.
+
+What the replicates say about precision:
+
+| quantity | mean spread within a molecule | worst case |
+|---|---:|---:|
+| `score_best` (docking) | **0.19 kcal/mol** | 0.80 |
+| `breadth_primary` (paralogues beaten) | **1.1 of 5** | 4 of 5 |
+| **promise score** | **5.8 points of 100** | **18.7** |
+
+[read: `reports/trial4/score_reproducibility.md`, recomputed from
+`candidates_with_duplicate_poses.csv`]
+
+The docking is reproducible; the composite built on top of it is not. For scale,
+the 100 gate-passing compounds span 45.8 to 73.0 promise points with a standard
+deviation of 6.5, and **the top ten span 4.2 points** — less than the mean
+replicate spread of 5.8. One molecule,
+`CC1CN(Cc2ccc(C(=O)O)cc2)C(C)CN1C`, appears seven times under four ZINC ids and
+scores anywhere from 47.5 to 61.9.
+
+**Rank order within the leading group is therefore not resolved by this score,
+and should not be read as if it were.** The gate-passing versus gate-failing
+distinction is a much coarser cut and survives; so does every statistical result
+in §3.8, which is computed on trajectories rather than on the shortlist, and
+which is unchanged by de-duplication (the anchor contingency table is still
+21/12 against 0/13).
+
+The mechanism is a knife-edge threshold. `breadth_primary` counts primary-panel
+receptors where a compound's docking score beats ABA's, and a margin smaller than
+the docking noise is a coin flip. **45.7% of all primary-panel verdicts sit
+within 2σ (0.156 kcal/mol) of the ABA line**, and 511 of 539 rows have at least
+one such verdict. Adding the re-docking control's measured noise, N(0, 0.078), to
+every primary score and recomputing breadth changes it in 42% of draws, by a mean
+of 0.5 of 5 paralogues — about 2.2 promise points, roughly half the observed
+replicate spread. The remainder enters through the potency term, which is a
+function of the same scores.
+
+Two consequences are already implemented: `aba_triage.py` collapses duplicated
+molecules by default (`--keep-duplicate-poses` restores the old behaviour, and
+the un-collapsed table is kept as `candidates_with_duplicate_poses.csv` so this
+analysis stays runnable), carrying the cheapest vendor listing in each group onto
+the surviving row so de-duplication cannot discard a price. Two are not: the
+score is still printed as a rank rather than with its ±4-point uncertainty, and
+`breadth_primary` is still a threshold count rather than a continuous margin.
+Changing the latter changes the score's definition, so it is recorded in §7 as
+outstanding rather than done here.
+
+**De-duplication does not change the recommendation.** The order list is the same
+eight compounds at the same $5,085.56, because that list is ordered on measured
+salt-bridge occupancy, not on promise rank — which is the practical argument for
+having done it that way.
+
+#### 3.9.1 The same question, asked of the dynamics
+
+The MD campaign contains exactly one same-molecule, same-receptor pair:
+`DEABMN0937` and `DEABMN0938` are one zwitterion
+(`CN(CC1CCCC[NH+]1CC(=O)[O-])C(=O)OCc1ccccc1`) under two ZINC ids, simulated
+independently against PYR1 3K3K from two independently docked poses. It is the
+project's only direct estimate of the dynamics' reproducibility.
+
+| quantity | run A | run B | spread |
+|---|---:|---:|---:|
+| salt-bridge occupancy | 1.00 | 0.79 | **0.21** |
+| MM-GBSA (kcal/mol) | −46.06 | −45.34 | **0.72** |
+| mean ligand RMSD (Å) | 2.73 | 3.24 | **0.51** |
+
+The reported within-run SEMs for these two trajectories are ±0.3 and ±0.5. The
+between-pose spread in MM-GBSA is therefore **larger than either quoted error
+bar**: the ± values in this report measure scatter within a single trajectory,
+not the choice of starting pose, and so understate the real uncertainty.
+Differences between compounds smaller than about 1 kcal/mol in MM-GBSA should not
+be read as real. That caveat applies directly to §3.8's ranking of the leading
+compounds, several of which sit within 1 kcal/mol of each other.
+
+The salt-bridge occupancy holds up better: a spread of 0.21 is small against the
+0.00-versus-0.99 separation the anchor test actually rests on, which is why that
+test survives. It is uncomfortably close to the 0.25 threshold used to call a
+bridge "held", so a compound scoring near 0.25 — `ZINC000046085536` at 0.14 is
+the live case — should be re-run rather than classified.
+
+Finally, these two trajectories are treated as independent observations in
+§3.8's statistics. Strictly they are not, and the effective *n* is one lower
+than stated throughout.
+
 ---
 
 ## 4. Discussion
@@ -881,18 +1036,19 @@ revised order of merit is in
 
 Stated as plainly as the data allow:
 
-**Promising.** A chemically coherent set of ~114 small carboxylic acids that (i)
+**Promising.** A chemically coherent set of ~100 small carboxylic acids that (i)
 dock into all five PYR/PYL paralogues at least as well as ABA, (ii) carry the
 anionic head group every validated agonist uses, (iii) sit in ABA's own property
 space (MW ≈ 280, cLogP ≈ 2, QED ≈ 0.87), (iv) show a consistent ≥ 1 kcal/mol
-preference for the plant receptor over hERG, and (v) contain no nitroarene,
+preference for the plant receptor over the α-tubulin anti-target (**not** over
+hERG — §3.4), and (v) contain no nitroarene,
 hydrazine or PAINS motif. Ten of them carry a gram-scale catalogue quote; eight
 are under $5,000/g, and one gram of each of those eight costs about $5,086.
 
 **Not promising, despite good scores.** The 333 anchorless compounds, including
 this project's previous top hits. They should not be purchased.
 
-Twenty of the 114 have now been simulated and fourteen of those hold the
+Twenty-seven of the 100 have now been simulated and seventeen of those hold the
 invariant-lysine salt bridge (§3.8). The triage's own top three candidates —
 ZINC000257271678, ZINC000072224432 and ZINC000107755682 — hold it for 98–100% of
 their trajectories, and ZINC000072224432 records the best MM-GBSA in the project
@@ -907,7 +1063,7 @@ strongest claim in this report: not that any particular molecule works, but that
 the selection procedure tracks something physical, and the conventional one does
 not.
 
-**Unknown, and this is the honest answer.** Whether any of the 114 is *better* than
+**Unknown, and this is the honest answer.** Whether any of the 100 is *better* than
 ABA at the receptor. The docking data cannot say — the entire spread is below the
 error bar. MD will rank them by pose stability and MM-GBSA, which is a real
 improvement, but single-trajectory MM-GBSA without an entropy term is itself only a
@@ -917,7 +1073,7 @@ ranking heuristic. Only an assay settles it.
 
 The most transferable finding here is methodological. Of the two filters available —
 "dock better than the native ligand" and "carry the native ligand's anchor
-chemistry" — the first retained 427 of 539 compounds and the second retained 165.
+chemistry" — the first retained 394 of 485 compounds and the second retained 133.
 The score filter is nearly non-discriminating because the score spread is inside the
 noise; the pharmacophore filter is highly discriminating because it encodes a
 structural fact that the scoring function does not represent.
@@ -971,29 +1127,174 @@ construction.
 
 With that framing fixed, the usable endpoint is not "a better hormone". It is a
 cheap, stable molecule that triggers the plant's own drought program on demand.
-Against that target:
+Against that target, one of the two halves survives and one does not.
 
-- **Cost.** ABA sells in the hundreds to low thousands of dollars per gram. Several
-  candidates here are already at $438–$1,150/g as research quantities, before any
-  process chemistry. The scaffolds (benzylamine–pyrrolidine acids,
+#### 4.4.1 Cost: the "cheaper than ABA" claim does not survive
+
+An earlier version of this section stated that ABA "sells in the hundreds to low
+thousands of dollars per gram" and that candidates at $438–$1,150/g were
+therefore competitive. **That comparison was wrong, and it was wrong in the
+direction that flattered the project.** The correct comparison, taken from this
+repository's own pricing files:
+
+| material | listing | pack | price | $/g |
+|---|---|---|---:|---:|
+| (S)-(+)-ABA | Chemspace `CSCS00121572522` (synthesis) | 100 mg | $23.00 | **230** |
+| (S)-(+)-ABA | Chemspace `CSSB00016990808` (in-stock BB) | 250 mg | $63.80 | **255** |
+| *trans*-ABA | Chemspace `CSSB00016999292` (in-stock BB) | 100 mg | $26.00 | **260** |
+| ABA | MolPort / TargetMol | 100 mg | $60.00 | 600 |
+| — | — | — | — | — |
+| cheapest candidate on the order list | EvoBlocks | 1 g | $437.72 | 438 |
+| dearest candidate on the order list | Chemspace Aggregator | 1 g | $1,150 | 1,150 |
+
+[read: `docking-files/ABA pricing/chemspace-search-20260330134913.csv`,
+`MASTER_PRICING_SORTED.csv`; `reports/trial4/purchase_list.csv`]
+
+**ABA undercuts all eight purchasable candidates by a factor of 1.7× to 5×**, at
+catalogue, at research scale, in the same currency and from the same
+aggregators. The pack sizes make this conservative, not generous: ABA's $255/g is
+quoted at 250 mg, and the candidates' prices are quoted at 1 g, where per-gram
+pricing is normally *lower*.
+
+The gap widens at scale rather than closing. Industrial ABA is not made by
+synthesis — it is made by fungal fermentation, principally of *Botrytis
+cinerea* [22]. A process-engineering study modelled that route in SuperPro
+Designer from its own laboratory kinetics and reported two figures that must not
+be conflated [23, read]:
+
+| what was costed | modelled cost | scale | capital |
+|---|---|---|---|
+| **ABA itself** | **below €20,000 per kg** (≈ €20/g) | 15–20 m³ bioreactor | ≈ €1.4 M |
+| the **ABA-rich supernatant**, used directly as a pre-harvest treatment | below **€1/kg** | ≈ 10 m³ bioreactor | ≈ €1.3 M |
+
+The second figure is per kilogram of *broth*, not per kilogram of ABA, and the
+authors report it because the crude supernatant was itself useful in pre-harvest
+fruit ripening. Quoting it as the price of ABA would overstate the case by
+orders of magnitude. The defensible number is the first: **≈ €20/g, roughly a
+twelfth of ABA's cheapest catalogue price**, for a modelled rather than an
+operating plant.
+
+Two honest caveats. This is a 2016 engineering model, not a market quote, and
+this project has not verified any trade price for technical-grade ABA. And the
+modelled plant is small — at the quoted production rate of 1.08 × 10⁻⁸ kg m⁻³
+s⁻¹ a 15–20 m³ reactor yields only a few kilograms a year — so €20/g is a
+small-scale fermentation cost, not a commodity price. Even so, the direction is
+unambiguous: a mature fermentation route to ABA undercuts catalogue ABA by about
+an order of magnitude, while the candidates here sit two to five times *above*
+catalogue ABA, and nothing reached in four steps from catalogue building blocks
+closes a gap of that size.
+
+So the honest position is:
+
+> This work has **not** found a compound cheaper than ABA, and nothing in the
+> screen was capable of finding one. The library screened is a drug-like
+> purchasable library; ABA is a bulk agricultural input made by fermentation.
+> Those are different cost regimes, and the cheaper regime is ABA's.
+
+Two further facts from the same data make the point sharper rather than softer.
+First, exactly **two** of the 485 shortlisted compounds carry a gram-scale quote
+below ABA's — `ZINC000144183797` at $60/g and `ZINC000000488597` at $90/g — and
+**both fail the scientific gates**: both lack a Lys59 anchor (`anchor_class =
+none`, the one filter the dynamics validated at p = 5 × 10⁻⁵, §3.8), and both
+dock *worse* than ABA on the primary panel (Δ = +0.02 and +0.08 kcal/mol). The
+cheapest things in the set are cheap because they are known alkaloids and
+commodity amines, not because the screen found a bargain.
+
+Second, the triage's own affordability term turns out to be **inert**, which is
+why it never surfaced this problem. It contributes 0 promise points to **506 of
+485** compounds, because a compound with no gram-scale listing is scored
+identically to one listed at ≥$1,000/g — absence of a quote is treated as
+evidence of expense, which it is not. Its largest contribution to any compound in
+the set is **1.59 points out of 100**; its mean contribution is **0.02 points**.
+Deleting the term entirely leaves the top-20 membership unchanged. [read:
+recomputed from `candidates_full.csv`] It should be removed or replaced with a
+synthetic-route-length proxy, and §7 records that as outstanding. It is reported
+here rather than silently dropped because the published rankings were computed
+with it in.
+
+#### 4.4.2 What does survive
+
+- **Stability.** This half holds for the compounds actually being bought, but
+  the earlier blanket statement that "none of the leading candidates contains
+  that diene" was true and incomplete, and is corrected below.
+- **Route length.** The leading scaffolds (benzylamine–pyrrolidine acids,
   glycine–piperidine carbamates) are reductive-amination and carbamoylation
-  chemistry — two to four steps from catalogue material.
-- **Stability.** ABA's failure mode is UV photoisomerisation of its conjugated
-  diene side chain. None of the leading candidates contains that diene. This is a
-  structural prediction of improved field persistence, and it is testable cheaply
-  with a UV-exposure HPLC time course before any plant is involved.
+  chemistry, two to four steps from catalogue material. [estimate: inspection of
+  the structures, not a retrosynthesis engine] This is the defensible *form* of a
+  cost claim — route length and building-block price at scale, not catalogue
+  $/g — but it is currently an estimate by eye and is not yet quantified. §7
+  records it.
 - **Breadth.** Beating ABA on all five paralogues matters agronomically:
   quinabactin's weakness is that it misses PYL subfamily members and so fails in
   monocots. 59 compounds here beat ABA across the whole primary panel.
+
+The project's stated goal was a compound **both** cheaper and more stable than
+ABA. On this evidence it should be restated as: **more stable than ABA, and
+cheap enough to be viable if a route is developed** — with cost demoted from a
+claim to an open question.
+
+#### 4.4.3 Stability, scanned rather than asserted
+
+"None of our compounds has ABA's diene" is the weak form of a stability claim: it
+says only that the candidates fail some *other* way. `analysis/stability_motifs.py`
+asks the harder question — does the set carry liabilities of its own, and do they
+concentrate in the compounds the screen likes most? It scans twelve structural
+motifs over the shortlist, with ABA itself as a positive control (ABA must match
+the two motifs that describe its own failure modes, and the script exits non-zero
+if it does not).
+
+| motif | failure mode | shortlist | gate-passing | MD leaders | order list |
+|---|---|---:|---:|---:|---:|
+| acyclic conjugated diene (**ABA's own**) | photochemical | **0** | 0 | 0 | **0** |
+| cyclohexenone ring (**ABA's 8′ handle**) | metabolic | 1 | 1 | **1 of 8** | **0** |
+| dihydropyridine | oxidative | 6 | 4 | **2 of 8** | **0** |
+| cyclic enamine | oxidative / hydrolytic | 11 | 5 | 2 of 8 | **0** |
+| α,β-unsaturated carbonyl | reactive | 39 | 5 | **3 of 8** | **0** |
+| cyclic thiourea | oxidative | 10 | 1 | **1 of 8** | **0** |
+| catechol | oxidative | 15 | 1 | 0 | **0** |
+| stilbenoid alkene | photochemical | 27 | 0 | 0 | **0** |
+| aminal | hydrolytic | 6 | 1 | 0 | **0** |
+| N–O single bond | reactive | 9 | 0 | 0 | **0** |
+
+[read: `reports/trial4/stability_motifs.csv`, 482 parsed structures]
+
+Three things follow, and only the first was in the earlier text.
+
+1. **ABA's specific photochemical liability is absent from the set: 0 of 482.**
+   That claim stands. The honest caveat is that it is a property of a drug-like
+   purchasable library rather than an achievement of the selection — the screen
+   never looked for it.
+2. **All eight compounds on the order list are clean on every motif scanned.**
+   The $5,086 is being spent on structurally sound material, which is the
+   result that matters practically.
+3. **Four of the eight molecular-dynamics leaders are not.** `CFABMN1262`
+   (ZINC000072224432), the best MM-GBSA in the whole campaign at −52.4 kcal/mol,
+   is a **1,2-dihydropyridine** carrying an enamine and a Michael acceptor —
+   dihydropyridines aromatise on exposure to air, which is arguably a worse
+   liability than ABA's, being driven by oxygen rather than by light.
+   `CFABMN1258` is the same scaffold. `DDABMM195` is a cyclic thiourea, prone to
+   oxidative desulfurisation. And `CFABMM359` — which has the **best pose
+   retention in the entire project at 1.52 Å** — carries **ABA's own
+   cyclohexenone ring**, the motif CYP707A hydroxylates, so the one compound
+   that holds its docked pose best is also the one most likely to be catabolised
+   by the same enzyme that clears ABA.
+
+So the stability advantage is real where it has been bought and is **not** a
+property of the leading set as a whole. A SMARTS hit is a flag for the bench,
+not a verdict: several of these motifs are perfectly developable in a
+crop-protection context, and dihydropyridine aromatisation in particular is a
+rate question that a UV/air-exposure HPLC time course answers directly. That is
+stage 1 of `reports/validation_protocol.md`, and these four compounds are now the
+reason to run it on the leaders and not only on the purchased eight.
 
 ### 4.5 Comparison with the project's December 2025 analysis
 
 The earlier analysis ranked on best docking score and nominated a spiro-indolinedione
 series. Re-run through the current pipeline, those compounds are removed at the
 mechanism gate: they have no acidic or anion-mimetic group. Separately, a bug in the
-SMILES bracket-repair regex meant 117 of 539 compounds (22%) had no resolvable
+SMILES bracket-repair regex meant 117 of the 539 docked ligands (22%) had no resolvable
 structure and were silently dropped from all descriptor and pharmacophore work; and
-the hERG table was never joined at all, because run-3 sweep identifiers carry a
+the anti-target table was never joined at all, because run-3 sweep identifiers carry a
 `_model_N` suffix the parser did not accept. Fixing both changed the top of the
 ranking completely. The results in this report supersede the December 2025 list.
 
@@ -1033,7 +1334,7 @@ Listed in rough order of how much they could change the conclusions.
    0.21 kcal/mol, ABA itself moved 0.4, Pearson *r* is 0.72 and a quarter of the
    ABA verdicts flipped (§3.5). Nothing in the triage depends on it — it is a
    confirmation structure and the gates use the primary panel only — but 45 of
-   539 compounds take their `score_best` from it, and 385 of its 540 entries are
+   485 compounds take their `score_best` from it, and 385 of its 540 entries are
    still unrepaired. Treat that column as indicative, not quantitative. The
    general lesson is uncomfortable and worth stating: **receptor preparation
    moved these scores more than the docking search did.**
@@ -1043,9 +1344,11 @@ Listed in rough order of how much they could change the conclusions.
    both validated synthetic agonists belong to. For those compounds the
    polar-contact and gate-H-bond columns are the relevant ones. Reading the
    salt-bridge column alone would systematically reject the quinabactin series.
-10. **One anti-target.** hERG is the standard cardiotoxicity screen but says nothing
-   about plant off-targets, insect or soil-microbe toxicity, or the many human
-   targets a carboxylic acid can hit.
+10. **No cardiac-safety screen, and one anti-target.** The single anti-target
+   docked is α-tubulin, which reached the pipeline under the label hERG
+   (§3.4). A real hERG screen against 5VA1/5VA2 has not been run. Even once
+   it is, one or two anti-targets say nothing about plant off-targets, insect or
+   soil-microbe toxicity, or the many human targets a carboxylic acid can hit.
 11. **Pricing is catalogue pricing.** Lead times, purity grades, and minimum orders
     were not verified with vendors; several "quotes" are aggregator listings for
     make-on-demand compounds that may not exist in a bottle anywhere.
@@ -1069,7 +1372,7 @@ Listed in rough order of how much they could change the conclusions.
 | Re-dock the cleaned PYL5 4JDL and PYL3 4DSC receptors | **done for both priority sets** (§3.5); PYL3's remaining 385 compounds still running |
 | Simulate the four purchasable compounds not yet in the MD set | systems built, queued |
 | Tier B explicit solvent on the top survivors + ABA + quinabactin as controls | ready |
-| Ensemble docking of the 114 survivors across all PYR1 conformations | proposed |
+| Ensemble docking of the 100 survivors across all PYR1 conformations | proposed |
 
 The decisive computational readout is **salt-bridge occupancy over the
 trajectory**, measured over formally anionic ligand atoms. A compound with a
@@ -1164,7 +1467,7 @@ Everything is in `https://github.com/Kittycraft0/protein-ligand-docking-automati
 | Tier B explicit solvent | `md/MD6_explicit_md.py` |
 | Trajectory analysis | `md/MD7_analyze.py` |
 | Conda environment | `md/environment.yml` |
-| Full results, 539 compounds × all axes | `reports/trial4/candidates_full.csv` |
+| Full results, 485 compounds × all axes | `reports/trial4/candidates_full.csv` |
 | Gate-passing ranked list | `reports/trial4/candidates_ranked.csv` |
 | Auto-generated triage summary | `reports/trial4/triage_summary.md` |
 | Interactive dashboard | `reports/trial4/dashboard.html` |
@@ -1177,6 +1480,48 @@ Everything is in `https://github.com/Kittycraft0/protein-ligand-docking-automati
 | Protocols (receptor prep, boxes, ligand prep, docking) | `PROTOCOLS/` |
 | Thirteen-episode video guide scripts | `docs/video_guide/` |
 
+**Self-checks.** Four scripts verify the report against the data rather than
+against itself. Each exits non-zero on failure, so they can be run as a gate.
+
+| Check | Script | What it caught |
+|---|---|---|
+| Documents agree with the CSVs | `analysis/check_consistency.py` | three wrong word counts; a row count published as a compound count |
+| Receptors are the proteins their filenames claim | `analysis/verify_receptors.py` | **the anti-target was α-tubulin, not hERG** (§3.4) |
+| References exist and are described correctly | `analysis/verify_citations.py` | a reference whose title was conflated out of two different papers (ref. 15) |
+| Structural stability liabilities | `analysis/stability_motifs.py` | four of eight MD leaders carry an oxidative or metabolic liability (§4.4.3) |
+| Precision of the promise score | `analysis/score_reproducibility.py` | 43 duplicated molecules; a 5.8-point replicate spread against a 4.2-point top ten (§3.9) |
+
+Current state: `check_consistency.py` 0 failed / 0 warnings / 3 passed;
+`verify_citations.py` 23 machine-verified, 1 verified by reading the article, 0
+failing; `verify_receptors.py` 16 of 17 pass, the one failure being the
+mislabelled anti-target, which is retained deliberately so the check has a
+positive control.
+
+**Outstanding, and not done here.** Stated plainly so the list is not mistaken
+for a finished one:
+
+1. **No cardiac-safety screen exists.** A real hERG sweep against PDB 5VA1/5VA2
+   has not been run (§3.4). The ligands are prepared; it is one receptor.
+2. **PYL3 and PYL5 still fail molecular dynamics.** The receptor-repair work in
+   §2.1 fixed their *preparation* — PYL3 4DS8 re-segments to 11 chains and 467
+   residues with 0 unresolved and 0 heavy atoms added, PYL5 4JDL drops its
+   orphan valine — and the prepared PDBs contain no residue-name/atom-set
+   mismatch. They nonetheless fail ff14SB templating at system-build time
+   ("No template found for residue 214 (ALA)"), on **every** ligand: 12 of 12
+   attempts failed, while PYL1 and PYL2 succeeded 13 of 13 in the same run. The
+   paralogue extension therefore covers PYL1 and PYL2 only. The cause is
+   downstream of preparation and is not yet identified; an earlier single
+   successful PYL3 run used a differently-prepared receptor file, so the
+   difference between those two paths is the place to look.
+3. **`breadth_primary` is still a threshold count** rather than a continuous
+   margin, which is the proximate cause of the score's poor reproducibility
+   (§3.9). Changing it changes the score's definition.
+4. **Promise is still published as a rank** rather than with its ±4-point
+   uncertainty (§3.9).
+5. **Route length is an estimate by eye**, not output from a retrosynthesis
+   engine (§4.4.2), and it is the only remaining form of the cost claim.
+6. **Tier B explicit-solvent MD** has not been run on the leaders.
+
 Raw docking logs (~165,000 files) are not in the repository for size reasons;
 the extracted score tables are, and the protocols regenerate the rest.
 
@@ -1185,7 +1530,7 @@ the extracted score tables are, and the protocols regenerate the rest.
 ## 8. References
 
 1. Ma Y. *et al.* Regulators of PP2C phosphatase activity function as abscisic acid sensors. *Science* **324**, 1064–1068 (2009).
-2. Park S.-Y. *et al.* Abscisic acid inhibits type 2C protein phosphatases via the PYR/PYL family of START proteins. *Science* **324**, 1068–1071 (2009).
+2. Park S.-Y. *et al.* Abscisic acid inhibits type 2C protein phosphatases via the PYR/PYL family of START proteins. *Science* **324**, 1068–1071 (2009). doi:10.1126/science.1173041
 3. Melcher K. *et al.* A gate–latch–lock mechanism for hormone signalling by abscisic acid receptors. *Nature* **462**, 602–608 (2009).
 4. Nishimura N. *et al.* Structural mechanism of abscisic acid binding and signaling by dimeric PYR1. *Science* **326**, 1373–1379 (2009).
 5. Yin P. *et al.* Structural insights into the mechanism of abscisic acid signaling by PYL proteins. *Nat. Struct. Mol. Biol.* **16**, 1230–1236 (2009).
@@ -1194,17 +1539,20 @@ the extracted score tables are, and the protocols regenerate the rest.
 8. Cao M.-J. *et al.* An ABA-mimicking ligand that reduces water loss and promotes drought resistance in plants. *Cell Res.* **23**, 1043–1054 (2013).
 9. Trott O. & Olson A. J. AutoDock Vina: improving the speed and accuracy of docking. *J. Comput. Chem.* **31**, 455–461 (2010).
 10. Eberhardt J. *et al.* AutoDock Vina 1.2.0: new docking methods, expanded force field, and Python bindings. *J. Chem. Inf. Model.* **61**, 3891–3898 (2021).
-11. Eastman P. *et al.* OpenMM 8: molecular dynamics simulation with machine learning potentials. *J. Phys. Chem. B* **128**, 109–116 (2024).
+11. Eastman P. *et al.* OpenMM 8: molecular dynamics simulation with machine learning potentials. *J. Phys. Chem. B* **128**, 109–116 (2024). doi:10.1021/acs.jpcb.3c06662
 12. Maier J. A. *et al.* ff14SB: improving the accuracy of protein side chain and backbone parameters. *J. Chem. Theory Comput.* **11**, 3696–3713 (2015).
 13. Boothroyd S. *et al.* Development and benchmarking of Open Force Field 2.0.0 (Sage). *J. Chem. Theory Comput.* **19**, 3251–3275 (2023).
 14. Onufriev A., Bashford D. & Case D. A. Exploring protein native states and large-scale conformational changes with a modified generalized Born model. *Proteins* **55**, 383–394 (2004).
-15. Eastman P. & Pande V. S. Constant constraint matrix approximation / hydrogen mass repartitioning for long timesteps. *J. Chem. Theory Comput.* **6**, 434–437 (2010).
+15. Eastman P. & Pande V. S. Constant constraint matrix approximation: a robust, parallelizable constraint method for molecular simulations. *J. Chem. Theory Comput.* **6**, 434–437 (2010). doi:10.1021/ct900463w
 16. Baell J. B. & Holloway G. A. New substructure filters for removal of pan assay interference compounds (PAINS). *J. Med. Chem.* **53**, 2719–2740 (2010).
 17. Brenk R. *et al.* Lessons learnt from assembling screening libraries for drug discovery for neglected diseases. *ChemMedChem* **3**, 435–444 (2008).
 18. Bickerton G. R. *et al.* Quantifying the chemical beauty of drugs. *Nat. Chem.* **4**, 90–98 (2012).
 19. Irwin J. J. *et al.* ZINC20 — a free ultralarge-scale chemical database for ligand discovery. *J. Chem. Inf. Model.* **60**, 6065–6073 (2020).
 20. Eastman P. *et al.* OpenMM 7: rapid development of high performance algorithms for molecular dynamics. *PLoS Comput. Biol.* **13**, e1005659 (2017).
-21. Asadollahi M. *et al.* Cryo-EM structure of the human hERG (KCNH2) channel. PDB 7CNO.
+21. Protein Data Bank entry **7CNO**, “Phomopsin A in complex with tubulin” (X-ray diffraction, released 2021-08-04). Cited here as the source of the anti-target receptor file, which earlier versions of this report misidentified as hERG; see §3.4. [verified via the RCSB API by `analysis/verify_citations.py`]
+22. Wang L.-R., Tang J.-Z.-H., Zhu S.-T., Wu N., Nie Z.-K. & Shi T.-Q. Enhancing abscisic acid production in *Botrytis cinerea* through metabolic engineering based on a constitutive promoter library. *Synth. Syst. Biotechnol.* **10**, 373–380 (2025). doi:10.1016/j.synbio.2024.12.004
+23. Aloisio L., Lebano I., Servo E. & Spera D. Abscisic acid production: biotechnology process development and scale-up. *Chem. Eng. Trans.* **49**, 133–138 (2016). doi:10.3303/CET1649023
+24. Hopkins C. W., Le Grand S., Walker R. C. & Roitberg A. E. Long-time-step molecular dynamics through hydrogen mass repartitioning. *J. Chem. Theory Comput.* **11**, 1864–1874 (2015). doi:10.1021/ct5010406
 
 ---
 

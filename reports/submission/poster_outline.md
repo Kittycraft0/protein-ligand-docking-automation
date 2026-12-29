@@ -14,7 +14,7 @@ who stops for three minutes should leave with the method.
 ## Title bar (full width, ~5 in)
 
 > ### Docking score cannot rank ABA-receptor agonists
-> #### A mechanism-filtered virtual screen of 539 compounds across five PYR/PYL paralogues
+> #### A mechanism-filtered virtual screen of 485 compounds across five PYR/PYL paralogues
 >
 > Riley Mohr · University of Wisconsin–Platteville
 > `github.com/Kittycraft0/protein-ligand-docking-automation` + QR code
@@ -51,8 +51,8 @@ head group. **Binding is not activation.**
 
 - 13 PYR/PYL crystal structures, 5 paralogues
 - ~179,000 AutoDock Vina calculations
-- 539-compound shortlist re-docked against the full panel
-- hERG counter-screen on all 539
+- 485-compound shortlist re-docked against the full panel
+- off-target counter-screen on all 485 (α-tubulin; the receptor labelled hERG was not hERG)
 - 210 complexes built for GPU molecular dynamics
 
 ---
@@ -100,7 +100,7 @@ alone.*
 | Breadth | paralogues beaten, one structure each | 0.22 |
 | **Pharmacophore** | **can it reach Lys59 at all** | **0.27** |
 | Developability | QED, alerts, gram-scale $/g | 0.13 |
-| Selectivity | receptor minus hERG | 0.10 |
+| Selectivity | receptor minus off-target (α-tubulin) | 0.10 |
 
 Caption: *Pharmacophore is weighted as heavily as potency, because where the
 score spread is inside the method's error, mechanism is at least as informative
@@ -110,7 +110,7 @@ as score.*
 
 Figure: `fig_funnel.png`
 
-> # 539 → 114
+> # 485 → 100
 > ### compounds clear every gate
 
 The survivors converged on ABA's own property space without being told to:
@@ -130,7 +130,7 @@ Figure: `fig_candidate_grid.png`
 
 Three scaffold families: benzylamine–pyrrolidine carboxylic acids,
 glycine–piperidine carbamates, histidine-like bicyclics. All carboxylates or
-sulfonamides; all hERG-selective by ≥0.74 kcal/mol.
+sulfonamides; all prefer the receptor to the α-tubulin anti-target by ≥0.74 kcal/mol.
 
 ### Panel 4.2 — Eight you can buy today
 
@@ -183,7 +183,8 @@ Best purchasable survivor: **ZINC000237653229**, $1,150/g, salt bridge held for
 - 2 ns is long enough to see the salt bridge form, not to see the gate close.
 - Neutral sulfonamides score zero occupancy by construction, so the p-value
   above is an upper bound — the filter is at least this good, possibly better.
-- Only one anti-target (hERG).
+- Only one anti-target, and it is **α-tubulin, not hERG** — the receptor file was
+  mislabelled, so no cardiac-safety screen has been run.
 - Catalogue pricing, not verified with vendors.
 
 ### Panel 4.5 — Next

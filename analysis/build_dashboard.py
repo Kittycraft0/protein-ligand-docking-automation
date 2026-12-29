@@ -7,7 +7,8 @@ Merges, per candidate:
   * the docking score against each receptor structure, as a difference from ABA
   * the consensus-triage axes and the go/no-go verdict
   * vendor pricing, split into "any pack" and "gram scale"
-  * the hERG anti-target margin
+  * the off-target margin (alpha-tubulin, PDB 7CNO chain B -- NOT hERG; the
+ *   receptor file was mislabelled, see analysis/verify_receptors.py)
   * molecular-dynamics results where they exist (MM-GBSA, pose retention,
     Lys59 salt-bridge occupancy)
   * a 2-D depiction, drawn in the browser from SMILES
@@ -339,7 +340,7 @@ footer{color:var(--ink-2);font-size:12px;padding:20px 32px 40px;max-width:1700px
       <option value="promise">Promise score</option>
       <option value="dMean">Score advantage over ABA</option>
       <option value="mdg">MM-GBSA (MD)</option>
-      <option value="sel">hERG selectivity</option>
+      <option value="sel">off-target margin (α-tubulin)</option>
       <option value="priceG">Gram-scale price</option>
       <option value="mw">Molecular weight</option>
     </select>
@@ -385,7 +386,7 @@ function tiles(){
     {v:anch, l:'carry a Lys59 anchor', n:(100*anch/all).toFixed(0)+'% - the rest cannot activate the receptor'},
     {v:gated, l:'clear every go/no-go gate', n:'mechanism, safety, selectivity, breadth'},
     {v:md, l:'have molecular dynamics', n:META.md_note},
-    {v:medSel===null?'--':('+'+medSel.toFixed(2)), l:'median hERG selectivity (kcal/mol)', n:'positive favours the receptor'},
+    {v:medSel===null?'--':('+'+medSel.toFixed(2)), l:'median off-target margin (kcal/mol)', n:'vs α-tubulin; positive favours the receptor'},
   ];
   document.getElementById('tiles').innerHTML = t.map(x=>
     `<div class="tile"><div class="v">${x.v}</div><div class="l">${x.l}</div><div class="n">${x.n}</div></div>`).join('');
@@ -427,7 +428,7 @@ function card(r){
   else if(r.anchor==='weak_mimic') pills.push('<span class="pill warn">weak anchor</span>');
   else pills.push('<span class="pill bad">no Lys59 anchor</span>');
   pills.push(`<span class="pill">${r.nBeat}/${r.nPrimary||5} paralogues beat ABA</span>`);
-  if(r.sel!==null) pills.push(`<span class="pill ${r.sel>0?'ok':'bad'}">hERG ${r.sel>0?'+':''}${r.sel.toFixed(1)}</span>`);
+  if(r.sel!==null) pills.push(`<span class="pill ${r.sel>0?'ok':'bad'}" title="margin against the α-tubulin anti-target (PDB 7CNO chain B), not hERG">off-tgt ${r.sel>0?'+':''}${r.sel.toFixed(1)}</span>`);
   if(r.pains) pills.push(`<span class="pill bad">PAINS</span>`);
   if(r.liab) pills.push(`<span class="pill warn">${r.liab.split(';')[0].replace(/_/g,' ')}</span>`);
   if(m) pills.push(`<span class="pill md">MD ${m.ns} ns</span>`);
@@ -470,7 +471,7 @@ function card(r){
 }
 
 function table(rows){
-  const head = ['ligand','ZINC','promise','vs ABA','n beat','anchor','hERG sel.','MM-GBSA','pose RMSD','MW','cLogP','TPSA','QED','$/g (gram scale)','gate'];
+  const head = ['ligand','ZINC','promise','vs ABA','n beat','anchor','off-target sel.','MM-GBSA','pose RMSD','MW','cLogP','TPSA','QED','$/g (gram scale)','gate'];
   const body = rows.map(r=>{
     const m=bestMD(r);
     return `<tr>
@@ -585,7 +586,13 @@ def main():
     mdan = load_md_analysis(args.md_analysis)
     rows = build_rows(triage, md, mdan, receptors, args.top)
 
+    # Two independent MD sources feed the page: --md (tierA_results.csv, written
+    # per run by the MD driver) and --md-analysis (md_analysis_tierA.csv, the
+    # aggregated table).  Report both counts: a run that passes only one of them
+    # still produces a page full of simulation data, and a single number here
+    # previously read as "no MD" when in fact 31 rows carried it.
     n_md = sum(1 for r in rows if r["md"])
+    n_mdan = sum(1 for r in rows if r["mdan"])
     ns = {m.get("ns") for r in rows for m in r["md"].values() if m.get("ns")}
     md_note = (f"{sorted(ns)[0]:g} ns implicit solvent, MM-GBSA" if ns
                else "not run yet")
@@ -627,8 +634,8 @@ def main():
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html, encoding="utf-8")
-    print(f"wrote {out}  ({len(rows)} ligands, {n_md} with MD, "
-          f"{out.stat().st_size/1024:.0f} kB)")
+    print(f"wrote {out}  ({len(rows)} ligands, {n_md} from --md, "
+          f"{n_mdan} from --md-analysis, {out.stat().st_size/1024:.0f} kB)")
     return 0
 
 

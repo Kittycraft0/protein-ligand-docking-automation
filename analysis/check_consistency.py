@@ -68,15 +68,55 @@ def record(status: str, check: str, detail: str) -> None:
 
 # ---------------------------------------------------------------- the truth ---
 
+def _n_distinct(frame) -> int:
+    """How many distinct compounds a table holds.
+
+    Counts distinct canonical SMILES, plus one for each row whose SMILES will
+    not parse -- such a row cannot be shown to duplicate anything, so counting
+    it separately is the conservative choice and keeps the total honest about
+    what is actually known.
+    """
+    if "smiles" not in frame.columns:
+        return len(frame)
+    try:
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog("rdApp.*")
+    except ImportError:          # pragma: no cover - rdkit is a hard dep elsewhere
+        return len(frame)
+    canon, unparsed = set(), 0
+    for smiles in frame["smiles"]:
+        mol = Chem.MolFromSmiles(str(smiles)) if pd.notna(smiles) else None
+        if mol is None:
+            unparsed += 1
+        else:
+            canon.add(Chem.MolToSmiles(mol))
+    return len(canon) + unparsed
+
+
 def compute_truth() -> dict:
     """Recompute the headline numbers from the data files."""
     truth: dict[str, object] = {}
 
     if TRIAGE.exists():
         d = pd.read_csv(TRIAGE)
-        truth["n_shortlist"] = len(d)
+        # A row is a docked ligand file, not necessarily a compound: the
+        # ligand-prep step emitted some molecules more than once under different
+        # names.  aba_triage.py now collapses those, but the check stays so the
+        # two can never silently diverge again.
+        #
+        # Distinctness is judged on canonical structure, not on the ZINC id:
+        # ZINC issues one id to several protonation and tautomer records, so an
+        # id can legitimately cover two distinct structures, and separate ids
+        # can cover one.
+        truth["n_shortlist_rows"] = len(d)
+        truth["n_shortlist"] = _n_distinct(d)
+        truth["n_shortlist_dup_rows"] = truth["n_shortlist_rows"] - truth["n_shortlist"]
         if "gate_pass" in d:
-            truth["n_gate_pass"] = int(d["gate_pass"].astype(bool).sum())
+            gp = d[d["gate_pass"].astype(bool)]
+            truth["n_gate_pass_rows"] = int(len(gp))
+            truth["n_gate_pass"] = _n_distinct(gp)
+            truth["n_gate_pass_dup_rows"] = (truth["n_gate_pass_rows"]
+                                             - truth["n_gate_pass"])
         if "pharm_anchor_class" in d:
             vc = d["pharm_anchor_class"].fillna("unresolved").value_counts()
             truth["anchor_counts"] = vc.to_dict()
@@ -125,6 +165,13 @@ def check_numeric_claims(truth: dict) -> None:
          "compounds with no anchor", 0),
         (r"(?<!of )(?<!of the )\b(\d+)\s+(?:gate-passing\s+)?compounds?\s+"
          r"(?:are\s+|can be\s+)?purchasab", "n_purchasable", "purchasable count", 0),
+        # Size of the shortlist, however it is phrased.  "A screen of 485
+        # compounds", "485 compounds were docked", "the 485-compound shortlist".
+        (r"(?:screen(?:ed)?|docking|docked)\s+of\s+(\d+)\s+compounds",
+         "n_shortlist", "shortlist size", 0),
+        (r"\b(\d+)\s+compounds?\s+were\s+docked", "n_shortlist", "shortlist size", 0),
+        (r"\b(\d+)-compound\s+(?:shortlist|hit list)", "n_shortlist",
+         "shortlist size", 0),
     ]
     words = {"four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
              "ten": 10, "eleven": 11, "twelve": 12}
@@ -140,6 +187,14 @@ def check_numeric_claims(truth: dict) -> None:
             if key is None or key not in truth:
                 continue
             for m in re.finditer(rx, text, flags=re.I):
+                # A report that corrects itself has to be able to state the old
+                # number.  "in what had been reported as a 539-compound
+                # shortlist" is a correction, not a stale claim.
+                before = text[max(0, m.start() - 90):m.start()]
+                if re.search(r"\b(had been|previously|earlier|formerly|"
+                             r"was reported|used to be|before de-duplication|"
+                             r"pre-de-duplication)\b", before, re.I):
+                    continue
                 claimed = int(m.group(1))
                 actual = int(truth[key])
                 if claimed != actual:
@@ -157,6 +212,30 @@ def check_numeric_claims(truth: dict) -> None:
                 if claimed != int(truth["n_purchasable"]):
                     record(FAIL, "purchasable count (spelled out)",
                            f"{rel}: says {m.group(1)}, data says {truth['n_purchasable']}")
+
+        # Row counts published as compound counts.  The shortlist and the
+        # gate-passing table both contain molecules twice, under two ligand
+        # file names, so len(table) overstates the number of compounds.  A
+        # document is allowed to quote the row count, but only where it says
+        # "rows" or "docked ligands" -- never "compounds".
+        for row_key, uniq_key, label in (
+                ("n_shortlist_rows", "n_shortlist", "shortlist"),
+                ("n_gate_pass_rows", "n_gate_pass", "gate-passing set")):
+            if row_key not in truth or uniq_key not in truth:
+                continue
+            if truth[row_key] == truth[uniq_key]:
+                continue
+            bad = re.compile(
+                r"\b%d\s+(?:unique\s+)?compounds?\b" % truth[row_key], re.I)
+            for m in bad.finditer(text):
+                snippet = text[max(0, m.start() - 50):m.end() + 30]
+                if re.search(r"\brows?\b|docked ligand|ligand files?", snippet, re.I):
+                    continue
+                record(FAIL, f"{label}: row count quoted as compounds",
+                       f"{rel}: says {truth[row_key]} compounds, but that is the "
+                       f"row count; {truth[uniq_key]} distinct compounds "
+                       f"({truth[row_key] - truth[uniq_key]} duplicated rows) "
+                       f"(\u2026{snippet.strip()[:90]}\u2026)")
 
         # trajectory count
         if "n_trajectories" in truth:

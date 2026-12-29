@@ -10,7 +10,7 @@ submitting**; `abstract_undergraduate.md` holds a plain-language variant.
 ## Title (preferred)
 
 **Docking score cannot rank ABA-receptor agonists: a mechanism-filtered virtual
-screen of 539 compounds across five PYR/PYL paralogues**
+screen of 485 compounds across five PYR/PYL paralogues**
 
 ### Alternative titles
 
@@ -33,14 +33,14 @@ ABA's carboxylate to an invariant pocket lysine, triggering gate-latch closure.
 
 **Methods.** We docked commercial ZINC subsets against thirteen PYR/PYL
 structures spanning five paralogues (Vina, ~179,000 calculations), re-docked a
-539-compound shortlist against the full panel with ABA as an internal reference,
-triaged on potency, breadth, pharmacophore, hERG and cost, and simulated
+485-compound shortlist against the full panel with ABA as an internal reference,
+triaged on potency, breadth, pharmacophore, an off-target margin and cost, and simulated
 survivors in OpenMM with MM-GBSA rescoring.
 
 **Results.** Docking score did not rank this set: it spanned 1.4 kcal/mol, below
-the function's ~2 kcal/mol error. 333 of 539 compounds (62%) carried no acidic
+the function's ~2 kcal/mol error. 313 of 485 compounds (65%) carried no acidic
 or anion-mimetic group, hence no route to activation - including the top
-scorers. The mechanism, safety and cost gates left 114 candidates converging on
+scorers. The mechanism, safety and cost gates left 100 candidates converging on
 ABA's property space. Forty-seven trajectories tested the filter: 21 of 33
 compounds predicted to carry an anchor formed the lysine salt bridge; of 13
 predicted not to, none did (one-sided Fisher exact, p = 5.1 x 10^-5). The
@@ -57,10 +57,10 @@ computational and await assay.
 
 ## Short abstract (50 words, for a programme listing)
 
-A virtual screen of 539 compounds against thirteen PYR/PYL structures found
+A virtual screen of 485 compounds against thirteen PYR/PYL structures found
 docking score ranks noise: the hit list spans less than the method's error, and
 62% of hits cannot activate the receptor. Filtering on the conserved lysine
-contact yields 114 candidates; 47 simulations confirm the filter predicts which
+contact yields 100 candidates; 47 simulations confirm the filter predicts which
 engage it.
 
 ---

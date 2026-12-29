@@ -510,11 +510,18 @@ def load_antitarget(paths):
 
     Returns ({ligand_key: {target: score}}, {target: reference_score}).
 
-    The project already docked the whole hit list against hERG (KCNH2, PDB
-    7CNO), which is the single most informative mammalian anti-target: hERG
-    blockade is the classic cause of cardiotoxic attrition and it is a
-    promiscuous, mostly hydrophobic pocket, so a compound that hits it hard is
-    usually just greasy rather than selective.
+    The anti-target sweep in this project was run against a receptor file named
+    ``KCNH2_7CNOB_DOCK`` in the belief that it was the hERG channel.  It is not:
+    sequence read back out of that file is **alpha-tubulin**, chain B of PDB
+    7CNO, which is the T2R-TTL tubulin complex and not a potassium channel at
+    all.  See ``analysis/verify_receptors.py``, which now checks this, and
+    section 3.4 of the report.
+
+    The column is therefore a genuine off-target margin against alpha-tubulin --
+    itself a reasonable anti-target, since colchicine-site binders are
+    antimitotic and broadly cytotoxic -- but it is **not** a cardiac-safety
+    screen, and must not be described as one.  Any claim of hERG selectivity
+    based on it has been withdrawn.
     """
     scores = {}
     refs = {}
@@ -814,8 +821,11 @@ def add_promise_score(df: pd.DataFrame) -> pd.DataFrame:
     afford = afford.fillna(0.0)
     dev = 0.4 * qed + 0.3 * clean + 0.3 * afford
 
-    # 5. Selectivity against the mammalian anti-target panel.  A compound that
-    #    binds hERG as hard as it binds the receptor is not a lead.
+    # 5. Selectivity against the off-target panel.  A compound that binds the
+    #    anti-target as hard as it binds the receptor is not a lead.  Note that
+    #    the anti-target actually docked here is alpha-tubulin, not hERG: see
+    #    load_antitarget().  The term is kept because an off-target margin is
+    #    still informative, but it carries no cardiac-safety meaning.
     sel_raw = out.get("selectivity_margin_kcal", pd.Series(np.nan, index=out.index)).astype(float)
     # 0 kcal/mol margin -> 0.0, >= 2 kcal/mol in favour of the receptor -> 1.0
     sel = (sel_raw / 2.0).clip(0, 1)
@@ -998,7 +1008,7 @@ def write_summary(df, ranked, receptors, ref_scores, outdir: Path, figures):
     a("| chemical safety | no nitroarene, hydrazine, epoxide, acyl halide, azide, isothiocyanate, anhydride, peroxide or quinone | these stop an agrochemical lead at the first Ames test or stability study, and the generic PAINS catalogue does not catch them |")
     a("| mechanism | acidic or anion-mimic anchor + hydrophobic core + H-bond acceptor | Lys59 salt bridge and gate closure |")
     a("| reproducibility | beats ABA on >= 2 paralogues | a single-structure win is usually a soft-pocket artefact |")
-    a("| selectivity | anti-target score not >0.5 kcal/mol stronger than the receptor mean | hERG blockade is the classic cardiotoxic liability and a marker of plain greasiness |")
+    a("| selectivity | anti-target score not >0.5 kcal/mol stronger than the receptor mean | an off-target margin separates genuine complementarity from plain greasiness. NOTE: the anti-target docked was alpha-tubulin (PDB 7CNO chain B), not hERG as previously labelled; this is not a cardiac-safety screen |")
     a("")
     a(f"**{int(df.get('gate_pass', pd.Series(dtype=bool)).fillna(False).sum())} of {len(df)}** ligands clear all gates.\n")
 
@@ -1013,7 +1023,8 @@ def write_summary(df, ranked, receptors, ref_scores, outdir: Path, figures):
       "using the cheapest **gram-scale** quote (a $/g figure derived from a 1 mg research sample "
       "is a catalogue artefact, not a cost of goods)")
     a("- *selectivity*: receptor-minus-anti-target score margin, saturating at 2 kcal/mol; "
-      "compounds never counter-screened get the neutral middle rather than a free pass\n")
+      "compounds never counter-screened get the neutral middle rather than a free pass. "
+      "The anti-target is alpha-tubulin (PDB 7CNO chain B), not hERG\n")
 
     if "selectivity_margin_kcal" in df.columns and df["selectivity_margin_kcal"].notna().any():
         s = df["selectivity_margin_kcal"].dropna()
@@ -1057,6 +1068,113 @@ def write_summary(df, ranked, receptors, ref_scores, outdir: Path, figures):
 # ----------------------------------------------------------------------------
 
 
+def collapse_duplicate_poses(df):
+    """Collapse rows that are the same molecule docked more than once.
+
+    The ligand-preparation step emits some molecules twice, under two different
+    ligand file names (two generated conformers or protomers of one structure).
+    Scored independently, the two copies land at different promise scores -- by
+    as much as ten points -- so without this step a single compound occupies two
+    ranks in the published table and every headline count is inflated.
+
+    Rows are grouped on canonical SMILES where one can be computed, falling back
+    to the ZINC id.  The higher-scoring copy is kept, which is the conservative
+    choice for a shortlist whose purpose is to nominate compounds for purchase,
+    and the discarded copy's ligand name and promise score are retained in
+    ``duplicate_of`` / ``duplicate_promise_spread`` so the collapse is auditable
+    and so the spread remains available as a measure of the score's own
+    precision (see ``analysis/score_reproducibility.py``).
+    """
+    if "zinc_id" not in df.columns:
+        return df
+
+    def _canon(smiles):
+        if not _HAVE_RDKIT or not smiles:
+            return ""
+        mol = Chem.MolFromSmiles(str(smiles))
+        return Chem.MolToSmiles(mol) if mol is not None else ""
+
+    work = df.copy()
+    work["_canon"] = work.get("smiles", pd.Series("", index=work.index)).map(_canon)
+    # Fall back to the ZINC id when the SMILES will not parse, so unparseable
+    # rows are still de-duplicated rather than silently kept twice.
+    work["_key"] = np.where(work["_canon"].astype(bool),
+                            work["_canon"], "zinc:" + work["zinc_id"].astype(str))
+    # An empty ZINC id and an unparseable SMILES together identify nothing;
+    # leave those rows alone rather than merging unrelated compounds.
+    unidentified = (~work["_canon"].astype(bool)) & (work["zinc_id"].astype(str).str.len() == 0)
+    work.loc[unidentified, "_key"] = ["__row%d__" % i for i in range(int(unidentified.sum()))]
+
+    work = work.sort_values("promise_score", ascending=False)
+    grouped = work.groupby("_key", sort=False)
+    sizes = grouped.size()
+    dup_keys = sizes[sizes > 1].index
+
+    if len(dup_keys) == 0:
+        print("      duplicate poses: none found")
+        return df.drop(columns=[c for c in ("_canon", "_key") if c in df.columns])
+
+    # Price columns are facts about availability, not scores, so the group's
+    # best (lowest) listing is carried onto the kept row.  Different ZINC ids
+    # for one molecule -- protonation or tautomer records -- can have different
+    # vendor listings, and in a project whose whole question is cost it would be
+    # wrong to discard the cheapest one as a side effect of de-duplication.
+    price_cols = [c for c in ("price_per_gram_usd", "price_per_gram_gramscale_usd")
+                  if c in work.columns]
+    vendor_for = {"price_per_gram_usd": "vendor",
+                  "price_per_gram_gramscale_usd": "vendor_gramscale"}
+
+    spread = {}
+    dropped_names = {}
+    price_moves = 0
+    best_price = {c: {} for c in price_cols}
+    best_vendor = {c: {} for c in price_cols}
+    for key in dup_keys:
+        grp = grouped.get_group(key)
+        keep = grp.index[0]
+        spread[keep] = float(grp["promise_score"].max() - grp["promise_score"].min())
+        others = grp.iloc[1:]
+        name_col = "ligand" if "ligand" in grp.columns else "zinc_id"
+        dropped_names[keep] = ";".join(str(v) for v in others[name_col])
+        for col in price_cols:
+            vals = pd.to_numeric(grp[col], errors="coerce").dropna()
+            if vals.empty:
+                continue
+            lo = float(vals.min())
+            kept_val = pd.to_numeric(pd.Series([grp.at[keep, col]]),
+                                     errors="coerce").iloc[0]
+            if pd.isna(kept_val) or lo < float(kept_val):
+                best_price[col][keep] = lo
+                vcol = vendor_for.get(col)
+                if vcol and vcol in grp.columns:
+                    best_vendor[col][keep] = grp.loc[vals.idxmin(), vcol]
+                price_moves += 1
+
+    out = work.drop_duplicates("_key", keep="first").copy()
+    out["duplicate_of"] = out.index.map(lambda i: dropped_names.get(i, ""))
+    out["duplicate_promise_spread"] = out.index.map(lambda i: spread.get(i, np.nan))
+    for col in price_cols:
+        if best_price[col]:
+            out[col] = [best_price[col].get(i, v) for i, v in zip(out.index, out[col])]
+            vcol = vendor_for.get(col)
+            if vcol and vcol in out.columns and best_vendor[col]:
+                out[vcol] = [best_vendor[col].get(i, v)
+                             for i, v in zip(out.index, out[vcol])]
+    if price_moves:
+        print(f"      duplicate poses: carried a cheaper vendor listing onto "
+              f"{price_moves} kept row(s) from a collapsed twin")
+    out = out.drop(columns=["_canon", "_key"])
+
+    n_before, n_after = len(df), len(out)
+    worst = max(spread.values()) if spread else 0.0
+    print(f"      duplicate poses: collapsed {n_before - n_after} row(s) across "
+          f"{len(dup_keys)} molecule(s); {n_before} rows -> {n_after} compounds")
+    print(f"      promise spread within a duplicated molecule: "
+          f"mean {np.mean(list(spread.values())):.2f}, max {worst:.2f} points "
+          f"(pass --keep-duplicate-poses to disable)")
+    return out.sort_values("promise_score", ascending=False)
+
+
 def main():
     if not _HAVE_RDKIT:
         print("ERROR: RDKit is required.  pip install rdkit")
@@ -1071,7 +1189,14 @@ def main():
     ap.add_argument("--reference", default="ligand_ABA", help="comparison-ligand basename")
     ap.add_argument("--antitarget", nargs="*", default=[],
                     help="score CSV(s) or a scores/ directory for off-target receptors "
-                         "(e.g. the hERG/KCNH2 sweep)")
+                         "(note: the file named KCNH2_7CNOB in this project is "
+                         "alpha-tubulin, not hERG -- see load_antitarget)")
+    ap.add_argument("--keep-duplicate-poses", action="store_true",
+                    help="do NOT collapse rows that are the same molecule docked "
+                         "twice under different ligand file names. The default is "
+                         "to collapse them, keeping the higher-scoring copy, "
+                         "because otherwise one compound occupies two ranks and "
+                         "every headline count is inflated.")
     args = ap.parse_args()
 
     res = Path(args.results)
@@ -1112,9 +1237,18 @@ def main():
     df, receptors = build_frame(scores, ref, pricing, smiles_map, zinc_map, engine, args.reference,
                                 anti_scores=anti_scores, anti_refs=anti_refs)
     df = add_promise_score(df)
-    df = apply_gates(df)
 
+    if not args.keep_duplicate_poses:
+        # Collapse first, choosing the copy to keep on the pre-merge score, then
+        # re-score: the merge can carry a cheaper vendor listing onto the kept
+        # row, and the affordability term has to see it.
+        df = df.sort_values("promise_score", ascending=False)
+        df = collapse_duplicate_poses(df)
+        df = add_promise_score(df)
+
+    df = apply_gates(df)
     df = df.sort_values("promise_score", ascending=False)
+
     ranked = df[df["gate_pass"]].copy()
 
     full_path = outdir / "candidates_full.csv"

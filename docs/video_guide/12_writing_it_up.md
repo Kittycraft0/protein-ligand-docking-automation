@@ -65,7 +65,7 @@ section that makes the rest credible."
 | "the docked pose is retained over 2 ns with the Lys59 contact maintained in X% of frames" | "forms a stable salt bridge with Lys59" (without the number) |
 | "MM-GBSA interaction energy, no entropy term, comparable within this set" | "predicted binding free energy of −28 kcal/mol" |
 | "estimated $0.20/g from a predicted retrosynthetic route at 7% yield" | "costs $0.20 per gram" |
-| "selective against hERG in docking by +1.4 kcal/mol" | "non-cardiotoxic" |
+| "prefers the receptor to the off-target control by +1.4 kcal/mol in docking" | "selective against hERG", "non-cardiotoxic" |
 | "a prioritised shortlist for germination assays" | "a drought-tolerance treatment" |
 
 Then the sentence to say slowly, on camera:
@@ -82,6 +82,37 @@ bug hid 22% of your hit list for a year. Say that your previously-reported
 top hits fail the mechanism filter. A report that only contains things that
 worked is not a report, it is an advertisement, and experienced readers can
 tell."
+
+### Check what your files actually contain
+
+The hardest-earned lesson in this project belongs here rather than anywhere
+else, because it is about a claim that was false for a year and that nothing in
+the pipeline could have caught.
+
+A PDBQT file has no identity beyond its filename. It will dock whatever protein
+it holds, produce a clean column of numbers, and never complain. This project's
+anti-target was named `KCNH2_7CNOB_DOCK.pdbqt` and every document said the
+compounds were "hERG-selective". Reading the amino-acid sequence back out of the
+file shows it is **α-tubulin** — PDB 7CNO is a tubulin complex, not the hERG
+channel. Roughly forty statements across the report, the abstracts, the poster,
+the dashboard and these scripts had to be withdrawn.
+
+Three things to say on camera:
+
+1. **Verify identity from content, not from the filename.** `python
+   analysis/verify_receptors.py` reads each receptor's sequence and tests it
+   against a signature for the protein its name claims. Run it on screen. It
+   takes two seconds and it found a year-old error.
+2. **The same applies to citations.** `python analysis/verify_citations.py`
+   checks every reference against Crossref and the RCSB API. It found a
+   reference whose title had been conflated out of two different papers.
+3. **A wrong label is worse than a missing one.** Nobody is harmed by "we have
+   not screened for cardiac liability". People are misled by "selective against
+   hERG" when no hERG was involved. If you cannot show which file produced a
+   number and what that file contains, do not make the claim.
+
+"Build the check that would have caught your last mistake, and put it in the
+repository so the mistake cannot come back quietly."
 
 ---
 

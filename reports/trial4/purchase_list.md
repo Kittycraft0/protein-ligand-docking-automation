@@ -5,9 +5,9 @@ Prices are catalogue listings, not verified quotes: confirm availability,
 purity and lead time with the vendor before ordering, and expect some
 aggregator listings to be make-on-demand rather than in stock.
 
-**114 compounds clear every scientific gate.** Of those,
+**100 compounds clear every scientific gate.** Of those,
 **8 have a gram-scale quote at or below $5,000/g** and can be ordered today;
-2 are quoted above that; 104 have no gram-scale
+2 are quoted above that; 90 have no gram-scale
 quote at all and would need a custom synthesis request.
 
 ---
@@ -25,14 +25,14 @@ measurement is the one to act on.
 
 | # | ZINC | Promise | Price | SMILES | Why it is on the list |
 |---:|---|---:|---|---|---|
-| 1 | `ZINC000237653229` | 68.7 | $1,150/g (1 g) — Chemspace Aggregator | `CC1(C(=O)O)CCN(C(=O)c2cccc3cn[nH]c23)C1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.58 kcal/mol; QED 0.87 |
-| 2 | `ZINC000038539743` | 61.8 | $492/g (1 g) — Chemspace Aggregator | `O=C(O)C1CCCN(Cc2ccc(F)c(F)c2)C1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.42 kcal/mol; QED 0.90 |
-| 3 | `ZINC000096300036` | 55.9 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2[nH]cnc2C(c2ccc(Br)cc2)N1` | beats ABA on 3/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.45 kcal/mol; QED 0.79 |
-| 4 | `ZINC000005728840` | 69.7 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2nc[nH]c2C(c2ccc(Cl)cc2Cl)N1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.61 kcal/mol; QED 0.80 |
-| 5 | `ZINC000005818310` | 67.5 | $438/g (1.0 g) — EvoBlocks, Ltd. | `Cc1ccc(C2NC(C(=O)O)Cc3nc[nH]c32)cc1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.37 kcal/mol; QED 0.76 |
-| 6 | `ZINC000046085536` | 65.6 | $739/g (1 g) — Chemspace Aggregator | `Cc1cc(C(=O)Nc2nnn[nH]2)c2ccccc2n1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.89 kcal/mol; QED 0.72 |
-| 7 | `ZINC000074861081` | 53.0 | $821/g (1 g) — Chemspace Aggregator | `CN1CCC(NS(=O)(=O)Cc2ccc(F)cc2)CC1` | beats ABA on 3/5 paralogues; sulfonamide anchor, as quinabactin; hERG-selective by +0.81 kcal/mol; QED 0.91 |
-| 8 | `ZINC000006740859` | 50.3 | $570/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1CCCCN1Cc1cnc2ccccn12` | beats ABA on 2/5 paralogues; carboxylate/tetrazole Lys59 anchor; hERG-selective by +1.11 kcal/mol; QED 0.91 |
+| 1 | `ZINC000237653229` | 68.7 | $1,150/g (1 g) — Chemspace Aggregator | `CC1(C(=O)O)CCN(C(=O)c2cccc3cn[nH]c23)C1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.58 kcal/mol; QED 0.87 |
+| 2 | `ZINC000038539743` | 61.8 | $492/g (1 g) — Chemspace Aggregator | `O=C(O)C1CCCN(Cc2ccc(F)c(F)c2)C1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.42 kcal/mol; QED 0.90 |
+| 3 | `ZINC000096300036` | 55.9 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2[nH]cnc2C(c2ccc(Br)cc2)N1` | beats ABA on 3/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.45 kcal/mol; QED 0.79 |
+| 4 | `ZINC000005728840` | 69.7 | $438/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1Cc2nc[nH]c2C(c2ccc(Cl)cc2Cl)N1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.61 kcal/mol; QED 0.80 |
+| 5 | `ZINC000005818310` | 67.5 | $438/g (1.0 g) — EvoBlocks, Ltd. | `Cc1ccc(C2NC(C(=O)O)Cc3nc[nH]c32)cc1` | beats ABA on 5/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.37 kcal/mol; QED 0.76 |
+| 6 | `ZINC000046085536` | 65.6 | $739/g (1 g) — Chemspace Aggregator | `Cc1cc(C(=O)Nc2nnn[nH]2)c2ccccc2n1` | beats ABA on 4/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.89 kcal/mol; QED 0.72 |
+| 7 | `ZINC000074861081` | 53.0 | $821/g (1 g) — Chemspace Aggregator | `CN1CCC(NS(=O)(=O)Cc2ccc(F)cc2)CC1` | beats ABA on 3/5 paralogues; sulfonamide anchor, as quinabactin; prefers the receptor over the α-tubulin anti-target by +0.81 kcal/mol; QED 0.91 |
+| 8 | `ZINC000006740859` | 50.3 | $570/g (1.0 g) — EvoBlocks, Ltd. | `O=C(O)C1CCCCN1Cc1cnc2ccccn12` | beats ABA on 2/5 paralogues; carboxylate/tetrazole Lys59 anchor; prefers the receptor over the α-tubulin anti-target by +1.11 kcal/mol; QED 0.91 |
 
 ### Molecular-dynamics evidence
 
@@ -86,7 +86,7 @@ pricing and are worth re-requesting at scale before writing them off.
 
 ## No gram-scale quote — custom synthesis targets
 
-104 compounds cleared every scientific gate without a
+90 compounds cleared every scientific gate without a
 gram-scale quote. The top of that list is where the best chemistry is, and
 the scaffolds are short: reductive amination and carbamoylation from
 catalogue material, typically two to four steps.
@@ -101,7 +101,6 @@ catalogue material, typically two to four steps.
 | `ZINC000062876650` | 69.4 | anionic | 5/5 | `C[C@]1(C(=O)O)CCCN(CCc2ccccc2)C1` |
 | `ZINC000079413683` | 69.3 | anionic | 5/5 | `CN(CC1CCCCN1CC(=O)O)C(=O)OCc1ccccc1` |
 | `ZINC000257219192` | 68.9 | anionic | 5/5 | `CN1CCCC1c1nccnc1-c1ccc(C(=O)O)cc1` |
-| `ZINC000079413688` | 67.6 | anionic | 5/5 | `CN(CC1CCCCN1CC(=O)O)C(=O)OCc1ccccc1` |
 | `ZINC000000211088` | 65.8 | anionic | 5/5 | `O=C(O)c1ccc2c(=O)n(CC3CCCO3)c(=S)[nH]c2c1` |
 | `ZINC000008730143` | 65.6 | anionic | 4/5 | `COC(=O)[C@@]1(C)CC(C(=O)O)C(c2ccc(F)cc2)N1C` |
 | `ZINC000038539563` | 65.5 | anionic | 4/5 | `O=C(O)C1CCCN(Cc2cccc(F)c2Cl)C1` |
@@ -110,7 +109,6 @@ catalogue material, typically two to four steps.
 | `ZINC000026844953` | 64.0 | anion_mimic | 4/5 | `COc1ccc(S(=O)(=O)Nc2cccc(O)c2)cc1C` |
 | `ZINC000257254446` | 63.5 | anionic | 4/5 | `O=C(O)COc1ccc(CN2CCC(c3cc[nH]n3)C2)cc1` |
 | `ZINC000001704484` | 63.4 | anionic | 5/5 | `CCC(C)C1OC=C2C(O)=C(C(=O)O)C(=O)CC2=C1C` |
-| `ZINC000257271678` | 63.3 | anionic | 4/5 | `Cc1cn(C)c(C2CCCN2Cc2ccc(C(=O)O)cc2)n1` |
 | `ZINC000026898133` | 63.2 | anionic | 4/5 | `O=C(O)C1CN(Cc2ccccc2)CC1C1CC1` |
 | `ZINC000019587113` | 63.0 | anionic | 4/5 | `CN1CC(C(=O)O)[C@]2(Cc3ccccc3C2=O)C1` |
 | `ZINC000072223363` | 62.9 | anionic | 4/5 | `CC1=CC(NCc2ccccc2)NC=C1C(=O)O` |
@@ -118,5 +116,7 @@ catalogue material, typically two to four steps.
 | `ZINC000079393430` | 62.0 | anionic | 4/5 | `CC(C)N(CC(=O)O)CC1CCCN(Cc2ccccc2)C1` |
 | `ZINC000074861090` | 62.0 | anion_mimic | 4/5 | `COc1cc(C)c(S(=O)(=O)NC2CCN(C)CC2)c(C)c1` |
 | `ZINC000263574016` | 61.9 | anionic | 4/5 | `CC1CN(Cc2ccc(C(=O)O)cc2)C(C)CN1C` |
+| `ZINC000072224405` | 61.8 | anionic | 4/5 | `CC1NC(NCc2ccccc2)=CC=C1C(=O)O` |
+| `ZINC000038539888` | 61.7 | anionic | 4/5 | `Cc1ccc(F)cc1CN1CCCC(C(=O)O)C1` |
 
-*Showing the top 25 of 104; the full set is in `gate_passing_all.csv`.*
+*Showing the top 25 of 90; the full set is in `gate_passing_all.csv`.*

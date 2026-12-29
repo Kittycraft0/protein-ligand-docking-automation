@@ -113,9 +113,12 @@ are noisy in *different* ways."
 3. **Mechanism.** Require the chemistry that activation needs — an acid or an
    acid mimic for the Lys59 salt bridge. This is independent of the score
    entirely. In our last sweep only about one in five hits passes it.
-4. **Selectivity.** We also docked everything against hERG, a human ion
-   channel with a famously greasy promiscuous pocket. A compound that hits
-   hERG as hard as it hits the receptor is probably just lipophilic.
+4. **Selectivity.** We also docked everything against an off-target control
+   with a greasy promiscuous pocket. A compound that hits the anti-target as
+   hard as it hits the receptor is probably just lipophilic. **Note for this
+   episode:** that receptor was believed to be hERG for most of the project's
+   life and is in fact α-tubulin — the file was mislabelled. Say
+   "off-target control", not "hERG", and see episode 12 for the lesson.
 5. **Cost and safety.** Cheapest gram-scale vendor quote, PAINS, and a
    reactive-group filter. A nitroarene is not going on a crop regardless of
    how well it docks.

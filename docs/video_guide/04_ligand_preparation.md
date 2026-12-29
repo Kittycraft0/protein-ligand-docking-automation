@@ -122,7 +122,7 @@ BDABMN1686                 molecular-dynamics folders
 
 "These are the same molecule. Any join between two of these tables that does
 not normalise first will silently return nothing. That is exactly what
-happened to the hERG anti-target data: 33,508 off-target scores sat unused for
+happened to the anti-target data: 33,508 off-target scores sat unused for
 a year because the join key had `model_` in it."
 
 Show the single function that fixes it, in `analysis/aba_triage.py`:

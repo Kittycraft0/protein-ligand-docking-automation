@@ -1,0 +1,27 @@
+{
+  "tag": "CFABMN1258__PYL2_3KDI2_DOCK",
+  "ligand": "CFABMN1258",
+  "receptor": "PYL2_3KDI2_DOCK",
+  "ligand_smiles": "CC1=C(N(C)Cc2ccccc2)NCC(C(=O)[O-])=C1",
+  "ligand_formal_charge": -1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 1023.99,
+  "E_minimised_kcal": -6663.71,
+  "dG_MMGBSA_mean_kcal": -41.138,
+  "dG_MMGBSA_sd_kcal": 4.006,
+  "dG_MMGBSA_sem_kcal": 0.448,
+  "ligand_rmsd_mean_A": 3.162,
+  "ligand_rmsd_max_A": 4.187,
+  "ligand_rmsd_final_A": 3.606,
+  "pose_retained": false,
+  "param_seconds": 3.7,
+  "md_seconds": 315.8,
+  "ns_per_day": 547.1,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 19 matched heavy atoms"
+  ]
+}

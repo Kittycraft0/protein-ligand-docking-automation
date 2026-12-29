@@ -118,10 +118,16 @@ wanted an antagonist.
 
 ## 5. Axis 4 and 5 — selectivity and developability (12:00–15:30)
 
-**Selectivity.** "We already docked everything against hERG, a human cardiac
-ion channel. It is the standard anti-target because its pocket is large,
-hydrophobic and promiscuous — so a compound that binds it hard is usually
-just greasy."
+**Selectivity.** "We already docked everything against an off-target control
+whose pocket is large, hydrophobic and promiscuous — so a compound that
+binds it hard is usually just greasy."
+
+> **Correction to record on camera.** This anti-target was described as hERG
+> throughout the project. Reading the sequence out of the receptor file shows it
+> is **α-tubulin** (chain B of PDB 7CNO, the T2R-TTL complex). The margin is
+> a real off-target number; it is not a cardiac-safety result. `python
+> analysis/verify_receptors.py` is the check that found it. Demonstrate it here:
+> it takes two seconds and it is the most transferable thing in this episode.
 
 ```
 selectivity_margin = score(anti-target) - score(receptor, mean)
@@ -129,8 +135,8 @@ selectivity_margin = score(anti-target) - score(receptor, mean)
 
 Show the result: median +1.40 kcal/mol, range +0.74 to +2.59, **zero**
 compounds gated out. "That is a genuinely good outcome and worth reporting as
-one. Our chemotype is polar and small, which is exactly the opposite of what
-hERG likes."
+one. Our chemotype is polar and small, which is exactly the opposite of what a
+greasy off-target pocket likes."
 
 **Developability.** QED, PAINS, the reactive-group filter, and gram-scale
 price. Show the reactive-group table and a compound that was removed by it.

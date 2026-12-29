@@ -197,7 +197,7 @@ h2 { string-set: section content(); }
 SEARCH_META = (
     "A technical report on a structure-based virtual screen for abscisic-acid "
     "receptor agonists: roughly 179,000 AutoDock Vina runs across thirteen PYR/PYL "
-    "crystal structures, a five-axis consensus triage, an hERG counter-screen, and "
+    "crystal structures, a five-axis consensus triage, an off-target counter-screen, and "
     "GPU molecular dynamics of the survivors. Readers scroll a long typeset "
     "scientific paper with tables of candidate compounds, chemical-structure "
     "figures and a stated list of limitations. Also known as a drought-tolerance "
