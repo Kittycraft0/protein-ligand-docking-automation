@@ -27,10 +27,9 @@ screen of 539 compounds across five PYR/PYL paralogues**
 ## Abstract (250 words)
 
 **Background.** Abscisic acid (ABA) confers drought tolerance but is too
-photolabile and costly for field use. Synthetic PYR1/PYL/RCAR agonists reproduce
-the signal; both validated examples, quinabactin and opabactin, retain the
-anionic head group anchoring ABA's carboxylate to an invariant pocket lysine,
-triggering gate-latch closure.
+photolabile and costly for the field. Synthetic PYR1/PYL/RCAR agonists reproduce
+the signal; both validated examples retain the anionic head group anchoring
+ABA's carboxylate to an invariant pocket lysine, triggering gate-latch closure.
 
 **Methods.** We docked commercial ZINC subsets against thirteen PYR/PYL
 structures spanning five paralogues (Vina, ~179,000 calculations), re-docked a
@@ -42,16 +41,17 @@ survivors in OpenMM with MM-GBSA rescoring.
 the function's ~2 kcal/mol error. 333 of 539 compounds (62%) carried no acidic
 or anion-mimetic group, hence no route to activation - including the top
 scorers. The mechanism, safety and cost gates left 114 candidates converging on
-ABA's property space (mean MW 280, QED 0.87). Thirty- seven trajectories tested
-the filter: 16 of 24 compounds predicted to carry an anchor formed the lysine
-salt bridge; of 13 predicted not to, none did (one- sided Fisher exact, p = 5.7
-x 10^-5). The composite triage score ranked salt- bridge occupancy (rho = +0.52,
-p = 0.012) and MM-GBSA (rho = -0.44, p = 0.034); the docking score it replaced
-ranked neither (rho = +0.16, p = 0.46).
+ABA's property space. Forty-three trajectories tested the filter: 19 of 29
+compounds predicted to carry an anchor formed the lysine salt bridge; of 13
+predicted not to, none did (one-sided Fisher exact, p = 4.5 x 10^-5). The
+composite triage score ranked salt-bridge occupancy (rho = +0.46, p = 0.014) and
+MM-GBSA (rho = -0.39, p = 0.040); the docking score it replaced reached neither
+(rho = +0.29, p = 0.13). Abscisic acid itself drifted 3.5 A from its docked
+pose, failing the project's own pose test.
 
 **Conclusion.** Where a receptor has a conserved activating contact, that
-contact should filter the hit list before score does, and dynamics should
-confirm it. All predictions are computational and await assay.
+contact should filter the hit list before score does. All predictions are
+computational and await assay.
 
 ---
 
@@ -60,7 +60,7 @@ confirm it. All predictions are computational and await assay.
 A virtual screen of 539 compounds against thirteen PYR/PYL structures found
 docking score ranks noise: the hit list spans less than the method's error, and
 62% of hits cannot activate the receptor. Filtering on the conserved lysine
-contact yields 114 candidates; 37 simulations confirm the filter predicts which
+contact yields 114 candidates; 43 simulations confirm the filter predicts which
 engage it.
 
 ---

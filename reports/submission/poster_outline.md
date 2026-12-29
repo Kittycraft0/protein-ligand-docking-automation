@@ -150,22 +150,22 @@ the closest structural neighbour of quinabactin in the set), are in
 
 ### Panel 4.3 — Molecular dynamics separates what docking could not
 
-**37 trajectories, 2 ns each, PYR1 3K3K. Reproduce `fig_md_lys_occupancy.png`
+**43 trajectories, 2 ns each, PYR1 3K3K, (+)-ABA among them. Reproduce `fig_md_lys_occupancy.png`
 here — it is the single most important figure on the poster.**
 
 *Does the filter predict the physics?*
 
 | predicted from SMILES | salt bridge held | not held |
 |---|---:|---:|
-| carries an anchor | **16** | 8 |
+| carries an anchor | **19** | 10 |
 | carries none | **0** | 13 |
 
-*One-sided Fisher exact, p = 5.7 × 10⁻⁵.*
+*One-sided Fisher exact, p = 4.5 × 10⁻⁵.*
 
 | pre-simulation predictor | vs salt-bridge occupancy | ρ | p |
 |---|---|---:|---:|
-| **composite triage score** | | **+0.52** | **0.012** |
-| docking Δ vs ABA | | +0.16 | 0.46 |
+| **composite triage score** | | **+0.46** | **0.014** |
+| docking Δ vs ABA | | +0.29 | 0.13 |
 
 **The score we built predicts what the molecules do. The score we replaced does
 not.** Docking had placed these compounds within 1.4 kcal/mol of one another;

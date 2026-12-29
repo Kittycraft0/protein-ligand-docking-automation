@@ -604,7 +604,14 @@ def main():
             "entropy term and Gasteiger ligand charges &mdash; they rank, they do "
             "not measure. Prices marked &lsquo;sample only&rsquo; are per-gram "
             "conversions of milligram research packs and are not achievable at "
-            "scale. Nothing here has been tested in a plant."
+            "scale. Nothing here has been tested in a plant. "
+            "An ABA agonist does not make a plant grow better &mdash; under good "
+            "conditions it does the opposite, because the receptor&rsquo;s job is "
+            "to close stomata and slow growth. The claim is drought "
+            "<em>survival</em>, conditional on drought, with a yield cost when "
+            "water is available. The eight purchasable compounds, what each is "
+            "predicted to do and what would falsify the filter are written down "
+            "in advance in <code>reports/validation_protocol.md</code>."
         ),
     }
 

@@ -329,7 +329,10 @@ def main() -> int:
     for _, r in s.iterrows():
         cls = r["pharm_anchor_class"]
         mark = "●" if cls in ("anionic", "anion_mimic") else "○"
-        labels.append(f"{mark}  {str(r['tag']).split('__')[0]}")
+        name = str(r["tag"]).split("__")[0]
+        if "ABA" in name.upper():
+            name = "(+)-ABA  \u2014 reference"
+        labels.append(f"{mark}  {name}")
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=9)
     ax.set_xlim(0, 1.06)

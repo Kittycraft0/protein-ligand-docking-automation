@@ -1,0 +1,26 @@
+{
+  "tag": "DFABMM343__PYR1_3K3K2_DOCK",
+  "ligand": "DFABMM343",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "COc1cccc(NS(=O)(=O)c2ccc(OC)c(C)c2)c1",
+  "ligand_formal_charge": 0,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 591.34,
+  "E_minimised_kcal": -14211.12,
+  "dG_MMGBSA_mean_kcal": -43.095,
+  "dG_MMGBSA_sd_kcal": 2.914,
+  "dG_MMGBSA_sem_kcal": 0.326,
+  "ligand_rmsd_mean_A": 3.447,
+  "ligand_rmsd_max_A": 4.543,
+  "ligand_rmsd_final_A": 4.05,
+  "pose_retained": false,
+  "param_seconds": 2.5,
+  "md_seconds": 530.0,
+  "ns_per_day": 326.1,
+  "notes": [
+    "pose fidelity RMSD 0.000 A over 21 matched heavy atoms"
+  ]
+}

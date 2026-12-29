@@ -18,7 +18,7 @@ why the usual computational method was ranking the wrong molecules**
 
 ---
 
-## Abstract (198 words)
+## Abstract (197 words)
 
 Plants survive drought by making abscisic acid, a hormone that closes the pores
 in their leaves. Spraying it on crops would help, but it breaks down in sunlight
@@ -27,19 +27,19 @@ cheap, stable substitutes the receptor would accept.
 
 I screened commercial chemical libraries against thirteen experimental
 structures of the receptor - roughly 179,000 calculations - then simulated the
-most promising complexes in motion.
+best complexes in motion.
 
 The most important result was not the one I expected. The standard ranking is by
 predicted binding strength, and here it was meaningless: every top compound fell
-inside the method's own margin of error. Worse, 62% lacked the chemical group
-the receptor needs to switch on, so they could never have worked whatever their
-score. Filtering on that requirement instead left 114 candidates, eight
-purchasable today at about $5,000 for a gram of each.
+inside the method's margin of error. Worse, 62% lacked the chemical group the
+receptor needs to switch on, so they could never have worked. Filtering on that
+requirement left 114 candidates, eight purchasable today at about $5,000 for a
+gram of each.
 
-Thirty-seven simulations tested the filter itself. Of 24 compounds it predicted
-would grip the receptor's anchor point, 16 did; of 13 it predicted would not,
+Forty-three simulations tested the filter itself. Of 29 compounds it predicted
+would grip the receptor's anchor point, 19 did; of 13 it predicted would not,
 none did. The filter's score tracked how tightly each gripped; the ranking it
-replaced did not.
+replaced did not. The hormone itself came twelfth.
 
 No compound has yet been tested in a plant.
 

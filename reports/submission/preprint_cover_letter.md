@@ -63,15 +63,15 @@ alternative if the methodological framing is made the primary one.
 > pharmacophore compatibility is weighted as heavily as potency. The 114
 > survivors converge, without being constrained to, on abscisic acid's own
 >
-> property space, and are uniformly selective against hERG. Thirty-seven
+> property space, and are uniformly selective against hERG. Forty-three
 > molecular-dynamics trajectories then test the triage rather than merely
 > illustrating it. Computing lysine-contact occupancy over formally anionic
 > ligand atoms — not over any oxygen or nitrogen, which inflates it to 99% for
-> compounds with no ionisable group at all — 16 of 24 compounds predicted to
+> compounds with no ionisable group at all — 19 of 29 compounds predicted to
 > carry an anchor form the salt bridge and 0 of 13 predicted not to (one-sided
-> Fisher exact, p = 5.7 × 10⁻⁵). The composite triage score ranks salt-bridge
-> occupancy (Spearman ρ = +0.52, p = 0.012) and MM-GBSA (ρ = −0.44, p = 0.034);
-> the docking score it replaced ranks neither (ρ = +0.16, p = 0.46). That is the
+> Fisher exact, p = 4.5 × 10⁻⁵). The composite triage score ranks salt-bridge
+> occupancy (Spearman ρ = +0.46, p = 0.014) and MM-GBSA (ρ = −0.39, p = 0.040);
+> the docking score it replaced reaches neither (ρ = +0.29, p = 0.13). That is the
 > paper's central claim: the selection procedure tracks something physical and
 > the conventional one does not.
 >

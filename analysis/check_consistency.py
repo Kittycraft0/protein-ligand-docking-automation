@@ -160,7 +160,13 @@ def check_numeric_claims(truth: dict) -> None:
 
         # trajectory count
         if "n_trajectories" in truth:
-            for m in re.finditer(r"(\d+)\s+(?:completed\s+)?trajector", text, flags=re.I):
+            # Only a claim about the WHOLE campaign counts. "over the 28
+            # trajectories whose compounds are in the triage table" and "it was
+            # +0.16 at 23 trajectories" are subset claims and are left alone.
+            traj_rx = re.compile(
+                r"(?<!the )(?<!at )(?<!over )(?<!of )\b(\d+)\s+(?:completed\s+)?"
+                r"trajectories(?!\s+whose)(?!\s+in\s)", re.I)
+            for m in traj_rx.finditer(text):
                 claimed = int(m.group(1))
                 if claimed != int(truth["n_trajectories"]):
                     record(FAIL, "trajectory count",

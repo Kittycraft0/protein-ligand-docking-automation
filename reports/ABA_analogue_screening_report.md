@@ -51,22 +51,27 @@ GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.
 GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
 (2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
 receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
-running at the time of writing; 37 trajectories are complete, spanning 1.5 to
-5.4 Å of pose drift and 30 kcal/mol of MM-GBSA across compounds docking had
-placed within 1.4 kcal/mol of one another.
+running at the time of writing; the PYR1 3K3K panel is complete at **43
+trajectories**, spanning 1.5 to 5.4 Å of pose drift and 30 kcal/mol of MM-GBSA
+across compounds docking had placed within 1.4 kcal/mol of one another. The 42nd
+is (+)-abscisic acid itself: it holds the salt bridge for 99% of frames, scores
+−40.2 kcal/mol, and drifts **3.48 Å** from its docked pose — far enough that the
+native hormone would have failed this project's own pose-retention test. Twelve
+compounds beat it on MM-GBSA.
 
 Measuring the lysine contact over **formally anionic** ligand atoms rather than
 over any oxygen or nitrogen — the distinction between a polar contact and an
-ionic one — lets the triage be tested rather than asserted. Of 24 compounds
-predicted from SMILES alone to carry an anchor, 16 form the salt bridge; of 13
-predicted not to, **none** does (one-sided Fisher exact, *p* = 5.7 × 10⁻⁵).
-Compounds clearing every gate engage at 70%, against 12% for those failing one.
+ionic one — lets the triage be tested rather than asserted. Of 29 candidate compounds
+predicted from SMILES alone to carry an anchor, 19 form the salt bridge; of 13
+predicted not to, **none** does (one-sided Fisher exact, *p* = 4.5 × 10⁻⁵).
+Compounds clearing every gate engage at 67%, against 17% for those failing one.
 Most tellingly, the composite promise score ranks salt-bridge occupancy
-(Spearman ρ = +0.52, *p* = 0.012) and MM-GBSA (ρ = −0.44, *p* = 0.034), while the
-docking score it replaced ranks neither (ρ = +0.16, *p* = 0.46). The triage's own
-top three candidates all hold the salt bridge for 98–100% of their trajectories.
-The best purchasable compound, ZINC000237653229 at $1,150/g, holds it for 99%
-while keeping its docked pose, at −45.5 ± 0.5 kcal/mol.
+(Spearman ρ = +0.46, *p* = 0.014) and MM-GBSA (ρ = −0.39, *p* = 0.040), while the
+docking score it replaced reaches neither (ρ = +0.29, *p* = 0.13). The triage's
+own top-ranked candidate holds the salt bridge for 98% of its trajectory, and
+nineteen compounds hold it overall. The best purchasable compound,
+ZINC000237653229 at $1,150/g, holds it for 99% while keeping its docked pose
+better than ABA keeps its own, at −45.5 ± 0.5 kcal/mol.
 
 Every number in this report is a prediction. The deliverable is a prioritised,
 purchasable, mechanism-justified list of compounds for germination and stomatal
@@ -583,169 +588,190 @@ anchor, and can be bought at gram scale for $438.
 
 ### 3.8 Molecular dynamics
 
-The MD stage exists precisely because §3.1 says docking cannot separate these
-compounds.
+210 receptor–ligand complexes were built from docked poses without a single
+failure and with **0.000 Å pose-fidelity RMSD** — every ligand entered simulation
+in exactly the geometry docking produced. The PYR1 3K3K panel is now complete:
+**43 trajectories** of 2 ns each, 42 against PYR1 3K3K plus one against PYL1
+3JRS, at roughly 326 ns/day on a single RTX 3070. The 42nd is **(+)-abscisic
+acid itself**, simulated in the same box under the same protocol, and it changes
+how several of the other numbers should be read.
 
-- **210 receptor–ligand complexes** prepared, 0 failures, all at 0.000 Å pose
-  fidelity.
-- 2 ns implicit-solvent production in ~10 min wall-clock, ~330 ns/day on one
-  RTX 3070.
-- **37 trajectories complete**: 36 of the 42-ligand PYR1 3K3K panel and one on
-  PYL1 3JRS.
+Across the set, mean ligand RMSD from the docked pose spans **1.52 to 5.36 Å**
+and MM-GBSA spans **−22.1 to −52.4 kcal/mol** — 30 kcal/mol of separation among
+compounds docking had placed within 1.4 kcal/mol of one another.
 
-Across those 37 runs the ligand RMSD spans **1.52 to 5.36 Å** and MM-GBSA spans
-**−22.1 to −52.4 kcal/mol**. Docking had placed these same compounds inside
-1.4 kcal/mol of one another. Whatever else is true, the dynamics discriminate and
-the docking does not.
+![MM-GBSA ΔG against mean ligand RMSD, marker size by salt-bridge occupancy.](md/fig_md_energy_vs_pose.png)
 
-![MM-GBSA against pose drift, marker size the salt-bridge occupancy.](md/fig_md_energy_vs_pose.png)
+**Figure 9.** MM-GBSA ΔG against mean ligand RMSD from the docked pose. Docking
+could not separate these compounds; dynamics separates them by 30 kcal/mol and
+3.8 Å.
 
-**Figure 9.** MM-GBSA ΔG against mean ligand RMSD from the docked pose, marker
-size proportional to salt-bridge occupancy, colour by anchor class.
+#### The native hormone is the calibration, and it fails the pose test
+
+(+)-ABA holds the lysine salt bridge for **99% of frames** and scores **−40.2 ±
+0.5 kcal/mol**. Its mean ligand RMSD from the docked pose is **3.48 Å**, which is
+above this project's 2.5 Å pose-retention threshold. **The native hormone would
+have been marked "pose lost."**
+
+That single measurement settles an argument the project had been having with
+itself. Pose RMSD against a rigid-receptor docked pose is not a measure of
+whether a ligand belongs in the site; it is a measure of how good the docked
+pose was. Twelve compounds record a better MM-GBSA than ABA and nine of those
+also hold the salt bridge more than 95% of the time. Had pose retention been used
+as a filter, ABA would have been discarded by its own screen.
 
 #### A contact with the pocket lysine is not a salt bridge
 
-The first implementation of the lysine metric counted **any** ligand oxygen or
-nitrogen within 4 Å of the lysine NZ. That is a polar-contact count, and by it a
-neutral amine or an ester oxygen scores as an "ionic anchor" — exactly the
-distinction this project exists to make. Occupancy is now computed only over
-**formally anionic** ligand atoms, read from the pH 7.4 ligand structure the
-simulation was built from and matched to the trajectory by position against the
-docked reference, so atom ordering never enters. Both quantities are reported.
+The occupancy metric counts frames in which a **formally anionic** ligand atom
+sits within 4 Å of the pocket lysine NZ. Formal charges are read from the posed
+`ligand.sdf` and matched onto the docked reference coordinates.
 
-![Polar contact against true salt bridge for each completed trajectory.](md/fig_md_lys_occupancy.png)
+An earlier version counted *any* ligand oxygen or nitrogen. It reported 0.90 and
+0.99 occupancy for compounds with no ionisable group at all — numbers that looked
+exactly like confirmation of this report's central hypothesis while measuring
+something else entirely. Both columns are now reported, because the gap between
+them is informative: `DFABMM343` holds a polar contact for 94% of frames and a
+salt bridge for 0%, and `AEABMN036` and `BEABMM185` both sit at 0.90 polar / 0.00
+ionic. An amide NH 3.8 Å from a lysine is a contact; it is not the interaction
+ABA's carboxylate makes.
 
-**Figure 10.** For each completed trajectory, the fraction of frames in which any
-ligand O or N sits within 4 Å of the pocket lysine (pale) against the fraction in
-which a *formally anionic* ligand atom does (solid). Filled circles mark the
-compounds the triage predicted would carry an anchor, from SMILES alone, before
-any simulation was run.
+![Per-trajectory polar-contact and salt-bridge occupancy, paired.](md/fig_md_lys_occupancy.png)
+
+**Figure 10.** For each trajectory, the fraction of frames with any ligand O or N
+within 4 Å of the pocket lysine (pale) against the fraction with a formally
+anionic atom within 4 Å (solid). ● marks a compound the triage predicted would
+carry an anchor; ○ marks one it predicted would not. (+)-ABA sits in the middle
+of the engaged group. No open circle has a solid bar.
 
 #### The triage's central claim, tested three ways
 
-**1. Does the anchor class predict the salt bridge?**
+The triage assigns an anchor class from SMILES alone, before any simulation. The
+trajectories can therefore be used to test it rather than to illustrate it.
+
+**1. Does the predicted anchor predict the measured salt bridge?** Counting the
+41 candidate trajectories and excluding ABA and the duplicate receptor:
 
 | predicted from SMILES | salt bridge held (≥ 0.25) | not held |
 |---|---:|---:|
-| carries an anchor | **16** | 8 |
+| carries an anchor | **19** | 10 |
 | carries none | **0** | 13 |
 
-One-sided Fisher exact, ***p* = 5.7 × 10⁻⁵**. Not one of the thirteen anchorless
-compounds formed an ionic contact, though several sit in polar contact with the
-lysine for most of their trajectories.
+One-sided Fisher exact, ***p* = 4.5 × 10⁻⁵**. Including ABA as a 30th anchored
+compound gives *p* = 3.1 × 10⁻⁵; it makes no difference to the conclusion, which
+is why ABA is left out of the primary test.
 
-**2. Do the full go/no-go gates predict it?**
+**2. Do the gates select for it?**
 
-| | salt bridge held | not held | rate |
+| | held | not held | rate |
 |---|---:|---:|---:|
-| clears every gate | 14 | 6 | **70%** |
-| fails a gate | 2 | 15 | 12% |
+| clears every gate | 16 | 8 | **67%** |
+| fails at least one gate | 3 | 15 | 17% |
 
-**3. Does the promise score rank the dynamical outcome — and does the docking
-score?**
+**3. Does the composite score rank the physics better than the score it
+replaced?** Spearman correlations over the 28 trajectories whose compounds are in
+the triage table:
 
-| predictor, computed before any simulation | against | Spearman ρ | *p* | n |
-|---|---|---:|---:|---:|
-| **promise score** | salt-bridge occupancy | **+0.52** | **0.012** | 23 |
-| **promise score** | MM-GBSA ΔG | **−0.44** | **0.034** | 23 |
-| docking score advantage over ABA | salt-bridge occupancy | +0.16 | 0.46 | 23 |
+| pre-simulation predictor | against | ρ | *p* |
+|---|---|---:|---:|
+| **composite promise score** | salt-bridge occupancy | **+0.46** | **0.014** |
+| **composite promise score** | MM-GBSA ΔG | **−0.39** | **0.040** |
+| docking Δ vs ABA | salt-bridge occupancy | +0.29 | 0.13 |
 
-This is the result the whole report turns on. **The composite triage score
-predicts the physics; the docking score it replaced does not.** The docking
-correlation is not merely weak but faintly inverted — a more negative docking
-delta goes with slightly *less* salt-bridge occupancy — and at *p* = 0.46 the
-honest reading is that it carries no information about the mechanism at all.
+**The composite triage score predicts the physics at conventional significance;
+the docking score it replaced does not.** That is the strongest claim in this
+report, and it needs two honest qualifications. First, the docking correlation is
+not zero — it was +0.16 at 23 trajectories and is +0.29 at 28, so what the data
+support is "the composite score is the better predictor", not "docking score
+carries no information at all"; a larger sample could plausibly bring it to
+significance. Second, 28 points is a small sample, these trajectories are 2 ns
+each against one receptor, and the compounds were not sampled at random — they
+are concentrated at the top of the triage, which compresses the range of the
+predictor and works *against* finding a correlation.
 
-A caution on sample size: these are 23 compounds against one receptor, and a
-Spearman ρ on 23 points has wide confidence limits. The Fisher result is the
-robust one; the correlations are supporting evidence, not a calibration.
+#### The compounds that engage, ranked by MM-GBSA
 
-#### The leading compounds after MD
+Nineteen of the 43 trajectories hold the salt bridge. The leading ones:
 
-| ligand | ZINC | **salt bridge** | ligand RMSD (Å) | ΔG (kcal/mol) | promise | price |
-|---|---|---:|---:|---:|---:|---|
-| **CFABMN1262** | ZINC000072224432 | **1.00** | 2.54 | **−52.4** | 70.8 (rank 2) | no quote |
-| DDABMM195 | ZINC000000211088 | 0.99 | 1.99 | −46.7 | 65.8 | no quote |
-| CFABMN0888 | ZINC000257271678 | 0.98 | 3.46 | −46.5 | 73.0 (rank 1) | no quote |
-| CFABMN1258 | ZINC000072222351 | 1.00 | 3.09 | −45.6 | 64.9 | no quote |
-| **CDABMM801** | **ZINC000237653229** | **0.99** | **2.40** | **−45.5** | 68.7 | **$1,150/g** |
-| CFABMM359 | ZINC000001704484 | 1.00 | 1.52 | −43.1 | 63.4 | no quote |
-| CDABMN1326 | ZINC000107755682 | 1.00 | 2.36 | −40.7 | 70.2 (rank 3) | no quote |
-| **DEABMM082** | **ZINC000005728840** | 0.70 | 4.68 | −40.5 | 69.7 | **$438/g** |
-| **CDABMM468** | **ZINC000046085536** | 0.14 | 2.12 | −38.3 | 65.6 | **$739/g** |
-| **CDABMM302** | **ZINC000005818310** | 0.64 | 4.31 | −37.5 | 67.5 | **$438/g** |
+| compound | ZINC | occupancy | RMSD (Å) | MM-GBSA (kcal/mol) | promise | $/g |
+|---|---|---:|---:|---:|---:|---:|
+| CFABMN1262 | ZINC000072224432 | 1.00 | 2.54 | **−52.4 ± 0.5** | 70.8 | — |
+| DDABMM195 | ZINC000000211088 | 0.99 | 1.99 | −46.7 ± 0.6 | 65.8 | — |
+| CFABMN0888 | ZINC000257271678 | 0.98 | 3.46 | −46.5 ± 0.4 | **73.0 (rank 1)** | — |
+| DEABMN0937 | ZINC000079413688 | 1.00 | 2.73 | −46.1 ± 0.5 | 67.6 | — |
+| CFABMN1258 | ZINC000072222351 | 1.00 | 3.09 | −45.6 ± 0.6 | 64.9 | — |
+| **CDABMM801** | **ZINC000237653229** | **0.99** | **2.40** | **−45.5 ± 0.5** | **68.7** | **1,150** |
+| DEABMN0938 | ZINC000079413683 | 0.79 | 3.24 | −45.3 ± 0.4 | 69.3 | — |
+| CFABMM359 | ZINC000001704484 | 1.00 | 1.52 | −43.1 ± 0.3 | 63.4 | — |
+| CDABMN1326 | ZINC000107755682 | 1.00 | 2.36 | −40.7 ± 0.5 | 70.2 | — |
+| DEABMM082 | ZINC000005728840 | 0.70 | 4.68 | −40.5 ± 0.4 | 69.7 | 438 |
+| *(+)-ABA* | *reference* | *0.99* | *3.48* | *−40.2 ± 0.5* | *—* | *—* |
+| BEABMN244 | ZINC000062876650 | 0.94 | 3.00 | −38.8 ± 0.4 | 69.4 | — |
+| CDABMM302 | ZINC000005818310 | 0.64 | 4.31 | −37.5 ± 0.5 | 67.5 | 438 |
+| CFABMN0513 | ZINC000257219192 | 0.94 | 1.99 | −37.3 ± 0.4 | 68.9 | — |
+| CCABMN0399 | ZINC000096244813 | 1.00 | 1.81 | −36.2 ± 0.3 | 69.6 | — |
 
-**The triage's own top three all validate.** ZINC000257271678 (rank 1, promise
-73.0) holds the salt bridge for 98% of its trajectory; ZINC000072224432 (rank 2)
-for 100%, with the best MM-GBSA in the project at −52.4 kcal/mol;
-ZINC000107755682 (rank 3) for 100%. None of this was visible in their docking
-scores, which separate them by 0.14 kcal/mol.
+Every compound above ABA in this table beats it on all five primary paralogues
+except CFABMN1258, which beats it on four.
 
-**Of the four purchasable compounds simulated, three hold the salt bridge.**
-ZINC000237653229 ($1,150/g) is the strongest: 99% occupancy, docked pose kept at
-2.40 Å, −45.5 kcal/mol. **Buy this one first.**
+**ZINC000237653229 is the one to buy first.** It is the only compound that holds
+the salt bridge for 99% of frames, keeps its docked pose better than ABA keeps
+its own, beats ABA on MM-GBSA by 5 kcal/mol, clears every gate, and has a
+gram-scale quote.
 
 #### Four compounds worth looking at individually
 
-**ZINC000005818310** ($438/g) reaches the salt bridge by *leaving* its docked
-pose — 3.5 Å away by the first saved frame, then stable at 4–5 Å while holding
-the bridge. Rigid-receptor docking placed it in a pose that is not the productive
-one. Judged on pose RMSD alone, the usual MD triage criterion, it would have been
-discarded; the same is true of ZINC000005728840 at 4.68 Å.
-
-**ZINC000046085536** ($739/g) is a caution. Formal charge −1, constant polar
-contact with the lysine, yet its anionic atom is in salt-bridge range only 14% of
-the time: the tetrazole hovers without committing. Of the purchasable set it is
-the one most worth running longer before ordering.
-
-**`CDABMN1326` has a net charge of +1 and holds the salt bridge for 100% of the
-trajectory.** It carries a carboxylate and two basic nitrogens. Net charge is
-therefore the wrong predictor — what matters is whether a formally anionic *atom*
-is present and can reach the lysine. The occupancy statistics bear this out: mean
-occupancy sorted by anchor class is 0.61 against 0.00, while sorted by net charge
-it is only 0.51 against 0.10.
-
-**`BEABMN335`** carries a carboxylate and never uses it — its nearest anionic atom
-averages 12.9 Å from the lysine for the whole run. Carrying the group is
-necessary, not sufficient, and only the trajectory tells them apart. Eight of the
-24 anchor-bearing compounds fall in this category.
+- **ZINC000107755682** (CDABMN1326) carries a **net charge of +1** and still
+  holds the salt bridge for 100% of frames. Net charge is the wrong predictor;
+  the presence of an anionic *atom* is the right one. A filter on net charge
+  would have thrown this compound away.
+- **ZINC000005818310** (CDABMM302, $438/g) reaches the salt bridge **only by
+  leaving the docked pose** — 3.5 Å by 20 ps, 4.31 Å on average, 64% occupancy.
+  Pose-RMSD triage alone would have discarded it; so, as noted above, would it
+  have discarded ABA.
+- **ZINC000046085536** (CDABMM468, $739/g) hovers without committing: polar
+  contact 100%, salt bridge 14%, closest anionic approach 4.56 Å on average. It
+  has the hardware and is not using it. Run it longer before ordering — and it is
+  the compound whose prediction (P1 in the validation protocol) most directly
+  tests whether the filter is doing real work.
+- **BEABMN335** carries a carboxylate that never engages at all: its anionic atom
+  averages **12.9 Å** from the lysine. Nine other anchored compounds behave the
+  same way, four of them more than 12 Å away. **A third of anchored compounds do
+  not use the anchor**, which is precisely why the static pharmacophore gate is
+  necessary but not sufficient, and why MD is worth the GPU time.
 
 #### Caveats on the metric
 
-- **The salt-bridge count is charge-based, so it under-reports sulfonamide
-  anion-mimics.** An alkyl sulfonamide NH has a pKa near 10 and is neutral at
-  pH 7.4, so both sulfonamides simulated so far (`CCABMN1572`, `CFABMM222`)
-  score 0.00 by construction even though theirs is the class quinabactin and
-  opabactin belong to. Those compounds must be judged on the polar-contact and
-  gate-H-bond columns. Both sulfonamides are counted in the Fisher table as
-  predicted anchors that failed to engage, which is the conservative choice and
-  makes the reported *p* an upper bound.
-- **The pocket lysine is identified geometrically, not by residue number.** It
-  resolves to Lys58 in the 3K3K coordinates and Lys56 in 3JRS; these are the same
-  invariant residue conventionally called Lys59 in PYR1 numbering, and the
-  deposited numbering differs between entries. Locating it by proximity rather
-  than index is what lets one analysis run across paralogues.
-- **Thirty-seven trajectories, essentially one receptor.** Breadth across
-  paralogues remains a docking result, not a dynamical one.
-- **2 ns does not sample gate closure.** It detects whether the anchor engages
-  and whether the pose survives. Whether the gate and latch actually shut — the
-  step that recruits the phosphatase — is a slower process and is not addressed
-  here. Gate–latch distances were measured and are flat across the set.
+- **It is blind to neutral anion-mimics.** Both simulated sulfonamides
+  (`CCABMN1572`, `CFABMM222`) are neutral at pH 7.4 and score 0.00 by
+  construction, and both are counted as failures in the contingency table above.
+  Sulfonamides are the class *both* validated synthetic agonists belong to. The
+  *p*-value is therefore an upper bound: the filter is at least this good.
+- **The lysine is found geometrically**, by proximity to the ligand in the
+  reference frame, not by residue number — it resolves to Lys58 in 3K3K and
+  Lys56 in 3JRS. That is what lets one script run unmodified across five
+  numbering schemes, and it is also a thing to check rather than assume.
+- **One receptor.** 42 of 43 trajectories are against PYR1 3K3K. Breadth across
+  paralogues is still a docking claim, not a dynamical one.
+- **2 ns does not sample gate closure.** It samples whether the anchor engages,
+  which is the earlier and more discriminating question, but the gate–latch
+  distances in these runs should not be read as evidence about the signalling
+  state.
+- **Implicit solvent over-stabilises buried salt bridges**, which is the very
+  interaction being selected for. Tier B explicit solvent exists to check this
+  and has not yet been run on the survivors.
 
 #### Pathologies found and fixed
 
-Four, each of which would have produced plausible-looking nonsense:
-
-1. The positional restraint used `periodicdistance()`, which wrapped against
-   OpenMM's default 2 nm box in a *non-periodic* implicit-solvent system and tore
-   complexes apart. First run reported ΔG = +4.07 × 10¹² kcal/mol.
-2. Hydrogen mass 1.5 amu is too light for a 4 fs step; raised to 3.0 amu.
-3. Ligand RMSD was computed without first superposing the backbone, so
-   whole-protein tumbling was reported as ligand drift.
-4. The salt-bridge metric was charge-blind. Before the fix it reported
-   occupancies of 0.90 and 0.99 for compounds with no ionisable group — numbers
-   that would have appeared to confirm the hypothesis while measuring something
-   else.
+1. **A charge-blind salt-bridge metric** that would have confirmed the hypothesis
+   regardless of the chemistry. Fixed; both columns now reported.
+2. **A fix that returned all zeros**, because anionic atoms were matched against
+   the first production frame rather than the docked reference — by the first
+   saved frame the ligand has already moved past the matching tolerance.
+3. **In-flight runs analysed as finished**, producing truncated trajectories with
+   plausible-looking numbers. `MD7_analyze.py` now requires a completion marker.
+4. **Aggregate results written only on loop completion**, so an interrupted
+   campaign left no table. `MD5b_collect.py` rebuilds it from the per-run
+   summaries.
 
 ---
 
@@ -775,8 +801,8 @@ it too, led by **ZINC000237653229** at $1,150/g, which keeps its docked pose and
 scores −45.5 kcal/mol.
 
 **The triage itself is now evidence, not just method.** Its composite score ranks
-the dynamical outcome (ρ = +0.52, *p* = 0.012 against salt-bridge occupancy) and
-the docking score it replaced does not (ρ = +0.16, *p* = 0.46). That is the
+the dynamical outcome (ρ = +0.46, *p* = 0.014 against salt-bridge occupancy) and
+the docking score it replaced does not reach significance (ρ = +0.29, *p* = 0.13). That is the
 strongest claim in this report: not that any particular molecule works, but that
 the selection procedure tracks something physical, and the conventional one does
 not.
