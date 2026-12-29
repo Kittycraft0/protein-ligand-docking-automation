@@ -99,6 +99,7 @@ finding.
 ├── analysis/
 │   ├── aba_triage.py            # consensus triage -> ranked candidate table + report
 │   ├── make_candidate_figures.py#   publication figures (structure grids, funnel, property space)
+│   ├── check_consistency.py      #   do the documents still agree with the data?
 │   ├── build_dashboard.py       #   the interactive candidate dashboard
 │   └── md_to_pdf.py             #   Markdown report -> typeset PDF (Chrome, no LaTeX needed)
 ├── PROTOCOLS/                   # terse working notes, chronological

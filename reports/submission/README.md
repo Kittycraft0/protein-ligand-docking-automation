@@ -24,6 +24,19 @@ reason the work is worth presenting. Lead with the part that survives scrutiny.
 
 ## Before you submit anything
 
+Run this first:
+
+```
+python analysis/check_consistency.py
+```
+
+It recomputes the headline numbers from the CSVs and flags any document that
+disagrees, checks every declared word count against the actual text, and checks
+that no link is broken. It exists because the purchasable-compound count was
+wrong in six documents at once, and the word counts on both abstracts were wrong
+by more than twenty per cent, and nothing noticed.
+
+
 - [ ] Confirm the venue's current word limit and abstract structure — the limits
       assumed here (250 words for ASPB-style, 200 for the UW Symposium) are the
       common ones, not verified against this year's form. **The word counts in
