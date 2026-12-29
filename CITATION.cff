@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+title: ABA Analogue Discovery Pipeline
+message: >-
+  If you use this pipeline or its results, please cite it as below, and cite
+  the underlying tools (AutoDock Vina, OpenMM, OpenFF, RDKit, PDBFixer,
+  MDTraj, Open Babel, ChimeraX, ZINC) listed in the README.
+type: software
+authors:
+  - given-names: Riley
+    family-names: Mohr
+    email: iwbmo05@gmail.com
+repository-code: "https://github.com/Kittycraft0/protein-ligand-docking-automation"
+abstract: >-
+  An end-to-end computational pipeline for identifying cost-effective,
+  synthesisable abscisic acid (ABA) analogues targeting the plant PYR1/PYL/RCAR
+  receptor family. Combines high-throughput AutoDock Vina docking across 13
+  receptor structures from 5 paralogues, vendor-price and off-target
+  filtering, a receptor-mechanism pharmacophore model based on the invariant
+  Lys59 salt bridge, and OpenMM molecular dynamics with MM-GBSA rescoring.
+keywords:
+  - abscisic acid
+  - PYR1
+  - PYL
+  - RCAR
+  - molecular docking
+  - molecular dynamics
+  - MM-GBSA
+  - virtual screening
+  - drought tolerance
+  - agrochemical
+  - AutoDock Vina
+  - OpenMM
+license: MIT

@@ -1,0 +1,2 @@
+tag,ligand,receptor,dG_MMGBSA_mean_kcal,dG_MMGBSA_sd_kcal,dG_MMGBSA_sem_kcal,ligand_rmsd_mean_A,ligand_rmsd_max_A,ligand_rmsd_final_A,pose_retained,ligand_formal_charge,n_frames,production_ns,ns_per_day,ligand_smiles
+AEABMN036__PYL1_3JRS2-1_DOCK,AEABMN036,PYL1_3JRS2-1_DOCK,-26.41,1.69,0.598,2.445,3.118,2.243,True,0,10,0.05,354.8,Cc1nc2c([nH]1)-c1ccccc1NCC2

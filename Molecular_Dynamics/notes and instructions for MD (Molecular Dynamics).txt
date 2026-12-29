@@ -1,0 +1,117 @@
+7/20/2026
+
+This system will take ligands from dock/results/ wait no nevermind
+This system will read from dedicated ligands and proteins subfolders where you put your data into.
+
+It should also save a dedicated text file saying what to do if the computer
+bluescreens mid execution to be able to continue where you left off.
+
+I have an RTX 3070 so I should be able to run against ALL molecules.
+So one script should work to set up each ligand against each protein.
+And then a second script should recursively run through processing each.
+Split into two scripts so I don't have to deal with like a headache of say telling if
+a molecule was already processed or not--it is already split into two stages of
+1. setup
+2. execution
+so why have one script and have a big thing determining if setup was already completed?
+ig i COULD do it but like still idk.
+obviously ideally there is like some form of progress bar that will show me expected
+completion times for each stage, askin to dock.py.
+nahhh why not pull a dock.py and have it all in one script? that'd maybe be awesome. nah idk.
+it's a coin toss idk. but still.
+
+obviously there should be like a results folder or something that like 
+saves all the retreived data.
+It should be organized in such a way that can be referenced by outside scripts like 
+the ones making the dashboard to be able to put any existing molecular dynamics data
+in with the AutoDock-VINA results.
+
+yeah let's make a single file!!! then i don't need to worry about a bunch of error
+cases in the execution file for if the setup wasn't properly completed, because either
+the setup would prompt the user to fix it or else the setup would already be there to fix it!!!
+simpler indeed!!!
+
+so you see you look at the generated dashboard and see the prices
+and autodock vina results from the molecules and what they look like so you can
+decide which molecules you want to test based off of that.
+
+i like BEABMN and CCABMN and CDCBMM and BCABMN and AEABMN and BDABMN holy inexpensive
+and CDABMN or really just anything under $100/g.
+
+i am using proteins:
+PYL1_3JRS2-1
+PYL2_3KDI2
+PYL3_4DSC2-1
+PYL5_4JDL2
+PYR1_3K3K2
+with the ligands mentioned earlier
+
+Q: i have a bunch of like ligand files in the results folder, 
+i.e. one ligand file with probably several models of 
+different docked poses. should i only extract one ligand 
+or should i like somehow use the pose data to have each ligand 
+pre started in the protein? 
+A: utilize the ligand in the protein!!!
+
+
+8/27/2026
+
+then the file setup should be different perhaps. either i could just let the program decide which ligand goes with what protein, or i could make for each protein there is a folder with all of the ligands for that protein in the folder. nah i'll just keep the ligands folder and proteins folder as i have them and then i'll just put allllll ligands in the ligands folder. nah i already have the ligands sorted by which molecule they are so i'll just put in the ligands folder a direct copy of the ligands folder from the docking results sorted by the final results i want. nah i can just have it prefilled automatically.
+
+MD_fill_ligands_and_proteins_folders.py:
+- for each protein in a proteins list? nah i can just take it directly from dock/proteins. nah i can take directly from dock/proteins but allow an optional flag where you input the proteins you want to use.
+- so:
+1. copy proteins folder directly from ./dockproteins to ./Molecular_Dynamics/proteins
+- assume last dock was done exclusively on the top picks
+1aa. how do storyboards put a new thing between 1 and 1a, given that 1a was already made to go between 1 and 2? i'm on a computer so i can just modify the text but ideally i don't have to do that...? ah okay 1aa comes before 1a alphabetically okay ig anyways: if the optional flag specifying the proteins desired to be tested, then copy exclusively those from the old proteins folder instead of just copying all of them.
+1a. make new ./Molecular_Dynamics/ligands folder if it does not already exist
+2. for each folder in ./dock/results/docked_ligands that follows the naming scheme docked_[text] with nothing after cuz the bad folders have the same name but then after that have .xaa_some string of numbers_model0 and are not to be selected (i should learn more of that searching thing cuz it's useful):
+3. for each of the folders, make a new folder in ./Molecular_Dynamics/ligands named the same name as it was in the ./dock/results/docked_ligands folder.
+3a. okay nevermind only name the new folder the exact same thing if the naming scheme of the folders isn't just six capitalized letters with nothing after it. if it is exactly 6 capitalized letters with nothing after it, then there is a chance that this folder contains several ligands of different numbers under that zinc database tranche. for example, BDABMN.xaa_0754_model0_model_model1_model0_vs_PYL1_3JRS2-1_DOCK and BDABMN.xaa_0797_model0_model_model1_model0_vs_PYL1_3JRS2-1_DOCK.pdbqt and BDABMN.xaa_1006_model0_model_model1_model0_vs_PYL1_3JRS2-1_DOCK.pdbqt and BDABMN.xaa_1686_model0_model_model1_model0_vs_PYL1_3JRS2-1_DOCK.pdbqt are both in the same folder. so the difference between those is the identifying number in [tranche identifying 6 capital letter string].xaa_[identifying number]_[same exact thing for each protein]. so we want the folder name for these types of ligands to be [tranche identifying 6 capital letter string][identifying number], so that for example in this case we would get BDABMN0754, BDABMN0797, BDABMN1006, and BDABMN1686 as the folder names with their distinct proteins in them. Even if there is only one identifying number that survived for the tranche, still add the number so that the naming scheme for those types of files are uniform. we will eventually be resursing through these folders in an ordered manner and their names will appear on the progress bar so consistency is good. the order will also be implemented from a list somewhere from pricing data so again, consistency is good.
+4. propagate the new folder with the contents of the old folder, recursively looking at child folders if any exist to add any files in the child folders directly as well (because some have the content directly in the first folder while others have a child folder inside with all the data) and then copy over ONLY the files that end in ".pdbqt". we only want the predocked files to put in the ligands folder ordered by the ligand.
+4a. if the proteins flag is specified, then as well as the top filter, also apply a filter that the file has to include the text of one of the specified proteins to be copied over.
+5. then it should be done. make sure to add progress bars whenever applicable, like a progress bar for amount of ligands copied over. it should be an instant program, or at least executed in less than 3 seconds, but i like progress bars.
+
+okay now first thing's first if you want to set it up then open up the main directory in terminal and run:
+python MD1_fill_ligands_and_folders.py --proteins PYL1_3JRS2-1 PYL2_3KDI2 PYL3_4DSC2-1 PYL5_4JDL2 PYR1_3K3K2
+
+okay so now we should make a script that defines the order of processing ligands from least expensive to most expensive so i get those nice results for the least expensive ones first. so........:
+0a. initialize a priorityqueue or at least some sort of list with that priority aspect because we want the list to be filled in a way that makes it automatically ordered, with the priority being the price
+1. go into ./pricingfinder/MASTER_PRICING_SORTED_UNCULLED.csv
+2. find, for each ligand folder in ./Molecular_Dynamics/ligands considering the folder's name:
+2a. if not specified by truename=foldername=[TRANCHE][id] then put at top of list with price of 0, also log to console with foldername
+2b. otherwise construct a string as listname=[TRANCHE].xaa_[id]_model0
+2c. if listname not in csv list, then put truename at end of priorityqueue forever, also log with error
+2d. if listname is in csv list, then add truename to list with priority price
+3. if the folder name is not accordant to the naming scheme, put it at the top of the list. if the folder name is accordant to the naming scheme but is not present in the pricing list after following the ordering, log this error to the console and put it at the bottom of the list. that is what 2a and 2c do. i love my new naming scheme where rule "numbers" do not change and it's just the names get a little wonky at times lmfao. then i can just reference them like that, nice. again, truename not in csv list should be at end of ordered list, or at least after all files that have a defined price. i would say to make an error if the price is over 200 or something, but 200 is arbitrary from previous occurrences of viewing ABA prices and ABA is clearly not present in the pricing list and the filter was already done previously so it does not need to be done. it'd be weird if the price was above 200 or not present for those that follow the naming scheme, cuz the only one that doesn't follow the naming scheme is ABA itself which is why ABA should go first and logged cuz i want to make sure that ABA is the only one being filtered to the top.
+4. output the list to the console cuz it shouldn't be that long at this point.
+5. output the list to a file in the Molecular_Dynamics folder in a way that is easily readable by the future script that actually runs the molecular dynamics, while the molecular dynamics has a cache file that has the specific number specifying where the current processing is going on and is added 1 for each new file it goes on and the list file should be ordered and easily read in a way such that that number in the cache can easily reference which file the cache is referring to such that the main script will actually process in the order intended.
+
+okay now run 
+python MD2_generate_execution_order.py
+
+so now we need to finish MD_setup.py
+no: install dependencies: run in terminal:
+no: pip install acpype wait no don't
+if you ran MD_generate_executiuon_order.py without the dependencies make sure to reset the cache. either change the number to 0 in it or just delete the file entirely. same applies if you run it in a way that makes it have errors.
+i guess you need to run this specific python script in WSL!? nah i'm switching this up
+im not using acpype im trying to use openff instead now for this setup phase i guess???
+ok so pip doesn't have the dependency so i guess we're getting miniconda for windows now
+so run in command prompt in the location you want the miniconda installation file to be in: 
+curl https://repo.anaconda.com/miniconda/Miniconda3-latest-Windows-x86_64.exe --output .\Miniconda3-latest-Windows-x86_64.exe
+okay i guess now you have the installation file in the directory where you ran the command
+install it
+okay now i have invested 10 minutes to figure out how to make the user not have to open another terminal
+run this i guess in command prompt:
+call "%USERPROFILE%\miniconda3\condabin\activate.bat"
+or in powershell:
+& "$env:USERPROFILE\miniconda3\shell\condabin\conda-hook.ps1"; conda activate
+or just look up in the start menu like windows key then type anaconda and you'll see anaconda prompt or anaconda powershell prompt im just gonna use anaconda prompt i guess cuz idk what the difference is
+okay anyways
+then there just run in it:
+conda install -c conda-forge openff-toolkit openff-interchange rdkit openbabel
+enter a three times i guess, then after a minute press y to actually install and you'll see a ton of progress bars for 5 things being installed at once.
+what if those terms of services were dead links that they activate and supply to their leisure with something that would make the user have to pay anaconda something in the case of a law suit, or they like modified the rules in their favor or something? or are there laws against that? I've seen terms of service accept buttons lead to dead links before though. i'm too lazy to check those for myself. it just looks like it's taking a long time for the anaconda prompt to actually install those things after i accepted those three ToS's. i wonder if there is an English standard for putting a 's instead of just an s when it's a plural of some weird thing like an acronym, cuz at least that's what seems right to me. okay after a minute press y to actually install and you'll see a ton of progress bars for 5 things being installed at once. i loved the massive amount of progress bars but it kinda sucks that it doesn't like scroll the view to show what is being installed. now it just says more hidden. at least it installed the biggest things first, but i guess that must mean there are an absolute ton of smaller things considering how long this is taking. okay after another minute it's "verifying transaction". this is a lot of random text. okay now after another minute or two it's finally done.
+
+sometimes errors are seen from hydrogens added to simulate pH of setting where docking occurs. An issue with protonated nitrogens was accounted for in my small dataset. Okay anyways now open anaconda prompt or run the fun command that converts a command prompt to an anaconda prompt and open the main directory and run:
+python MD3_ligands_to_correct_filetypes.py

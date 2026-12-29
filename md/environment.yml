@@ -1,0 +1,51 @@
+# Conda environment for the molecular-dynamics stage (MD4 - MD7).
+#
+#   conda env create -f md/environment.yml
+#   conda activate mdaba
+#   pip install --no-deps "https://github.com/openmm/openmmforcefields/archive/refs/tags/0.14.2.tar.gz"
+#
+# Two Windows-specific notes, both learned the hard way:
+#
+#  1. `openmmforcefields` declares a hard dependency on `ambertools`, which has
+#     no win-64 build, so conda refuses to install it even with --no-deps (the
+#     flag still runs the solver).  Installing the source tarball with pip
+#     --no-deps works, because the only part this pipeline uses --
+#     SMIRNOFFTemplateGenerator -- needs OpenFF, not AmberTools.  GAFF
+#     parametrisation is the part that genuinely requires AmberTools and is
+#     not used here.
+#
+#  2. The MKL-linked BLAS that conda-forge resolves by default on this
+#     platform can ship a numpy whose `linalg.svd` aborts the process with
+#     0xc06d007f (delay-load failure).  PDBFixer calls svd for every missing
+#     side-chain atom, so receptor preparation dies with no Python traceback.
+#     Pinning the openblas variant below avoids it.  If you hit it anyway:
+#        conda install -n mdaba -c conda-forge "libblas=*=*openblas"
+#
+name: mdaba
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  # --- simulation ---
+  - openmm>=8.1          # CUDA/OpenCL/CPU platforms; CUDA build is automatic
+  - openff-toolkit>=0.16 # SMIRNOFF ligand parameters (Sage)
+  - openff-interchange
+  - pdbfixer             # missing atoms, caps, protonation
+  # --- analysis ---
+  - mdtraj
+  - mdanalysis
+  - parmed
+  # --- cheminformatics ---
+  - rdkit>=2023.09
+  - openbabel
+  # --- numerics / plotting ---
+  - libblas=*=*openblas
+  - libcblas=*=*openblas
+  - liblapack=*=*openblas
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - tqdm
+  - lxml                 # openmmforcefields writes ffxml through lxml
+  - pip

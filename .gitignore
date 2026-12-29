@@ -83,3 +83,34 @@ tight_box.bild
 dock/smiles_cleaned.txt
 dock/smiles_cleaned0.txt
 dock/upload_ready_smiles0.txt
+Molecular_Dynamics/proteins
+Molecular_Dynamics/ligands
+# ---- molecular-dynamics stage ----
+# Trajectories and checkpoints are large and regenerable from the inputs plus
+# the recorded parameters; the derived tables, figures and summaries are not,
+# so those are tracked.
+Molecular_Dynamics/systems/
+Molecular_Dynamics/prepared_receptors/
+Molecular_Dynamics/tierA_implicit/*/production.dcd
+Molecular_Dynamics/tierA_implicit/*/final_state.pdb
+Molecular_Dynamics/tierB_explicit/*/production.dcd
+Molecular_Dynamics/tierB_explicit/*/solvated.pdb
+Molecular_Dynamics/tierB_explicit/*/checkpoint.chk
+Molecular_Dynamics/tierB_explicit/*/final_state.pdb
+Molecular_Dynamics/tierB_explicit/*/final_state.xml
+Molecular_Dynamics/caches/
+*.dcd
+*.chk
+*.xtc
+*.trr
+
+# Word lock files
+~$*.docx
+~WRL*.tmp
+
+# editor
+.vscode/
+
+# python
+__pycache__/
+*.pyc
