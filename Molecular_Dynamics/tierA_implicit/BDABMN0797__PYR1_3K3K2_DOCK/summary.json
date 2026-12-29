@@ -1,0 +1,27 @@
+{
+  "tag": "BDABMN0797__PYR1_3K3K2_DOCK",
+  "ligand": "BDABMN0797",
+  "receptor": "PYR1_3K3K2_DOCK",
+  "ligand_smiles": "CC1CN(C(=O)CCc2ccccc2)CC[NH2+]1",
+  "ligand_formal_charge": 1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 130.06,
+  "E_minimised_kcal": -14215.36,
+  "dG_MMGBSA_mean_kcal": -34.523,
+  "dG_MMGBSA_sd_kcal": 2.46,
+  "dG_MMGBSA_sem_kcal": 0.275,
+  "ligand_rmsd_mean_A": 3.248,
+  "ligand_rmsd_max_A": 4.597,
+  "ligand_rmsd_final_A": 3.37,
+  "pose_retained": false,
+  "param_seconds": 2.3,
+  "md_seconds": 528.1,
+  "ns_per_day": 327.2,
+  "notes": [
+    "protonated 1 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 17 matched heavy atoms"
+  ]
+}
