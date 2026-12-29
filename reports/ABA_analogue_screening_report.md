@@ -384,9 +384,13 @@ they converged it onto ABA's own property region.
 
 ![Filtering funnel from 539 scored compounds to 114 gate-passing candidates.](trial4/figures/fig_funnel.png)
 
-**Figure 2.** The filtering cascade. The mechanism gate (Lys59 anchor) is the
-single largest reduction; the score-based gate removes comparatively little,
-because the score spread is inside the method's error.
+**Figure 2.** The filtering cascade, from the widest sweep to the gate-passing
+set. The mechanism gate (Lys59 anchor) is the single largest reduction at the
+shortlist stage — 539 to 165 — while the score-based gate removes comparatively
+little, because the score spread is inside the method's error. Of the 114
+survivors, 10 carry a gram-scale vendor quote and 42 ligands have had
+molecular-dynamics systems built; neither of those is a subset of the other, so
+they are reported separately rather than as further rungs of the cascade.
 
 ![Property space of the shortlist, with gate-passing compounds and reference agonists marked.](trial4/figures/fig_property_space.png)
 
