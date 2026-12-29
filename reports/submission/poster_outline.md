@@ -132,7 +132,7 @@ Three scaffold families: benzylamine–pyrrolidine carboxylic acids,
 glycine–piperidine carbamates, histidine-like bicyclics. All carboxylates or
 sulfonamides; all hERG-selective by ≥0.74 kcal/mol.
 
-### Panel 4.2 — Four you can buy today
+### Panel 4.2 — Eight you can buy today
 
 | ZINC | Promise | Price |
 |---|---:|---|
@@ -141,7 +141,12 @@ sulfonamides; all hERG-selective by ≥0.74 kcal/mol.
 | ZINC000046085536 | 65.6 | $739/g |
 | ZINC000237653229 | 68.7 | $1,150/g |
 
-> ### ≈$2,800 buys 1 g of each — enough for every assay below.
+> ### ≈$5,086 buys 1 g of all eight — enough for every assay below.
+
+The table above lists the top four by promise score. The other four, including
+the only purchasable **sulfonamide** anion-mimic (ZINC000074861081, $821/g —
+the closest structural neighbour of quinabactin in the set), are in
+`../trial4/purchase_list.md`.
 
 ### Panel 4.3 — Molecular dynamics separates what docking could not
 
@@ -178,5 +183,5 @@ entirely inside 2 ns.*
 - Dark text on white. The figures were generated on white; do not invert them.
 - Export the figures at their native resolution — they are 300 dpi already.
 - Take ten printed copies of the one-page handout (the 50-word abstract plus the
-  four-compound table plus the QR code) — more people take a handout than
+  purchasable-compound table plus the QR code) — more people take a handout than
   remember a URL.

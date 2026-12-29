@@ -419,8 +419,11 @@ paralogues beaten. Note the x-axis range: the entire field is contained within
 | 15 | **CDABMM.xaa_468** | ZINC000046085536 | 65.6 | −0.20 | 4/5 | carboxylate | +1.89 | 254 | 1.31 | 0.72 | **$739/g — Chemspace, 1 g** |
 
 Only 10 of the 114 gate-passing compounds have a gram-scale quote at all; the rest
-require custom synthesis or a make-on-demand order. The four bolded rows are the
-**immediately purchasable** subset and are the recommended first buy.
+require custom synthesis or a make-on-demand order. The bolded rows are
+**immediately purchasable**; the full order sheet, including four further
+gate-passing compounds that rank lower here but are also in stock at gram scale,
+is in [`reports/trial4/purchase_list.md`](trial4/purchase_list.md) and is
+summarised in §6.2.
 
 ![Structures of the leading candidates, with the Lys59 anchor atoms highlighted.](trial4/figures/fig_candidate_grid.png)
 
@@ -501,8 +504,8 @@ dock into all five PYR/PYL paralogues at least as well as ABA, (ii) carry the
 anionic head group every validated agonist uses, (iii) sit in ABA's own property
 space (MW ≈ 280, cLogP ≈ 2, QED ≈ 0.87), (iv) show a consistent ≥ 1 kcal/mol
 preference for the plant receptor over hERG, and (v) contain no nitroarene,
-hydrazine or PAINS motif. Ten of them can be bought at gram scale today, four at
-under $1,200/g.
+hydrazine or PAINS motif. Ten of them carry a gram-scale catalogue quote; eight
+are under $5,000/g, and one gram of each of those eight costs about $5,086.
 
 **Not promising, despite good scores.** The 333 anchorless compounds, including
 this project's previous top hits. They should not be purchased.
@@ -639,9 +642,29 @@ passed it statically. That number, not MM-GBSA ΔG, should pick the purchase lis
 
 ### 6.2 Experimental — the cheapest decisive test
 
-Buy the four gram-scale survivors (ZINC000005728840, ZINC000237653229,
-ZINC000005818310, ZINC000046085536; ≈ $2,800 total for 1 g each) plus ABA and, if
-obtainable, quinabactin as controls.
+Eight gate-passing compounds carry a gram-scale catalogue quote under $5,000/g.
+**One gram of each costs ≈ $5,086** — enough material for every assay below with
+a large margin. The full sheet, with catalogue identifiers and SMILES, is
+[`reports/trial4/purchase_list.md`](trial4/purchase_list.md).
+
+| ZINC | Promise | Paralogues | Price | Vendor |
+|---|---:|---:|---|---|
+| ZINC000005728840 | 69.7 | 5/5 | $438/g | EvoBlocks |
+| ZINC000237653229 | 68.7 | 5/5 | $1,150/g | Chemspace |
+| ZINC000005818310 | 67.5 | 5/5 | $438/g | EvoBlocks |
+| ZINC000046085536 | 65.6 | 4/5 | $739/g | Chemspace |
+| ZINC000038539743 | 61.8 | 4/5 | $492/g | Chemspace |
+| ZINC000096300036 | 55.9 | 3/5 | $438/g | EvoBlocks |
+| **ZINC000074861081** | 53.0 | 3/5 | $821/g | Chemspace |
+| ZINC000006740859 | 50.3 | 2/5 | $570/g | EvoBlocks |
+
+ZINC000074861081 is worth ordering out of proportion to its promise score: it is
+the only **sulfonamide** anion-mimic in the purchasable set, which makes it the
+closest structural neighbour of quinabactin and opabactin, and it avoids the
+carboxylate uptake problem of §4.3 entirely.
+
+Order (+)-ABA as the positive control — the (+) enantiomer, not racemic — and
+quinabactin if obtainable, plus a DMSO vehicle control. Then:
 
 1. **UV-stability HPLC time course** — a day's work, no biology, and it directly
    tests the central structural claim that removing ABA's conjugated diene improves

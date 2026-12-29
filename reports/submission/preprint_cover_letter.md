@@ -68,8 +68,8 @@ alternative if the methodological framing is made the primary one.
 >
 > We state plainly that no compound is predicted to be more potent than abscisic
 > acid; the hit-list spread does not support such a claim. What the work offers
-> is a prioritised, costed, mechanism-justified shortlist — four members of which
-> are purchasable at gram scale for under $1,200/g — together with a filtering
+> is a prioritised, costed, mechanism-justified shortlist — eight members of
+> which are purchasable at gram scale for about $5,000 in total — together with a filtering
 > principle that should apply to any receptor with a known conserved activating
 > contact.
 >

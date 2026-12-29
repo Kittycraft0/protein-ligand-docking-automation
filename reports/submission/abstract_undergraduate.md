@@ -36,8 +36,8 @@ such results is by predicted binding strength, and I found that this ranking was
 meaningless here: all of the top compounds fell within the method's own margin of
 error. Worse, 62% of them lacked the specific chemical group the receptor requires
 to switch on, so they could never have worked regardless of their score. Filtering
-on that requirement instead left 114 candidates, four of which can be purchased
-today for under $1,200 per gram.
+on that requirement instead left 114 candidates, eight of which can be purchased
+today — about $5,000 buys a gram of each.
 
 No compound has yet been tested in a plant.
 
@@ -50,7 +50,7 @@ conserve water. That hormone is too expensive and too fragile to spray on a fiel
 This project searched chemical catalogues by computer for cheap, durable
 substitutes — and discovered along the way that the standard ranking method was
 promoting molecules that could not possibly work. A corrected method produced 114
-candidates, four of them purchasable today.
+candidates, eight of them purchasable today.
 
 ---
 
@@ -58,7 +58,7 @@ candidates, four of them purchasable today.
 
 **"Have you tested any of these?"**
 No. Everything is a prediction. The next step is a UV-stability HPLC run, then an
-*Arabidopsis* seed-germination assay — about $2,800 of compound and a few weeks.
+*Arabidopsis* seed-germination assay — about $5,100 of compound and a few weeks.
 
 **"How confident are you in the predictions?"**
 Not very, in the potency numbers — I show in the work that they are inside the

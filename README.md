@@ -25,6 +25,8 @@ publication-ready figures and reports.
 |---|---|
 | **Main technical report** | [`reports/ABA_analogue_screening_report.md`](reports/ABA_analogue_screening_report.md) · [PDF](reports/ABA_analogue_screening_report.pdf) · [HTML](reports/ABA_analogue_screening_report.html) |
 | **Interactive candidate dashboard** | [`reports/trial4/dashboard.html`](reports/trial4/dashboard.html) — every compound with its structure, per-receptor docking profile, anchor class, hERG margin, price and MD result |
+| **Order sheet** | [`reports/trial4/purchase_list.md`](reports/trial4/purchase_list.md) — the gate-passing compounds a vendor will actually sell, with catalogue IDs, quotes and the controls to order alongside |
+| **Submission package** | [`reports/submission/`](reports/submission/) — conference and undergraduate abstracts, poster layout, preprint cover letter, venue notes |
 | Auto-generated triage summary | [`reports/trial4/triage_summary.md`](reports/trial4/triage_summary.md) |
 | Full results, 539 compounds × all axes | [`reports/trial4/candidates_full.csv`](reports/trial4/candidates_full.csv) |
 | Gate-passing ranked list (114 compounds) | [`reports/trial4/candidates_ranked.csv`](reports/trial4/candidates_ranked.csv) |
@@ -37,7 +39,8 @@ below AutoDock Vina's own ~2 kcal/mol error. 62% of the shortlist carries no aci
 or anion-mimetic group and therefore has no known route to closing the receptor's
 gate, whatever its score. After mechanism, safety, selectivity and cost gates, 114
 compounds survive; they are small (mean MW 280), polar (cLogP 2.05) and drug-like
-(QED 0.87), and ten can be bought at gram scale. No compound is predicted to be
+(QED 0.87), and ten carry a gram-scale quote — eight of them under $5,000/g, about
+$5,086 for one gram of each. No compound is predicted to be
 *more* potent than ABA — but ABA's problem is stability and cost, not potency, and
 none of the leading candidates carries ABA's UV-labile conjugated diene.
 

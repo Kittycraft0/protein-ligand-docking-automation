@@ -84,7 +84,7 @@ this from "interesting prediction" to publishable.
 2. **By 5 January:** submit to ASPB Plant Biology 2027.
 3. **Same week:** post the preprint. It costs nothing and establishes priority.
 4. **Late January:** watch for the UW Symposium form.
-5. **In parallel:** order the four gram-scale compounds (≈$2,800) and run the
+5. **In parallel:** order the eight gram-scale compounds (≈$5,086) and run the
    UV-stability HPLC. One day of work converts the whole package from predictions
    into a paper with a result in it.
 
