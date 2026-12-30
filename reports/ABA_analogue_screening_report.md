@@ -57,8 +57,10 @@ GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.
 GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
 (2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
 receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
-running at the time of writing, with **47 trajectories** complete — the whole
-PYR1 3K3K panel, every purchasable compound, and (+)-abscisic acid itself —
+running at the time of writing, with **47 trajectories** collected — 46 of them
+2 ns production runs covering the whole PYR1 3K3K panel, every purchasable
+compound, and (+)-abscisic acid itself, plus one 50 ps benchmark that was
+counted here in error and has since been removed (§3.6) —
 spanning 1.5 to 5.4 Å of pose drift and 30 kcal/mol of MM-GBSA across compounds
 docking had placed within 1.4 kcal/mol of one another. ABA holds the salt bridge
 for 99% of frames, scores −40.2 kcal/mol, and drifts **3.48 Å** from its docked
@@ -679,8 +681,17 @@ anchor, and can be bought at gram scale for $438.
 210 receptor–ligand complexes were built from docked poses without a single
 failure and with **0.000 Å pose-fidelity RMSD** — every ligand entered simulation
 in exactly the geometry docking produced. The PYR1 3K3K panel is now complete:
-**47 trajectories** of 2 ns each, 46 against PYR1 3K3K plus one against PYL1
-3JRS, at roughly 326 ns/day on a single RTX 3070. One of them is **(+)-abscisic
+**47 trajectories**, at roughly 326 ns/day on a single RTX 3070 — of which **46
+are 2 ns production runs against PYR1 3K3K and the forty-seventh was not a
+production run at all**. The PYL1 3JRS trajectory counted here
+(`AEABMN036__PYL1_3JRS2-1_DOCK`) was a **50 ps benchmark**, ten frames, run to
+measure ns/day. Nothing in the aggregate distinguished it from a 2 ns result,
+because nothing downstream read its `production_ns` field, so it was collected
+into `md_analysis_tierA.csv` and counted in this report. It has been deleted and
+`MD5_implicit_mmgbsa.py --benchmark` no longer writes to the aggregate table at
+all. **Read this number as 46 production trajectories, all against PYR1 3K3K.**
+The occupancy and MM-GBSA quoted for `AEABMN036` below come from that 50 ps run
+and should not be relied on. One of them is **(+)-abscisic
 acid itself**, simulated in the same box under the same protocol, and it changes
 how several of the other numbers should be read. **All eight purchasable
 compounds are now in the set**, so every compound anyone could actually buy has
@@ -724,6 +735,12 @@ them is informative: `DFABMM343` holds a polar contact for 94% of frames and a
 salt bridge for 0%, and `AEABMN036` and `BEABMM185` both sit at 0.90 polar / 0.00
 ionic. An amide NH 3.8 Å from a lysine is a contact; it is not the interaction
 ABA's carboxylate makes.
+
+> The `AEABMN036` figure in that sentence is drawn from the 50 ps benchmark
+> described in §3.6, i.e. from ten frames rather than a hundred, and carries no
+> useful precision. The point it illustrates — polar contact without a salt
+> bridge — is made independently and on full-length trajectories by `DFABMM343`
+> and `BEABMM185`, so the conclusion stands without it. The number does not.
 
 ![Per-trajectory polar-contact and salt-bridge occupancy, paired.](md/fig_md_lys_occupancy.png)
 

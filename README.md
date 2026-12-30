@@ -45,7 +45,7 @@ $5,086 for one gram of each. No compound is predicted to be
 *more* potent than ABA — but ABA's problem is stability and cost, not potency, and
 none of the leading candidates carries ABA's UV-labile conjugated diene.
 
-> **Three corrections a reader should know about before reading anything else.**
+> **Four corrections a reader should know about before reading anything else.**
 > Each is documented in the report rather than quietly fixed.
 >
 > 1. **This work contains no cardiac-safety screen.** The anti-target receptor,
@@ -63,6 +63,12 @@ none of the leading candidates carries ABA's UV-labile conjugated diene.
 >    scored more than once under different ligand file names; the spread within
 >    a molecule averages 5.8 points, against a top ten spanning 4.2. Headline
 >    counts were 539/114 and are now 485/100. See §3.9.
+> 4. **One of the "47 trajectories" was a 50 ps benchmark.** It was collected
+>    into the MD analysis and counted in the report as a 2 ns production run,
+>    because nothing downstream read its `production_ns` field. Read the figure
+>    as **46 production trajectories**, all against PYR1 3K3K. The benchmark has
+>    been deleted, `--benchmark` no longer writes to the aggregate table, and the
+>    occupancy quoted for `AEABMN036` should be ignored. See §3.6.
 
 ---
 
