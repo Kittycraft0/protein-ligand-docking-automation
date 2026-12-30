@@ -1,0 +1,28 @@
+{
+  "tag": "CDABMN1326__PYL5_4JDL2_DOCK",
+  "ligand": "CDABMN1326",
+  "receptor": "PYL5_4JDL2_DOCK",
+  "ligand_smiles": "C[NH+]1CC[C@@]2(c3ccccc3)CC[NH+](CC(=O)[O-])CC12",
+  "ligand_formal_charge": 1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 12632.24,
+  "E_minimised_kcal": -14794.35,
+  "dG_MMGBSA_mean_kcal": -18.632,
+  "dG_MMGBSA_sd_kcal": 4.338,
+  "dG_MMGBSA_sem_kcal": 0.485,
+  "ligand_rmsd_mean_A": 8.425,
+  "ligand_rmsd_max_A": 14.607,
+  "ligand_rmsd_final_A": 7.709,
+  "pose_retained": false,
+  "param_seconds": 3.6,
+  "md_seconds": 820.5,
+  "ns_per_day": 210.6,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "protonated 2 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 20 matched heavy atoms"
+  ]
+}

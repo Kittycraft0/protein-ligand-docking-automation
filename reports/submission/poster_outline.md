@@ -150,7 +150,7 @@ the closest structural neighbour of quinabactin in the set), are in
 
 ### Panel 4.3 — Molecular dynamics separates what docking could not
 
-**47 trajectories, 2 ns each, PYR1 3K3K, (+)-ABA among them. Reproduce `fig_md_lys_occupancy.png`
+**74 trajectories, 2 ns each: 46 against PYR1 3K3K and 28 across PYL1/2/3/5, (+)-ABA among them. Reproduce `fig_md_lys_occupancy.png`
 here — it is the single most important figure on the poster.**
 
 *Does the filter predict the physics?*

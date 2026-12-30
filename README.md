@@ -63,7 +63,7 @@ none of the leading candidates carries ABA's UV-labile conjugated diene.
 >    scored more than once under different ligand file names; the spread within
 >    a molecule averages 5.8 points, against a top ten spanning 4.2. Headline
 >    counts were 539/114 and are now 485/100. See §3.9.
-> 4. **One of the "47 trajectories" was a 50 ps benchmark.** It was collected
+> 4. **One of the "forty-seven trajectories" was a 50 ps benchmark.** It was collected
 >    into the MD analysis and counted in the report as a 2 ns production run,
 >    because nothing downstream read its `production_ns` field. Read the figure
 >    as **46 production trajectories**, all against PYR1 3K3K. The benchmark has
@@ -132,7 +132,8 @@ finding.
 │   ├── verify_citations.py      #   does every reference exist, as described? (Crossref + RCSB)
 │   ├── stability_motifs.py      #   structural stability liabilities across the set
 │   ├── score_reproducibility.py #   how precise is the promise score, really?
-│   └── verify_md_systems.py     #   is every MD complex built from the receptor it claims?
+│   ├── verify_md_systems.py     #   is every MD complex built from the receptor it claims?
+│   └── md_paralogue_panel.py    #   in how many paralogues does a hit hold its docked pose?
 ├── PROTOCOLS/                   # terse working notes, chronological
 ├── Standard Operating Procedure (SOP) protocols3/   # the current written SOP
 ├── reports/                     # generated reports, tables and figures

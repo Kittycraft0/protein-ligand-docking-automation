@@ -57,10 +57,9 @@ GPU molecular-dynamics stage to do so: OpenMM 8.6 with ff14SB and OpenFF Sage 2.
 GB-OBC2 implicit solvent at 4 fs with hydrogen-mass repartitioning for tier A
 (2 ns, ~330 ns/day on a single RTX 3070) and explicit TIP3P for tier B. 210
 receptor–ligand complexes were built with zero pose-fidelity error. Tier A is
-running at the time of writing, with **47 trajectories** collected — 46 of them
-2 ns production runs covering the whole PYR1 3K3K panel, every purchasable
-compound, and (+)-abscisic acid itself, plus one 50 ps benchmark that was
-counted here in error and has since been removed (§3.6) —
+complete, with **74 production trajectories** — the whole PYR1 3K3K panel (46),
+every purchasable compound, (+)-abscisic acid itself, and a five-paralogue panel
+for six of the eight MD leaders (28 across PYL1, PYL2, PYL3 and PYL5) —
 spanning 1.5 to 5.4 Å of pose drift and 30 kcal/mol of MM-GBSA across compounds
 docking had placed within 1.4 kcal/mol of one another. ABA holds the salt bridge
 for 99% of frames, scores −40.2 kcal/mol, and drifts **3.48 Å** from its docked
@@ -69,15 +68,21 @@ pose-retention test. Twelve compounds beat it on MM-GBSA.
 
 Measuring the lysine contact over **formally anionic** ligand atoms rather than
 over any oxygen or nitrogen — the distinction between a polar contact and an
-ionic one — lets the triage be tested rather than asserted. Of 29 candidate compounds
-predicted from SMILES alone to carry an anchor, 19 form the salt bridge; of 13
-predicted not to, **none** does (one-sided Fisher exact, *p* = 4.5 × 10⁻⁵).
-Compounds clearing every gate engage at 67%, against 17% for those failing one.
-Most tellingly, the composite promise score ranks salt-bridge occupancy
-(Spearman ρ = +0.46, *p* = 0.014) and MM-GBSA (ρ = −0.39, *p* = 0.040), while the
-docking score it replaced reaches neither (ρ = +0.29, *p* = 0.13). The triage's
-own top-ranked candidate holds the salt bridge for 98% of its trajectory, and
-nineteen compounds hold it overall. The best purchasable compound,
+ionic one — lets the triage be tested rather than asserted. Across the 71
+trajectories with an assigned pocket lysine, 44 of 59 whose compound is predicted
+from SMILES alone to carry an anchor form the salt bridge; of 12 predicted not
+to, **none** does (one-sided Fisher exact, *p* = 1.4 × 10⁻⁶). That zero has now
+survived a near-doubling of the dataset. The composite promise score ranks
+salt-bridge occupancy above chance (Spearman ρ = +0.29, *p* = 0.031, *n* = 56),
+but at this sample size it no longer ranks MM-GBSA (ρ = −0.18, *p* = 0.19) and is
+no longer clearly better than the docking score it replaced (ρ = +0.18) on either
+— both earlier and stronger claims (ρ = +0.46 and −0.43 at *n* = 28) are hereby
+withdrawn. Whether the gates select for the anchor remains **untested**: the
+gate-failing comparison arm is four trajectories, because simulation was spent
+on compounds that pass. The triage's
+own top-ranked candidate holds the salt bridge for 100% of its PYR1 trajectory
+and in all five paralogues, though it keeps its docked pose in none of them
+(§3.8.1); 44 of the 71 assigned trajectories hold it overall. The best purchasable compound,
 ZINC000237653229 at $1,150/g, holds it for 99% while keeping its docked pose
 better than ABA keeps its own, at −45.5 ± 0.5 kcal/mol.
 
@@ -681,7 +686,7 @@ anchor, and can be bought at gram scale for $438.
 210 receptor–ligand complexes were built from docked poses without a single
 failure and with **0.000 Å pose-fidelity RMSD** — every ligand entered simulation
 in exactly the geometry docking produced. The PYR1 3K3K panel is now complete:
-**47 trajectories**, at roughly 326 ns/day on a single RTX 3070 — of which **46
+**forty-seven trajectories**, at roughly 326 ns/day on a single RTX 3070 — of which **46
 are 2 ns production runs against PYR1 3K3K and the forty-seventh was not a
 production run at all**. The PYL1 3JRS trajectory counted here
 (`AEABMN036__PYL1_3JRS2-1_DOCK`) was a **50 ps benchmark**, ten frames, run to
@@ -760,34 +765,58 @@ candidate trajectories and excluding ABA, which is the control:
 
 | predicted from SMILES | salt bridge held (≥ 0.25) | not held |
 |---|---:|---:|
-| carries an anchor | **21** | 12 |
-| carries none | **0** | 13 |
+| carries an anchor | **44** | 15 |
+| carries none | **0** | 12 |
 
-One-sided Fisher exact, ***p* = 5.1 × 10⁻⁵**. Including ABA gives
-*p* = 3.7 × 10⁻⁵; it makes no difference to the conclusion, which is why ABA is
-left out of the primary test. The right-hand column is the honest one to dwell
-on: **12 of 33 compounds that carry an anchor never use it.**
+One-sided Fisher exact, ***p* = 1.4 × 10⁻⁶***, over the 71 trajectories for which
+a pocket lysine could be assigned. The zero in the lower-left cell is the whole
+claim, and it has now survived a near-doubling of the dataset: extending MD to
+PYL1, PYL2, PYL3 and PYL5 added twenty-eight trajectories and **not one** compound without
+a predicted anchor formed the salt bridge. The *p* value strengthened from
+5.1 × 10⁻⁵ to 1.4 × 10⁻⁶. The right-hand column remains the honest one to dwell
+on: **15 of 59 trajectories whose compound carries an anchor never use it.**
 
 **2. Do the gates select for it?**
 
 | | held | not held | rate |
 |---|---:|---:|---:|
-| clears every gate | 18 | 10 | **64%** |
-| fails at least one gate | 3 | 15 | 17% |
+| clears every gate | 39 | 13 | **75%** |
+| fails at least one gate | 1 | 3 | 25% |
+
+> This table is now almost worthless and the earlier version of it overstated
+> what it showed. The comparison arm is **four trajectories**. Simulation was
+> deliberately spent on compounds that clear the gates, so the gate-failing arm
+> was never sampled; 1-of-4 against 39-of-52 is not evidence that the gates
+> select for the anchor, it is evidence that nobody simulated the controls. A
+> real test needs a deliberate negative set — gate-failing compounds simulated on
+> purpose — and that has not been run.
 
 **3. Does the composite score rank the physics better than the score it
-replaced?** Spearman correlations over the 28 trajectories whose compounds are in
-the triage table:
+replaced?** Spearman correlations over the 56 trajectories whose compounds are in
+the triage table and have an assigned pocket lysine:
 
 | pre-simulation predictor | against | ρ | *p* |
 |---|---|---:|---:|
-| **composite promise score** | salt-bridge occupancy | **+0.46** | **0.0075** |
-| **composite promise score** | MM-GBSA ΔG | **−0.43** | **0.013** |
-| docking Δ vs ABA | salt-bridge occupancy | +0.12 | 0.50 |
+| **composite promise score** | salt-bridge occupancy | **+0.29** | **0.031** |
+| composite promise score | MM-GBSA ΔG | −0.18 | 0.19 |
+| docking Δ vs ABA | salt-bridge occupancy | +0.18 | 0.19 |
 
-**The composite triage score predicts the physics at conventional significance;
-the docking score it replaced does not.** That is the strongest claim in this
-report.
+> **This was previously the strongest claim in the report and it has weakened.**
+> At *n* = 28 the figures were ρ = +0.46 (*p* = 0.0075) for occupancy and
+> ρ = −0.43 (*p* = 0.013) for MM-GBSA, against +0.12 for the docking score. At
+> *n* = 56 the promise score still predicts salt-bridge occupancy at conventional
+> significance (*p* = 0.031), but **its correlation with MM-GBSA is no longer
+> significant** (*p* = 0.19) and must be withdrawn. The margin over the docking
+> score it replaced has also narrowed from 0.46-vs-0.12 to 0.29-vs-0.18, and
+> those two coefficients are no longer distinguishable from each other at this
+> sample size.
+>
+> The defensible claim is now the narrower one: **the composite score ranks the
+> conserved contact better than chance, and the earlier claim that it also ranks
+> binding energy does not survive more data.** Doubling *n* halved one
+> correlation and killed another, which is what one should expect when a
+> correlation is estimated from 28 points, and is a reason to distrust any
+> coefficient in this report that has not been re-estimated.
 
 It is worth showing how each correlation behaved as the campaign grew, because
 that is the part a reader cannot reconstruct and the part that says how much to
@@ -814,7 +843,7 @@ the predictor's range and works *against* finding a correlation.
 
 #### The compounds that engage, ranked by MM-GBSA
 
-Twenty-two of the 47 trajectories hold the salt bridge. The leading ones:
+Forty-four of the 71 assigned trajectories hold the salt bridge. The leading ones:
 
 | compound | ZINC | occupancy | RMSD (Å) | MM-GBSA (kcal/mol) | promise | $/g |
 |---|---|---:|---:|---:|---:|---:|
@@ -922,8 +951,11 @@ revised order of merit is in
   reference frame, not by residue number — it resolves to Lys58 in 3K3K and
   Lys56 in 3JRS. That is what lets one script run unmodified across five
   numbering schemes, and it is also a thing to check rather than assume.
-- **One receptor, for now.** 46 of 47 trajectories are against PYR1 3K3K. Breadth across
-  paralogues is still a docking claim, not a dynamical one.
+- ~~**One receptor, for now.**~~ **No longer true.** 46 of the 74 trajectories are
+  against PYR1 3K3K, but the remaining 28 now cover PYL1, PYL2, PYL3 and PYL5,
+  and six of the eight MD leaders have the complete five-paralogue panel (§3.8.1).
+  Breadth is a dynamical claim for those six and still a docking claim for
+  everything else.
 - **2 ns does not sample gate closure.** It samples whether the anchor engages,
   which is the earlier and more discriminating question, but the gate–latch
   distances in these runs should not be read as evidence about the signalling
@@ -944,6 +976,99 @@ revised order of merit is in
 4. **Aggregate results written only on loop completion**, so an interrupted
    campaign left no table. `MD5b_collect.py` rebuilds it from the per-run
    summaries.
+
+### 3.8.1 Pose retention across paralogues, and a rank that does not survive it
+
+With the PYL3 and PYL5 templating failure fixed (§7, item 2), the eight MD
+leaders were simulated against the full primary panel: **74 production
+trajectories**, 16 of them new, covering six leaders on all five paralogues and
+two on three. This is the first time this project has been able to ask the
+dynamical form of the breadth question. `breadth_primary` counts paralogues in
+which a compound out-docks ABA — one static pose, one scoring function. The
+trajectories ask instead: **in how many paralogues is the compound still in its
+docked pose after 2 ns, and still holding the anchor?**
+
+The two readings disagree, and the disagreement is the finding.
+
+| ligand | PYR1 | PYL1 | PYL2 | PYL3 | PYL5 | poses held |
+|---|---|---|---|---|---|---:|
+| `CFABMM359` | **−43.1 / 1.6** | −41.9 / 3.2 | **−42.1 / 2.0** | **−35.4 / 2.4** | −32.7 / 4.0 | **3 / 5** |
+| `CDABMN1326` | **−40.7 / 2.3** | −33.5 / 3.2 | **−30.8 / 2.4** | −33.2 / 3.4 | −18.6 / 8.4 | 2 / 5 |
+| `CDABMM801` | **−45.5 / 2.4** | −41.8 / 7.0 | −45.1 / 3.8 | −42.7 / 3.6 | −31.9 / 3.2 | 1 / 5 |
+| `DDABMM195` | **−46.7 / 2.0** | – | – | −43.4 / 3.5 | −45.3 / 4.9 | 1 / 3 |
+| `CFABMN1262` | −52.4 / 2.5 | −44.4 / 3.8 | −44.9 / 4.6 | −42.4 / 3.1 | −37.2 / 4.0 | **0 / 5** |
+| `CFABMN0888` | −46.5 / 3.5 | −31.6 / 5.0 | −33.3 / 3.7 | −34.7 / 4.2 | −44.7 / 4.1 | 0 / 5 |
+| `CFABMN1258` | −45.6 / 3.2 | −42.5 / 2.7 | −41.1 / 3.2 | −40.5 / 3.7 | −44.0 / 8.0 | 0 / 5 |
+| `DEABMN0938` | −45.3 / 3.4 | – | – | −41.7 / 3.2 | −47.1 / 3.7 | 0 / 3 |
+
+**Table 7.** MM-GBSA (kcal/mol) / mean ligand RMSD (Å) per paralogue. Bold marks
+a retained pose, RMSD < 2.5 Å. Generated by `analysis/md_paralogue_panel.py`.
+
+**Absolute MM-GBSA is not comparable between receptors** — different pocket,
+different GB surface, no entropy term. Energies should be compared *down* a
+column and pose retention *across* a row. The kcal/mol figures are the weakest
+quantity in the table; the retention counts are the claim.
+
+`CFABMN1262` is the compound this report has repeatedly called the best of the
+set on the strength of −52.4 kcal/mol against PYR1 3K3K. **It retains its docked
+pose in none of five paralogues.** Its rank was a single receptor's binding
+energy. `DEABMN0938` shows the same shape — the strongest single energy on PYL5
+in the whole table, −47.1, and nothing held — so this is a pattern in two
+compounds rather than one compound's bad luck.
+
+#### The anchor tells a different story than the pose
+
+Pose retention is whole-ligand RMSD, which penalises a mobile scaffold even when
+the pharmacophore is anchored. Salt-bridge occupancy isolates the anchor, and
+unlike MM-GBSA it **is** comparable across receptors: it is the same geometric
+measurement of the same conserved contact in each.
+
+| ligand | PYR1 | PYL1 | PYL2 | PYL3 | PYL5 | mean | ≥ 0.5 |
+|---|---|---|---|---|---|---|---:|
+| `CFABMN1262` | **1.00** | **1.00** | **0.91** | **0.98** | **0.80** | 0.94 (n=5) | **5** |
+| `CDABMN1326` | **1.00** | **1.00** | **1.00** | **1.00** | no Lys | 1.00 (n=4) | 4 |
+| `CFABMN1258` | **1.00** | **1.00** | **0.99** | **1.00** | no Lys | 1.00 (n=4) | 4 |
+| `CFABMM359` | **1.00** | **1.00** | **0.99** | **1.00** | 0.00 | 0.80 (n=5) | 4 |
+| `CDABMM801` | **0.99** | **0.71** | 0.29 | **0.99** | **0.93** | 0.78 (n=5) | 4 |
+| `DEABMN0938` | **0.79** | – | – | **0.99** | **1.00** | 0.93 (n=3) | 3 |
+| `DDABMM195` | **0.99** | – | – | **0.99** | no Lys | 0.99 (n=2) | 2 |
+| `CFABMN0888` | **0.98** | 0.00 | **1.00** | 0.06 | **0.88** | 0.58 (n=5) | 3 |
+
+**Table 8.** Fraction of frames with a formally anionic ligand atom within 4 Å of
+the pocket lysine NZ. (+)-ABA itself scores 0.99 against PYR1 3K3K under the same
+protocol. `no Lys` means the trajectory ran but **no lysine NZ was within 8 Å of
+the ligand in the first frame**, so no pocket lysine could be assigned — docking
+placed that pose out of reach of the anchor before dynamics began, which is a
+result about the pose, not missing data. `–` means not simulated.
+
+So `CFABMN1262` holds ABA's own interaction in **all five** paralogues at a mean
+occupancy of 0.94 while never holding its docked pose. The coherent reading is a
+firmly anchored carboxylate on a mobile scaffold — not a failed binder. It is
+demoted as a *pose* prediction and not demoted as an *anchor* prediction, and the
+honest summary is that the two metrics rank this set differently and neither has
+been validated against an experiment.
+
+Three results deserve naming because they are the clearest discrimination in the
+dataset:
+
+- **`CFABMN0888` loses the anchor outright in two paralogues** — 0.00 at PYL1 and
+  0.06 at PYL3 while scoring 0.98 at PYR1. That is genuine paralogue
+  selectivity, visible in no docking column.
+- **`CFABMM359` loses it entirely at PYL5** (occupancy 0.00, mean lysine distance
+  **17.4 Å** — the ligand leaves the pocket) despite 0.99–1.00 across the other
+  four. It remains the best of the set on pose retention and carries ABA's own
+  cyclohexenone ring (§4.4.3), so structure and dynamics agree on it for four of
+  five paralogues and agree that PYL5 is not one of them.
+- **Three PYL5 poses never reached the anchor at all** (`CDABMN1326`,
+  `CFABMN1258`, `DDABMM195`), each drifting 4.9–8.4 Å. Three of eight leaders
+  being docked out of reach of the invariant lysine in one paralogue is a reason
+  to re-examine the PYL5 4JDL box before trusting any PYL5 number here, and that
+  check has not been done.
+
+Every cell above is **one trajectory**: no replicates, 2 ns, implicit solvent,
+single-trajectory MM-GBSA, no entropy. The 2.5 Å retention cut is a threshold,
+and `CFABMN1262` sits exactly on it at PYR1 (2.5 Å), so its "0 of 5" would read
+"1 of 5" under a cut of 2.6 Å. Treat the ordering as a hypothesis.
 
 ### 3.9 How reproducible is the promise score?
 
@@ -1543,8 +1668,11 @@ for a finished one:
    the PDB is what stalled the first diagnosis. A regression guard,
    `analysis/verify_md_systems.py`, now fails if any complex disagrees with its
    receptor; it was injection-tested by restoring the bad atom count. Tier A MD
-   on PYL3 and PYL5 is running at the time of writing; **no paralogue MM-GBSA
-   numbers from it are reported in this document.**
+   on PYL3 and PYL5 has since completed: **74 production trajectories**, giving
+   six of the eight MD leaders the full five-paralogue panel, reported in §3.8.1.
+   Extending the dataset strengthened the report's central Fisher test
+   (*p* 5.1 × 10⁻⁵ → 1.4 × 10⁻⁶) and **weakened its correlation claims**, one of
+   which is withdrawn (§3.8, part 3).
 3. **`breadth_primary` is still a threshold count** rather than a continuous
    margin, which is the proximate cause of the score's poor reproducibility
    (§3.9). Changing it changes the score's definition.

@@ -1,0 +1,28 @@
+{
+  "tag": "DEABMN0938__PYL3_4DS82_DOCK",
+  "ligand": "DEABMN0938",
+  "receptor": "PYL3_4DS82_DOCK",
+  "ligand_smiles": "CN(CC1CCCC[NH+]1CC(=O)[O-])C(=O)OCc1ccccc1",
+  "ligand_formal_charge": 0,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 14042.46,
+  "E_minimised_kcal": -17039.81,
+  "dG_MMGBSA_mean_kcal": -41.688,
+  "dG_MMGBSA_sd_kcal": 3.587,
+  "dG_MMGBSA_sem_kcal": 0.401,
+  "ligand_rmsd_mean_A": 3.151,
+  "ligand_rmsd_max_A": 4.577,
+  "ligand_rmsd_final_A": 3.18,
+  "pose_retained": false,
+  "param_seconds": 3.9,
+  "md_seconds": 955.3,
+  "ns_per_day": 180.9,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "protonated 1 x aliphatic amine (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 23 matched heavy atoms"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "tag": "CFABMM359__PYL3_4DS82_DOCK",
+  "ligand": "CFABMM359",
+  "receptor": "PYL3_4DS82_DOCK",
+  "ligand_smiles": "CCC(C)C1OC=C2C(O)=C(C(=O)[O-])C(=O)CC2=C1C",
+  "ligand_formal_charge": -1,
+  "n_frames": 100,
+  "production_ns": 2.0,
+  "timestep_fs": 4.0,
+  "temperature_K": 300.0,
+  "E_initial_kcal": 13772.68,
+  "E_minimised_kcal": -17066.33,
+  "dG_MMGBSA_mean_kcal": -35.389,
+  "dG_MMGBSA_sd_kcal": 3.704,
+  "dG_MMGBSA_sem_kcal": 0.414,
+  "ligand_rmsd_mean_A": 2.444,
+  "ligand_rmsd_max_A": 3.393,
+  "ligand_rmsd_final_A": 2.862,
+  "pose_retained": true,
+  "param_seconds": 3.3,
+  "md_seconds": 990.9,
+  "ns_per_day": 174.4,
+  "notes": [
+    "deprotonated 1 x carboxylic acid (pH 7.4)",
+    "pose fidelity RMSD 0.000 A over 20 matched heavy atoms"
+  ]
+}

@@ -69,6 +69,8 @@ def main() -> int:
                     help="mean ligand RMSD below which a pose counts as retained (A)")
     ap.add_argument("--min-receptors", type=int, default=2,
                     help="only show ligands simulated against at least this many receptors")
+    ap.add_argument("--analysis", default=str(ROOT / "reports" / "md" / "md_analysis_tierA.csv"),
+                    help="MD7 analysis CSV, for salt-bridge occupancy")
     ap.add_argument("--out", default=None, help="write a markdown table here")
     args = ap.parse_args()
 
@@ -139,6 +141,60 @@ def main() -> int:
         "pocket, different GB surface, no entropy term. Compare energy down a column "
         "and pose retention across a row.", lines)
     say("", lines)
+
+    # ---- salt-bridge occupancy, the mechanistic counterpart of pose retention ----
+    occ: dict[str, dict[str, float]] = collections.defaultdict(dict)
+    apath = Path(args.analysis)
+    if apath.is_file():
+        for r in csv.DictReader(apath.open(encoding="utf-8")):
+            val = r.get("lys_saltbridge_occupancy")
+            if val in (None, ""):
+                continue
+            try:
+                occ[r["ligand"]][r["receptor"]] = float(val)
+            except ValueError:
+                continue
+
+    if occ:
+        say("### Salt-bridge occupancy across paralogues", lines)
+        say("", lines)
+        say("Fraction of frames in which a formally anionic ligand atom sits within "
+            "4 A of the pocket lysine NZ. This is the interaction ABA's carboxylate "
+            "makes, and unlike MM-GBSA it *is* comparable across receptors: it is a "
+            "geometric measurement of the same conserved contact in each.", lines)
+        say("", lines)
+        say("| ligand | " + " | ".join(s for _, s in PANEL) + " | mean | >=0.5 |", lines)
+        say("|---|" + "---|" * (len(PANEL) + 2), lines)
+        for lig, per_rec in ranked:
+            cells, vals = [], []
+            for rec, _s in PANEL:
+                v = occ.get(lig, {}).get(rec)
+                if v is None:
+                    # distinguish "not simulated" from "simulated, but MD7 could
+                    # assign no pocket lysine": the latter means no lysine NZ was
+                    # within 8 A of the ligand *at frame 0*, i.e. docking never
+                    # placed it near the anchor at all. That is a result.
+                    cells.append("no Lys" if rec in per_rec else "-")
+                    continue
+                vals.append(v)
+                cells.append(f"**{v:.2f}**" if v >= 0.5 else f"{v:.2f}")
+            # state the denominator: a mean over 4 assigned receptors is not the
+            # same claim as a mean over 5, and the unassigned one is unassigned
+            # precisely because the pose never reached the anchor.
+            mean = f"{sum(vals)/len(vals):.2f} (n={len(vals)})" if vals else "-"
+            say(f"| `{lig}` | " + " | ".join(cells)
+                + f" | {mean} | {sum(1 for v in vals if v >= 0.5)} |", lines)
+        say("", lines)
+        say("`no Lys` means the trajectory ran but no lysine NZ was within 8 A of the "
+            "ligand in the *first* frame, so no pocket lysine could be assigned: "
+            "docking placed that pose out of reach of the anchor before dynamics "
+            "began. `-` means not simulated.", lines)
+        say("", lines)
+        aba = {rec: occ.get("docked_ligand_ABA", {}).get(rec) for rec, _ in PANEL}
+        shown = ", ".join(f"{s} {aba[rec]:.2f}" for rec, s in PANEL if aba.get(rec) is not None)
+        if shown:
+            say(f"For reference, (+)-abscisic acid itself: {shown}.", lines)
+            say("", lines)
 
     full = [(lig, v) for lig, v in multi.items() if len(v) >= 3]
     if full:
